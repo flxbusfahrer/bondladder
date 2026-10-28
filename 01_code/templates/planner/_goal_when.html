@@ -1,0 +1,1 @@
+{% if not goal.target_date %}Any time{% elif goal.earliest_date != goal.target_date %}{{ goal.earliest_date|date:"M Y" }} – {{ goal.target_date|date:"M Y" }}{% else %}by {{ goal.target_date|date:"M Y" }}{% endif %}

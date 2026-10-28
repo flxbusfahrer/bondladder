@@ -1,0 +1,32 @@
+{% if feasibility %}
+<div class="card feasibility">
+  <span class="eyebrow">Reality check</span>
+  <h3>Are your goals on track?</h3>
+  {% if feasibility.all_on_track %}
+    <p class="story">Good news: your savings alone cover every goal on time. But money that just sits in a current account
+      earns nothing, and inflation slowly eats into it. Our ladder optimizer puts each euro into insured deposits, Bunds or
+      maturity ETFs that pay out exactly when you need them, so your goals are reached with money to spare.</p>
+  {% else %}
+    <p class="story">Saving on your own, <strong>{{ feasibility.short_count }} of {{ feasibility.rows|length }} goal{{ feasibility.rows|length|pluralize }}
+      fall{{ feasibility.short_count|pluralize:"s," }} short by €{{ feasibility.total_shortfall|floatformat:"0g" }}</strong> in total.
+      That's the honest picture without interest. Our ladder optimizer makes every euro work towards a date: it locks in
+      rates with deposits, Bunds and maturity ETFs that pay out just in time. Interest can close part of the gap, and the
+      optimizer shows exactly what else would get you there, like a slightly later date or a few euros more per month.</p>
+  {% endif %}
+  <div class="tbl flat"><table>
+    <thead><tr><th>Goal</th><th>Needed</th><th class="num">Amount</th><th class="num">Covered by saving alone</th><th>Status</th></tr></thead>
+    <tbody>{% for goal, status in feasibility.rows %}
+      <tr><td>{{ goal.name }} <span class="muted">· {{ goal.get_priority_display }}</span></td>
+        <td>{% include "planner/_goal_when.html" %}</td>
+        <td class="num">€{{ goal.amount|floatformat:"0g" }}</td>
+        <td class="num">€{{ status.funded|floatformat:"0g" }}</td>
+        <td>{% if status.on_track %}<span class="chip ok">On track</span>{% else %}<span class="chip bad">Short €{{ status.shortfall|floatformat:"0g" }}</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% for payment in feasibility.uncovered %}
+    <p class="msg error">Planned payment “{{ payment.label }}” on {{ payment.date|date:"d M Y" }} isn't covered by your savings.</p>
+  {% endfor %}
+  <p class="muted small-print">Rough check: no interest, goals funded by priority, then by date.</p>
+  {% if step == 3 %}<a class="btn" href="{% url 'planner:ladder' %}">Let the optimizer help →</a>{% endif %}
+</div>
+{% endif %}

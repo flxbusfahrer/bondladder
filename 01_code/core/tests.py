@@ -19,4 +19,6 @@ class CoreTests(TestCase):
     def test_seeded_demo_page_shows_labelled_ads(self):
         call_command("seed", verbosity=0)
         self.client.force_login(User.objects.get(username="demo_user"))
-        self.assertContains(self.client.get("/goals/"), "<span class=\"ad-label\">Anzeige · Sponsored</span>", count=2, html=False)
+        label = '<span class="ad-label">Anzeige · Sponsored</span>'
+        self.assertContains(self.client.get("/plan/overview/"), label, count=1)
+        self.assertContains(self.client.get("/plan/ladder/"), label, count=1)

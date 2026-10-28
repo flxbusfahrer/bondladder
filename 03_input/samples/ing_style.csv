@@ -1,0 +1,128 @@
+﻿Umsatzanzeige;Datei erstellt am: 01.01.2026 10:00
+
+IBAN;DE00 1234 5678 0000 0000 01
+Kontoname;Girokonto
+Bank;Beispielbank
+Kunde;Max Mustermann
+Zeitraum;letzte 6 Monate
+
+Sortierung;Datum absteigend
+
+Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
+28.09.2026;28.09.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 09/2026 Werkstudent;400,00;EUR;1.100,00;EUR
+25.09.2026;25.09.2026;Mensa Uni;Kartenzahlung;Essen;412,88;EUR;-12,88;EUR
+23.09.2026;23.09.2026;dm-drogerie markt;Kartenzahlung;Einkauf;469,30;EUR;-56,42;EUR
+22.09.2026;22.09.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;669,30;EUR;-200,00;EUR
+20.09.2026;20.09.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;719,30;EUR;-50,00;EUR
+18.09.2026;18.09.2026;Lieferando;Kartenzahlung;Essen;739,49;EUR;-20,19;EUR
+16.09.2026;16.09.2026;LIDL;Kartenzahlung;Einkauf;784,14;EUR;-44,65;EUR
+15.09.2026;15.09.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;884,14;EUR;-100,00;EUR
+12.09.2026;12.09.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;932,26;EUR;-48,12;EUR
+11.09.2026;11.09.2026;Cafe Central;Kartenzahlung;Essen;940,91;EUR;-8,65;EUR
+10.09.2026;10.09.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;998,91;EUR;-58,00;EUR
+09.09.2026;09.09.2026;LIDL;Kartenzahlung;Einkauf;1.039,97;EUR;-41,06;EUR
+08.09.2026;08.09.2026;Netflix International B.V.;Lastschrift;Netflix Abo;1.053,96;EUR;-13,99;EUR
+05.09.2026;05.09.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;1.068,95;EUR;-14,99;EUR
+04.09.2026;04.09.2026;Cafe Central;Kartenzahlung;Essen;1.082,47;EUR;-13,52;EUR
+03.09.2026;03.09.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 09/2026 Kd-Nr 12345678;1.127,47;EUR;-45,00;EUR
+02.09.2026;02.09.2026;dm-drogerie markt;Kartenzahlung;Einkauf;1.163,48;EUR;-36,01;EUR
+01.09.2026;01.09.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.613,48;EUR;-450,00;EUR
+01.09.2026;01.09.2026;Erika Mustermann;Gutschrift;Unterhalt;1.313,48;EUR;300,00;EUR
+28.08.2026;28.08.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 08/2026 Werkstudent;213,48;EUR;1.100,00;EUR
+25.08.2026;25.08.2026;Cafe Central;Kartenzahlung;Essen;236,83;EUR;-23,35;EUR
+23.08.2026;23.08.2026;ALDI SUED;Kartenzahlung;Einkauf;271,20;EUR;-34,37;EUR
+22.08.2026;22.08.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;471,20;EUR;-200,00;EUR
+20.08.2026;20.08.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;521,20;EUR;-50,00;EUR
+18.08.2026;18.08.2026;Lieferando;Kartenzahlung;Essen;542,50;EUR;-21,30;EUR
+16.08.2026;16.08.2026;REWE Markt;Kartenzahlung;Einkauf;575,52;EUR;-33,02;EUR
+15.08.2026;15.08.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;675,52;EUR;-100,00;EUR
+12.08.2026;12.08.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;747,48;EUR;-71,96;EUR
+11.08.2026;11.08.2026;Mensa Uni;Kartenzahlung;Essen;766,49;EUR;-19,01;EUR
+10.08.2026;10.08.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;824,49;EUR;-58,00;EUR
+09.08.2026;09.08.2026;ALDI SUED;Kartenzahlung;Einkauf;873,58;EUR;-49,09;EUR
+08.08.2026;08.08.2026;Netflix International B.V.;Lastschrift;Netflix Abo;887,57;EUR;-13,99;EUR
+05.08.2026;05.08.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;902,56;EUR;-14,99;EUR
+04.08.2026;04.08.2026;Cafe Central;Kartenzahlung;Essen;915,77;EUR;-13,21;EUR
+03.08.2026;03.08.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 08/2026 Kd-Nr 12345678;960,77;EUR;-45,00;EUR
+02.08.2026;02.08.2026;dm-drogerie markt;Kartenzahlung;Einkauf;994,34;EUR;-33,57;EUR
+01.08.2026;01.08.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.444,34;EUR;-450,00;EUR
+01.08.2026;01.08.2026;Erika Mustermann;Gutschrift;Unterhalt;1.144,34;EUR;300,00;EUR
+28.07.2026;28.07.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 07/2026 Werkstudent;44,34;EUR;1.100,00;EUR
+25.07.2026;25.07.2026;Mensa Uni;Kartenzahlung;Essen;61,91;EUR;-17,57;EUR
+23.07.2026;23.07.2026;REWE Markt;Kartenzahlung;Einkauf;110,37;EUR;-48,46;EUR
+22.07.2026;22.07.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;310,37;EUR;-200,00;EUR
+20.07.2026;20.07.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;360,37;EUR;-50,00;EUR
+18.07.2026;18.07.2026;Mensa Uni;Kartenzahlung;Essen;373,40;EUR;-13,03;EUR
+16.07.2026;16.07.2026;ALDI SUED;Kartenzahlung;Einkauf;427,59;EUR;-54,19;EUR
+15.07.2026;15.07.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;527,59;EUR;-100,00;EUR
+15.07.2026;15.07.2026;Rundfunk ARD ZDF DRadio;Lastschrift;Rundfunkbeitrag Beitragsnr 987654321;582,67;EUR;-55,08;EUR
+12.07.2026;12.07.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;632,39;EUR;-49,72;EUR
+11.07.2026;11.07.2026;Cafe Central;Kartenzahlung;Essen;643,67;EUR;-11,28;EUR
+10.07.2026;10.07.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;701,67;EUR;-58,00;EUR
+09.07.2026;09.07.2026;dm-drogerie markt;Kartenzahlung;Einkauf;757,00;EUR;-55,33;EUR
+08.07.2026;08.07.2026;Netflix International B.V.;Lastschrift;Netflix Abo;770,99;EUR;-13,99;EUR
+05.07.2026;05.07.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;785,98;EUR;-14,99;EUR
+04.07.2026;04.07.2026;Mensa Uni;Kartenzahlung;Essen;810,70;EUR;-24,72;EUR
+03.07.2026;03.07.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 07/2026 Kd-Nr 12345678;855,70;EUR;-45,00;EUR
+02.07.2026;02.07.2026;LIDL;Kartenzahlung;Einkauf;903,84;EUR;-48,14;EUR
+01.07.2026;01.07.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.353,84;EUR;-450,00;EUR
+01.07.2026;01.07.2026;Erika Mustermann;Gutschrift;Unterhalt;1.053,84;EUR;300,00;EUR
+28.06.2026;28.06.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 06/2026 Werkstudent;-46,16;EUR;1.100,00;EUR
+25.06.2026;25.06.2026;Cafe Central;Kartenzahlung;Essen;-29,19;EUR;-16,97;EUR
+23.06.2026;23.06.2026;LIDL;Kartenzahlung;Einkauf;26,80;EUR;-55,99;EUR
+22.06.2026;22.06.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;226,80;EUR;-200,00;EUR
+20.06.2026;20.06.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;276,80;EUR;-50,00;EUR
+18.06.2026;18.06.2026;Cafe Central;Kartenzahlung;Essen;298,56;EUR;-21,76;EUR
+18.06.2026;18.06.2026;Eurowings GmbH;Kartenzahlung;Flug;687,56;EUR;-389,00;EUR
+16.06.2026;16.06.2026;LIDL;Kartenzahlung;Einkauf;715,32;EUR;-27,76;EUR
+15.06.2026;15.06.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;815,32;EUR;-100,00;EUR
+12.06.2026;12.06.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;834,84;EUR;-19,52;EUR
+11.06.2026;11.06.2026;Lieferando;Kartenzahlung;Essen;859,33;EUR;-24,49;EUR
+10.06.2026;10.06.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;917,33;EUR;-58,00;EUR
+09.06.2026;09.06.2026;REWE Markt;Kartenzahlung;Einkauf;958,41;EUR;-41,08;EUR
+08.06.2026;08.06.2026;Netflix International B.V.;Lastschrift;Netflix Abo;972,40;EUR;-13,99;EUR
+05.06.2026;05.06.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;987,39;EUR;-14,99;EUR
+04.06.2026;04.06.2026;Cafe Central;Kartenzahlung;Essen;1.008,73;EUR;-21,34;EUR
+03.06.2026;03.06.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 06/2026 Kd-Nr 12345678;1.053,73;EUR;-45,00;EUR
+02.06.2026;02.06.2026;LIDL;Kartenzahlung;Einkauf;1.108,39;EUR;-54,66;EUR
+01.06.2026;01.06.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.558,39;EUR;-450,00;EUR
+01.06.2026;01.06.2026;Erika Mustermann;Gutschrift;Unterhalt;1.258,39;EUR;300,00;EUR
+28.05.2026;28.05.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 05/2026 Werkstudent;158,39;EUR;1.100,00;EUR
+25.05.2026;25.05.2026;Lieferando;Kartenzahlung;Essen;166,33;EUR;-7,94;EUR
+23.05.2026;23.05.2026;LIDL;Kartenzahlung;Einkauf;224,83;EUR;-58,50;EUR
+22.05.2026;22.05.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;424,83;EUR;-200,00;EUR
+20.05.2026;20.05.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;474,83;EUR;-50,00;EUR
+18.05.2026;18.05.2026;Mensa Uni;Kartenzahlung;Essen;486,11;EUR;-11,28;EUR
+16.05.2026;16.05.2026;LIDL;Kartenzahlung;Einkauf;535,54;EUR;-49,43;EUR
+15.05.2026;15.05.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;635,54;EUR;-100,00;EUR
+12.05.2026;12.05.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;656,83;EUR;-21,29;EUR
+11.05.2026;11.05.2026;Mensa Uni;Kartenzahlung;Essen;677,25;EUR;-20,42;EUR
+10.05.2026;10.05.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;735,25;EUR;-58,00;EUR
+09.05.2026;09.05.2026;REWE Markt;Kartenzahlung;Einkauf;788,58;EUR;-53,33;EUR
+08.05.2026;08.05.2026;Netflix International B.V.;Lastschrift;Netflix Abo;802,57;EUR;-13,99;EUR
+05.05.2026;05.05.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;817,56;EUR;-14,99;EUR
+04.05.2026;04.05.2026;Lieferando;Kartenzahlung;Essen;832,09;EUR;-14,53;EUR
+03.05.2026;03.05.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 05/2026 Kd-Nr 12345678;877,09;EUR;-45,00;EUR
+02.05.2026;02.05.2026;ALDI SUED;Kartenzahlung;Einkauf;921,16;EUR;-44,07;EUR
+01.05.2026;01.05.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.371,16;EUR;-450,00;EUR
+01.05.2026;01.05.2026;Erika Mustermann;Gutschrift;Unterhalt;1.071,16;EUR;300,00;EUR
+28.04.2026;28.04.2026;Beispiel Software GmbH;Gehalt/Rente;Gehalt 04/2026 Werkstudent;-28,84;EUR;1.100,00;EUR
+25.04.2026;25.04.2026;Cafe Central;Kartenzahlung;Essen;-12,18;EUR;-16,66;EUR
+23.04.2026;23.04.2026;REWE Markt;Kartenzahlung;Einkauf;20,47;EUR;-32,65;EUR
+22.04.2026;22.04.2026;Max Mustermann;Überweisung;Umbuchung auf eigenes Konto;220,47;EUR;-200,00;EUR
+20.04.2026;20.04.2026;Sparkasse Musterstadt;Bargeldauszahlung;Geldautomat;270,47;EUR;-50,00;EUR
+18.04.2026;18.04.2026;Mensa Uni;Kartenzahlung;Essen;277,07;EUR;-6,60;EUR
+16.04.2026;16.04.2026;dm-drogerie markt;Kartenzahlung;Einkauf;305,11;EUR;-28,04;EUR
+15.04.2026;15.04.2026;Musterbroker AG;Dauerauftrag;Sparplan ETF;405,11;EUR;-100,00;EUR
+15.04.2026;15.04.2026;Rundfunk ARD ZDF DRadio;Lastschrift;Rundfunkbeitrag Beitragsnr 987654321;460,19;EUR;-55,08;EUR
+12.04.2026;12.04.2026;AMAZON EU S.A R.L.;Lastschrift;Bestellung 302-1234567-7654321;517,43;EUR;-57,24;EUR
+11.04.2026;11.04.2026;Cafe Central;Kartenzahlung;Essen;536,29;EUR;-18,86;EUR
+10.04.2026;10.04.2026;DB Vertrieb GmbH;Lastschrift;Deutschlandticket;594,29;EUR;-58,00;EUR
+09.04.2026;09.04.2026;REWE Markt;Kartenzahlung;Einkauf;627,10;EUR;-32,81;EUR
+08.04.2026;08.04.2026;Netflix International B.V.;Lastschrift;Netflix Abo;641,09;EUR;-13,99;EUR
+05.04.2026;05.04.2026;Telefonica Germany;Lastschrift;Mobilfunk Rechnung;656,08;EUR;-14,99;EUR
+04.04.2026;04.04.2026;Mensa Uni;Kartenzahlung;Essen;676,17;EUR;-20,09;EUR
+03.04.2026;03.04.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom 04/2026 Kd-Nr 12345678;721,17;EUR;-45,00;EUR
+02.04.2026;02.04.2026;REWE Markt;Kartenzahlung;Einkauf;768,55;EUR;-47,38;EUR
+01.04.2026;01.04.2026;Studierendenwerk Musterstadt;Dauerauftrag;Miete Wohnheim Zimmer 214;1.218,55;EUR;-450,00;EUR
+01.04.2026;01.04.2026;Erika Mustermann;Gutschrift;Unterhalt;918,55;EUR;300,00;EUR

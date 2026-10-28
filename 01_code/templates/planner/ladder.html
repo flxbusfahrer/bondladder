@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ads_tags %}
+{% block title %}My ladder · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "planner/_stepper.html" %}
+  <h1 class="page-title">Your bond ladder</h1>
+  <div class="layout">
+    <div class="card">
+      <h3>Optimizer in development <span class="chip">Phase 4</span></h3>
+      <p class="muted">Your goals and budget are saved. The ladder optimizer that turns them into deposits, Bunds and
+        target-maturity ETFs is the next development step.</p>
+      <a href="{% url 'planner:overview' %}">← Back to your plan</a>
+    </div>
+    <aside>{% sponsored_slot "ladder_results_sidebar" %}</aside>
+  </div>
+</div>
+{% endblock %}

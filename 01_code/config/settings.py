@@ -95,6 +95,11 @@ TIME_ZONE = "Europe/Berlin"
 USE_I18N = True
 USE_TZ = True
 
+# Bank exports are read in memory only (never written to a temp file on disk).
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024  # larger files are dropped and rejected
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 7000  # transaction review form: 2 fields x up to 3000 rows
+
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 

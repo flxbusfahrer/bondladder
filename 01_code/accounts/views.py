@@ -11,5 +11,5 @@ def signup(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
-        return redirect("planner:goals")
+        return redirect("planner:start")
     return render(request, "accounts/signup.html", {"form": form})

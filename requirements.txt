@@ -3,3 +3,7 @@ Django==6.1.2
 asgiref==3.13.0
 sqlparse==0.6.0
 tzdata==2026.6; sys_platform == "win32"
+# Bank import (XLSX). defusedxml is picked up by openpyxl automatically.
+openpyxl==3.1.5
+et-xmlfile==2.0.0
+defusedxml==0.7.1

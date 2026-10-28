@@ -14,7 +14,7 @@
     <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
     <nav class="nav-links">
       {% if user.is_authenticated %}
-        <a href="{% url 'planner:goals' %}" {% if app == "planner" %}class="active"{% endif %}>My goals</a>
+        <a href="{% url 'planner:start' %}" {% if app == "planner" %}class="active"{% endif %}>My plan</a>
         {% if user.is_advertiser %}<a href="{% url 'ads:dashboard' %}" {% if app == "ads" %}class="active"{% endif %}>Advertiser portal</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
       {% else %}
@@ -48,7 +48,7 @@
         <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
         <p style="margin-top:12px">Goal-based bond ladders for students and young professionals.</p>
       </div>
-      <div><h4>Product</h4><ul><li><a href="{% url 'home' %}#how">How it works</a></li><li><a href="{% url 'planner:goals' %}">My goals</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a href="{% url 'home' %}#how">How it works</a></li><li><a href="{% url 'planner:start' %}">My plan</a></li></ul></div>
       <div><h4>Partners</h4><ul><li><a href="{% url 'home' %}#banks">For banks</a></li><li><a href="{% url 'ads:dashboard' %}">Advertiser portal</a></li></ul></div>
       <div><h4>Project</h4><ul><li>FIN 608 · AI in Finance</li><li><a href="{% url 'styleguide' %}">Styleguide</a></li></ul></div>
     </div>

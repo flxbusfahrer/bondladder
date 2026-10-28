@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Review · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "planner/_stepper.html" %}
+  <h1 class="page-title">Your free cash flow</h1>
+  <p class="lede">Based on {{ estimate.months|length }} full month{{ estimate.months|length|pluralize }} from {{ session.file_count }} file{{ session.file_count|pluralize }}.
+    Check the categories below and mark one-offs; the estimate updates when you save.</p>
+
+  {% if not estimate.enough_data %}
+    <div class="msg error">At least {{ min_months }} full months are needed for an estimate. Add another export covering a longer period.</div>
+  {% else %}
+  <div class="grid g3">
+    <div class="card stat"><span>Typical month (median)</span><strong class="num">€{{ estimate.median|floatformat:"0g" }}</strong></div>
+    <div class="card stat"><span>Range</span><strong class="num">€{{ estimate.low|floatformat:"0g" }} – €{{ estimate.high|floatformat:"0g" }}</strong></div>
+    <div class="card stat"><span>Salary day detected</span><strong>{% if estimate.salary_day %}{{ estimate.salary_day }}.{% else %}–{% endif %}</strong></div>
+  </div>
+
+  <form method="post" action="{% url 'planner:import_use' %}" class="card form use-estimate">{% csrf_token %}
+    <h3>How much do you want to save per month?</h3>
+    <p class="muted">We suggest a cautious amount (lower end of your typical months), so a weak month doesn't break the plan.</p>
+    <div class="form-row">
+      <div><label for="monthly_savings">Monthly savings (€)</label>
+        <input type="number" id="monthly_savings" name="monthly_savings" min="0" step="10" value="{{ estimate.suggested|floatformat:0 }}"></div>
+      <div class="form-actions" style="align-self:end"><button type="submit">Use this amount</button></div>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="tbl" style="margin-top:20px"><table>
+    <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Fixed costs</th><th class="num">Variable</th>
+      {% if session.savings_continue %}<th class="num">Savings plans</th>{% endif %}<th class="num">Free cash flow</th></tr></thead>
+    <tbody>{% for m in estimate.months %}
+      <tr><td>{{ m.month|date:"M Y" }}</td><td class="num">€{{ m.income|floatformat:"0g" }}</td><td class="num">€{{ m.fixed|floatformat:"0g" }}</td>
+        <td class="num">€{{ m.variable|floatformat:"0g" }}</td>{% if session.savings_continue %}<td class="num">€{{ m.savings|floatformat:"0g" }}</td>{% endif %}
+        <td class="num"><strong>€{{ m.fcf|floatformat:"0g" }}</strong></td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No full months found.</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <div class="card hint"><h3>Keep in mind</h3><ul class="checks">{% for b in blind_spots %}<li>{{ b }}</li>{% endfor %}</ul></div>
+
+  <form method="post" class="form">{% csrf_token %}
+    {% if has_savings %}
+    <div class="card" style="margin-top:20px">
+      <h3>You already save about €{{ estimate.savings_seen|floatformat:"0g" }} per month (savings plans, deposits).</h3>
+      <p class="muted">Will these transfers continue? If yes, that money isn't available for your goals.</p>
+      <label class="inline-choice"><input type="radio" name="savings_continue" value="yes" {% if session.savings_continue %}checked{% endif %}> Yes, they continue</label>
+      <label class="inline-choice"><input type="radio" name="savings_continue" value="no" {% if not session.savings_continue %}checked{% endif %}> No, I'll redirect them to my goals</label>
+    </div>
+    {% endif %}
+
+    <div class="page-head"><h2>Transactions</h2>
+      <div class="form-actions">
+        <a class="btn btn-sm btn-secondary" href="{% url 'planner:import_upload' %}?add=1">Add another export</a>
+        <button type="submit" class="btn-sm">Update estimate</button>
+      </div>
+    </div>
+    <div class="tbl"><table class="tx-table">
+      <thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th><th>One-off</th></tr></thead>
+      <tbody>{% for t in transactions %}
+        <tr><td>{{ t.date|date:"d.m.Y" }}</td><td>{{ t.description }}</td>
+          <td class="num {% if t.amount > 0 %}pos{% endif %}">€{{ t.amount|floatformat:"2g" }}</td>
+          <td><select name="cat_{{ t.pk }}" aria-label="Category">
+            {% for group, options in category_groups %}<optgroup label="{{ group }}">{% for key, label in options %}
+              <option value="{{ key }}" {% if key == t.category %}selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select></td>
+          <td><input type="checkbox" name="oneoff_{{ t.pk }}" aria-label="One-off" {% if t.one_off %}checked{% endif %}></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <div class="continue"><button type="submit">Update estimate</button></div>
+  </form>
+
+  <form method="post" action="{% url 'planner:bank_data_delete' %}" style="margin-top:24px">{% csrf_token %}
+    <button type="submit" class="link danger">Discard this import and delete my bank data</button>
+  </form>
+</div>
+{% endblock %}

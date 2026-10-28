@@ -9,7 +9,7 @@ urlpatterns = [
     path("styleguide/", core_views.styleguide, name="styleguide"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/", include("accounts.urls")),
-    path("goals/", include("planner.urls")),
+    path("plan/", include("planner.urls")),
     path("ads/", include("ads.urls")),
     path("admin/", admin.site.urls),
 ]

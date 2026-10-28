@@ -204,3 +204,72 @@ td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: t
 .swatch div { height: 64px; }
 .swatch p { margin: 0; padding: 8px 10px; background: var(--surface); }
 .swatch code { color: var(--ink-3); font-family: var(--mono); }
+
+/* ---------- planner ---------- */
+.page-title { font-size: clamp(30px, 4vw, 44px); margin-top: 8px; }
+.stepper { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 32px; flex-wrap: wrap; }
+.stepper li a { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: var(--pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink-3); font-weight: 600; font-size: 14px; }
+.stepper li a:hover { text-decoration: none; color: var(--ink); }
+.stepper li span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-3); color: var(--ink-2); font-size: 13px; }
+.stepper li.current a { color: var(--ink); border-color: var(--accent); }
+.stepper li.current span, .stepper li.done span { background: var(--accent); color: var(--accent-ink); }
+.stepper li.done a { color: var(--ink-2); }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 8px 0 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); }
+.tabs a { padding: 8px 18px; border-radius: var(--pill); color: var(--ink-2); font-weight: 600; font-size: 14px; }
+.tabs a:hover { text-decoration: none; color: var(--ink); }
+.tabs a.active { background: var(--surface-3); color: var(--ink); }
+.describe { max-width: 760px; }
+.voice { margin: 4px 0 8px; }
+.voice-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.voice-controls select { width: auto; }
+.form textarea { resize: vertical; line-height: 1.5; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+.form [id$="liquidity"] > div, .form [id$="liquidity"] label { display: block; }
+.form input[type=radio] { width: auto; margin: 0 8px 0 0; accent-color: var(--accent); }
+.form [id$="liquidity"] label { font-weight: 500; color: var(--ink); padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; }
+.form [id$="liquidity"] label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.goal-list { display: grid; gap: 12px; margin-bottom: 20px; }
+.goal { display: flex; justify-content: space-between; gap: 16px; padding: 20px 24px; }
+.goal.editing { border-color: var(--accent); }
+.goal h3 { margin: 0 0 2px; font-size: 18px; }
+.goal p { margin: 0 0 8px; }
+.goal-side { text-align: right; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.goal-side strong { font-size: 22px; font-weight: 800; }
+.goal-actions { display: flex; gap: 14px; justify-content: flex-end; font-size: 14px; }
+.brief p { color: var(--ink-2); font-size: 15px; }
+.hint { margin-top: 16px; }
+.hint p { font-size: 14px; }
+button.link.danger, .danger { color: var(--negative); }
+.continue { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+.continue .btn-lg:only-child { margin-left: auto; }
+.tbl.flat { border: 0; background: transparent; }
+td.pos { color: var(--accent); } td.neg { color: var(--negative); }
+.msg.warning { border-left-color: var(--ad); }
+.msg.info { border-left-color: var(--ink-3); }
+.inline-choice { display: inline-flex !important; align-items: center; gap: 6px; margin-right: 20px; font-weight: 500 !important; color: var(--ink) !important; }
+.tx-table select { padding: 6px 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
+.tx-table input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+.use-estimate { margin-top: 20px; border-color: var(--accent); }
+.use-estimate input { max-width: 220px; }
+
+/* selects: same height as text inputs, custom arrow */
+.form select, .tx-table select, .voice-controls select {
+  -webkit-appearance: none; appearance: none; min-height: 46px; padding: 12px 42px 12px 14px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b4bac0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;
+  color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; font-size: 15px; cursor: pointer;
+}
+.form select:hover, .tx-table select:hover { border-color: var(--ink-3); }
+.tx-table select { min-width: 240px; min-height: 42px; padding: 9px 40px 9px 12px; font-size: 14px; }
+.voice-controls select { width: auto; min-width: 140px; }
+select option, select optgroup { background: var(--surface); color: var(--ink); }
+
+/* reality check & suggestions */
+.feasibility { margin-top: 40px; }
+.feasibility .story { color: var(--ink-2); font-size: 16px; max-width: 760px; margin-bottom: 20px; }
+.feasibility .story strong { color: var(--ink); }
+.feasibility .small-print { font-size: 13px; margin: 12px 0 16px; }
+.proposal { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin: 0 0 24px; border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), var(--surface) 60%); }
+.proposal h3 { margin: 0 0 6px; }
+.proposal p { margin: 0; max-width: 620px; }
+.proposal-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

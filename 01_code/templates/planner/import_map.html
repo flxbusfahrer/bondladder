@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Map columns · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "planner/_stepper.html" %}
+  <h1 class="page-title">Which column is which?</h1>
+  <p class="lede">We didn't recognise this export format. Please tell us which columns to use.</p>
+  {% for e in errors %}<div class="msg error">{{ e }}</div>{% endfor %}
+  <form method="post" class="card form">{% csrf_token %}
+    <div class="form-row">
+      {% for key, label, selected in fields %}
+      <div><label for="map-{{ key }}">{{ label }}</label>
+        <select id="map-{{ key }}" name="{{ key }}">
+          {% for value, text in choices %}<option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select></div>
+      {% endfor %}
+    </div>
+    <div class="form-actions"><button type="submit">Import</button> <a href="{% url 'planner:import_upload' %}">Choose another file</a></div>
+  </form>
+  <div class="page-head"><h2>Preview</h2></div>
+  <div class="tbl"><table>
+    <thead><tr>{% for h in header %}<th>{{ h|default:"–" }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in preview %}<tr>{% for cell in row %}<td>{{ cell|default_if_none:"" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

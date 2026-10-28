@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Budget · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "planner/_stepper.html" %}
+  <h1 class="page-title">How much can you save?</h1>
+  <p class="lede">Enter it yourself, or let us estimate it from a bank export.</p>
+  {% include "planner/_proposals.html" with next_page="budget" %}
+
+  <div class="grid g2" style="align-items:start">
+    <form method="post" class="card form">{% csrf_token %}
+      <h3>Monthly savings &amp; starting capital</h3>
+      {{ form.as_div }}
+      {% if budget.method == "estimated" %}<p class="muted">Based on your bank export (estimate €{{ budget.estimated_fcf|floatformat:"0g" }}/month).</p>{% endif %}
+      <div class="form-actions"><button type="submit">Save budget</button></div>
+    </form>
+
+    <div class="card">
+      <h3>Not sure how much?</h3>
+      <p class="muted">Upload a CSV or Excel export of your current account. We categorise your transactions and estimate your
+        free cash flow. You decide how much of it to save.</p>
+      {% if summary %}
+        <p>Last estimate: <strong class="num">€{{ summary.median|floatformat:"0g" }}/month</strong>
+          <span class="muted">(range €{{ summary.low|floatformat:"0g" }} – €{{ summary.high|floatformat:"0g" }}, {{ summary.month_count }} months)</span></p>
+      {% endif %}
+      <div class="form-actions">
+        <a class="btn btn-secondary" href="{% url 'planner:import_upload' %}">Estimate from bank export</a>
+        {% if summary %}<form method="post" action="{% url 'planner:bank_data_delete' %}" class="inline">{% csrf_token %}
+          <button type="submit" class="link danger">Delete my bank data</button></form>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="page-head"><h2>Planned payments</h2></div>
+  <p class="muted">Expected one-off money in or out, e.g. a bonus or a holiday. Add recurring items once per date.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="tbl"><table>
+      <thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody>{% for c in cashflows %}
+        <tr><td>{{ c.date|date:"d M Y" }}</td><td>{{ c.label }}</td>
+          <td class="num {% if c.direction == 'in' %}pos{% else %}neg{% endif %}">{% if c.direction == 'in' %}+{% else %}−{% endif %}€{{ c.amount|floatformat:"0g" }}</td>
+          <td><form method="post" action="{% url 'planner:cashflow_delete' c.pk %}" class="inline">{% csrf_token %}
+            <button type="submit" class="link danger">Delete</button></form></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No planned payments yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <form method="post" action="{% url 'planner:cashflow_add' %}" class="card form">{% csrf_token %}
+      <h3>Add a planned payment</h3>
+      {{ cashflow_form.as_div }}
+      <button type="submit" class="btn-secondary">Add payment</button>
+    </form>
+  </div>
+
+  {% include "planner/_feasibility.html" %}
+
+  <div class="continue">
+    <a class="btn btn-ghost" href="{% url 'planner:goals' %}">← Back to goals</a>
+    {% if budget %}<a class="btn btn-lg" href="{% url 'planner:overview' %}">Continue →</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

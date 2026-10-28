@@ -13,12 +13,14 @@ from django.utils import timezone
 
 from accounts.models import Institution, User
 from ads.models import Campaign, Offer
+from planner.models import Budget, Goal, PlannedCashflow
 
 # Local demo only. These logins are documented in the README.
 DEMO_USERS = [
     # username, password, role, institution name, is_staff
     ("admin", "demo-admin-pass", User.Role.STAFF, None, True),
-    ("demo_user", "demo-user-pass", User.Role.CONSUMER, None, False),
+    ("demo_user", "demo-user-pass", User.Role.CONSUMER, None, False),  # has example goals and a budget
+    ("demo_new", "demo-new-pass", User.Role.CONSUMER, None, False),  # starts empty: try "Get started"
     ("demo_bank", "demo-bank-pass", User.Role.ADVERTISER, "Musterbank AG", False),
     ("other_bank", "other-bank-pass", User.Role.ADVERTISER, "Beispielbank eG", False),
 ]
@@ -101,5 +103,26 @@ class Command(BaseCommand):
         for offer_obj, name, fields in campaigns:
             Campaign.objects.get_or_create(offer=offer_obj, name=name, defaults=fields)
 
+        self._seed_plan(User.objects.get(username="demo_user"), today)
+
         if options["verbosity"]:
             self.stdout.write(self.style.SUCCESS("Demo data ready."))
+
+    def _seed_plan(self, user, today):
+        if user.goals.exists():
+            return
+        L, P = Goal.Liquidity, Goal.Priority
+        Goal.objects.bulk_create([
+            Goal(user=user, name="Emergency buffer", amount=Decimal("2000"), liquidity=L.LIQUID, priority=P.ESSENTIAL),
+            Goal(user=user, name="Master's degree", amount=Decimal("8000"), liquidity=L.LOCKED, priority=P.ESSENTIAL,
+                 earliest_date=today + timedelta(days=670), target_date=today + timedelta(days=850)),
+            Goal(user=user, name="Used car", amount=Decimal("6000"), liquidity=L.SEMI_LIQUID, priority=P.NICE,
+                 earliest_date=today + timedelta(days=1280), target_date=today + timedelta(days=1460)),
+        ])
+        Budget.objects.get_or_create(user=user, defaults={"monthly_savings": Decimal("300"), "starting_capital": Decimal("3000")})
+        christmas = today.replace(month=12, day=15)
+        christmas = christmas if christmas >= today else christmas.replace(year=today.year + 1)
+        PlannedCashflow.objects.bulk_create([
+            PlannedCashflow(user=user, date=christmas, direction="in", amount=Decimal("800"), label="Christmas bonus"),
+            PlannedCashflow(user=user, date=today + timedelta(days=240), direction="out", amount=Decimal("900"), label="Summer holiday"),
+        ])

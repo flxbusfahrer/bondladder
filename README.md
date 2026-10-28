@@ -18,7 +18,8 @@ The launcher finds Python 3.12+ and sets up a virtual environment on first start
 
 | Role | Username | Password |
 |---|---|---|
-| Consumer | `demo_user` | `demo-user-pass` |
+| Consumer with example goals & budget | `demo_user` | `demo-user-pass` |
+| Consumer starting empty ("Get started" flow) | `demo_new` | `demo-new-pass` |
 | Bank advertiser (Musterbank AG) | `demo_bank` | `demo-bank-pass` |
 | Second bank (Beispielbank eG) | `other_bank` | `other-bank-pass` |
 | Platform admin (`/admin/`) | `admin` | `demo-admin-pass` |
@@ -26,8 +27,16 @@ The launcher finds Python 3.12+ and sets up a virtual environment on first start
 Demo loop:
 1. `demo_bank` creates a campaign in the portal and submits it.
 2. `admin` approves it under Admin → Campaigns → action "Approve".
-3. `demo_user` sees it under "My goals", labelled *Anzeige · Sponsored*.
+3. `demo_user` sees it under "My plan" (overview and ladder pages), labelled *Anzeige · Sponsored*.
 4. Clicks show up on the advertiser dashboard.
+
+Planner flow:
+1. Log in as `demo_new` and click "Get started".
+2. Describe your goals in the "Describe it" tab (text or dictation), or add them manually.
+3. Set a budget by hand, or click "Estimate from bank export" and upload a sample file.
+4. Add planned payments, then continue to the overview.
+
+**Sample bank exports:** these contain fictional data. Create them with `manage.py make_sample_statements`, which writes them to `03_input/samples/`. The layouts imitate typical German bank CSVs and are not exact copies of any bank's format.
 
 ## Reset the demo
 
