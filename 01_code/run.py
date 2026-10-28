@@ -59,6 +59,7 @@ def main():
     django.setup()
     call_command("migrate", interactive=False, verbosity=0)
     call_command("seed")
+    call_command("load_products")  # product snapshot from 03_input/products/ (skipped if unchanged)
     call_command("purge_bank_data")  # bank transactions older than 24 h
 
     port = next((p for p in PORTS if is_free(p)), None)

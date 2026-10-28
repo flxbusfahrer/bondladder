@@ -1,0 +1,189 @@
+{
+  "period": "2019-10 \u2013 2026-08",
+  "kill_pp": 0.3,
+  "horizons": {
+    "12": {
+      "starts": "2019-10 \u2013 2025-09",
+      "all": {
+        "deposit_vs_overnight": {
+          "n": 72,
+          "mean": 1.07,
+          "min": -0.06,
+          "max": 2.87,
+          "share_above_kill_gross": 53,
+          "share_above_kill_taxed": 51
+        },
+        "deposit_vs_estr": {
+          "n": 72,
+          "mean": -0.1,
+          "min": -1.57,
+          "max": 0.74,
+          "share_above_kill_gross": 36,
+          "share_above_kill_taxed": 36
+        },
+        "bund_vs_estr": {
+          "n": 72,
+          "mean": -0.34,
+          "min": -1.45,
+          "max": 0.1,
+          "share_above_kill_gross": 0,
+          "share_above_kill_taxed": 0
+        }
+      },
+      "regimes": [
+        {
+          "label": "Zero rates (start 2020\u20132021)",
+          "n": 24,
+          "deposit_vs_estr": {
+            "n": 24,
+            "mean": 0.61,
+            "min": 0.12,
+            "max": 0.74,
+            "share_above_kill_gross": 96,
+            "share_above_kill_taxed": 96
+          },
+          "deposit_vs_overnight": {
+            "n": 24,
+            "mean": 0.08,
+            "min": -0.06,
+            "max": 0.19,
+            "share_above_kill_gross": 0,
+            "share_above_kill_taxed": 0
+          }
+        },
+        {
+          "label": "Rate hikes (start Jan 2022 \u2013 Sep 2023)",
+          "n": 21,
+          "deposit_vs_estr": {
+            "n": 21,
+            "mean": -1.05,
+            "min": -1.57,
+            "max": 0.12,
+            "share_above_kill_gross": 0,
+            "share_above_kill_taxed": 0
+          },
+          "deposit_vs_overnight": {
+            "n": 21,
+            "mean": 1.1,
+            "min": 0.05,
+            "max": 2.63,
+            "share_above_kill_gross": 67,
+            "share_above_kill_taxed": 62
+          }
+        },
+        {
+          "label": "Peak and cuts (start Oct 2023 onwards)",
+          "n": 24,
+          "deposit_vs_estr": {
+            "n": 24,
+            "mean": -0.08,
+            "min": -0.49,
+            "max": 0.26,
+            "share_above_kill_gross": 0,
+            "share_above_kill_taxed": 0
+          },
+          "deposit_vs_overnight": {
+            "n": 24,
+            "mean": 2.15,
+            "min": 1.28,
+            "max": 2.87,
+            "share_above_kill_gross": 100,
+            "share_above_kill_taxed": 100
+          }
+        }
+      ]
+    },
+    "24": {
+      "starts": "2019-10 \u2013 2024-09",
+      "all": {
+        "deposit_vs_overnight": {
+          "n": 60,
+          "mean": 1.13,
+          "min": 0.03,
+          "max": 2.91,
+          "share_above_kill_gross": 78,
+          "share_above_kill_taxed": 65
+        },
+        "deposit_vs_estr": {
+          "n": 60,
+          "mean": -0.17,
+          "min": -1.92,
+          "max": 1.34,
+          "share_above_kill_gross": 35,
+          "share_above_kill_taxed": 28
+        },
+        "bund_vs_estr": {
+          "n": 60,
+          "mean": -0.74,
+          "min": -2.53,
+          "max": 0.47,
+          "share_above_kill_gross": 2,
+          "share_above_kill_taxed": 2
+        }
+      },
+      "regimes": [
+        {
+          "label": "Zero rates (start 2020\u20132021)",
+          "n": 24,
+          "deposit_vs_estr": {
+            "n": 24,
+            "mean": 0.42,
+            "min": -1.22,
+            "max": 1.34,
+            "share_above_kill_gross": 62,
+            "share_above_kill_taxed": 58
+          },
+          "deposit_vs_overnight": {
+            "n": 24,
+            "mean": 0.37,
+            "min": 0.04,
+            "max": 0.79,
+            "share_above_kill_gross": 67,
+            "share_above_kill_taxed": 38
+          }
+        },
+        {
+          "label": "Rate hikes (start Jan 2022 \u2013 Sep 2023)",
+          "n": 21,
+          "deposit_vs_estr": {
+            "n": 21,
+            "mean": -1.26,
+            "min": -1.92,
+            "max": 0.02,
+            "share_above_kill_gross": 0,
+            "share_above_kill_taxed": 0
+          },
+          "deposit_vs_overnight": {
+            "n": 21,
+            "mean": 1.29,
+            "min": 0.03,
+            "max": 2.75,
+            "share_above_kill_gross": 76,
+            "share_above_kill_taxed": 71
+          }
+        },
+        {
+          "label": "Peak and cuts (start Oct 2023 onwards)",
+          "n": 12,
+          "deposit_vs_estr": {
+            "n": 12,
+            "mean": 0.26,
+            "min": 0.16,
+            "max": 0.37,
+            "share_above_kill_gross": 25,
+            "share_above_kill_taxed": 0
+          },
+          "deposit_vs_overnight": {
+            "n": 12,
+            "mean": 2.5,
+            "min": 2.11,
+            "max": 2.91,
+            "share_above_kill_gross": 100,
+            "share_above_kill_taxed": 100
+          }
+        }
+      ]
+    }
+  },
+  "generated": "2026-10-28"
+}

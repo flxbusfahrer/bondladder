@@ -1,0 +1,14 @@
+{% load static %}
+{# Mandatory notice (plan §3c): shown every time the optimizer opens; nothing is stored. #}
+<dialog id="disclaimer" class="disclaimer" aria-labelledby="disclaimer-title">
+  <span class="eyebrow">Please read first</span>
+  <h3 id="disclaimer-title">Comparison and analysis, not advice</h3>
+  <p>Zinstreppe compares products and analyses your plan. This is <strong>not investment advice and not tax advice</strong>.
+    Rates and tax figures are estimates based on your inputs and may be wrong or out of date.</p>
+  <p>If in doubt, talk to a certified financial adviser or tax adviser before you act.</p>
+  <form method="dialog"><button type="submit" id="disclaimer-ok" autofocus>I understand</button></form>
+</dialog>
+<noscript><div class="wrap"><div class="msg disclaimer-banner"><strong>Not investment advice and not tax advice.</strong>
+  Zinstreppe compares products and analyses your plan. Rates and tax figures are estimates based on your inputs and may
+  be wrong or out of date. If in doubt, talk to a certified financial adviser or tax adviser before you act.</div></div></noscript>
+<script src="{% static 'js/disclaimer.js' %}"></script>

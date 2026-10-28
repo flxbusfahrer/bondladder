@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Settings · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "planner/_stepper.html" %}
+  <h1 class="page-title">Optimizer settings</h1>
+  <p class="lede">These settings shape your ladder. You can change them any time.</p>
+  <form method="post" class="form">{% csrf_token %}
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>Ladder</h3>
+        {{ settings_form.as_div }}
+      </div>
+      <div class="card">
+        <h3>Taxes</h3>
+        <p class="muted">Used to estimate tax and to suggest how to split your exemption orders. Not tax advice.</p>
+        {{ tax_form.as_div }}
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>My brokers</h3>
+      <p class="muted">Tick every broker you already have an account at; you can pick as many as you like. Every broker
+        offers all Bunds and ETFs in our data and pays interest on cash. Securities are bought at the cheapest of your
+        brokers; a new broker is only suggested if it clears your new-account hurdle.</p>
+      <div class="tbl flat"><table class="broker-table">
+        <thead><tr><th>Account</th><th>Broker</th><th>Fees (order)</th><th>Interest on cash</th><th>Exemption order set there (€)</th></tr></thead>
+        <tbody>{% for broker, f in broker_forms %}
+          <tr><td>{{ f.has_account }}</td>
+            <td><strong>{{ broker.name }}</strong>{% if not broker.verified %} <span class="chip warn">not verified</span>{% endif %}
+              {% if broker.sample_fields %}<br><small class="muted">some conditions are sample values</small>{% endif %}</td>
+            <td><small>{% if broker.order_fee_free_from %}free from €{{ broker.order_fee_free_from|floatformat:0 }}, else {% endif %}€{{ broker.order_fee_fixed }}{% if broker.order_fee_pct %} + {{ broker.order_fee_pct|floatformat:2 }} %{% endif %}{% if broker.order_fee_min %} (min €{{ broker.order_fee_min }}){% endif %}</small></td>
+            <td><small>{{ broker.cash_rate|floatformat:2 }} %{% if broker.cash_rate_cap %} up to €{{ broker.cash_rate_cap|floatformat:"0g" }}{% endif %}</small></td>
+            <td>{{ f.current_fsa }}{{ f.current_fsa.errors }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    </div>
+    <div class="form-actions"><button type="submit">Save and recalculate</button>
+      <a href="{% url 'planner:ladder' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

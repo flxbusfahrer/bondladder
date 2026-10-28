@@ -16,3 +16,8 @@ __pycache__/
 
 # Copyrighted literature
 Literature/
+
+# Full third-party scrapes (EU database right): keep local; only a reduced demo subset is committed
+03_input/products/raw/
+03_input/products/*/fixed_deposits.csv
+03_input/products/*/call_money.csv

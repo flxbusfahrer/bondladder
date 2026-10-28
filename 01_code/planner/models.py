@@ -8,7 +8,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
-from planner import engine
+from planner import engine, tax
 
 MONEY = dict(max_digits=12, decimal_places=2)
 MAX_GOAL = Decimal("1000000")
@@ -26,7 +26,7 @@ class GoalBrief(models.Model):
 
 class Goal(models.Model):
     class Liquidity(models.TextChoices):
-        LIQUID = engine.LIQUID, "Liquid – I need access at any time"
+        LIQUID = engine.LIQUID, "Liquid – I need access within a few days at any time"
         SEMI_LIQUID = engine.SEMI_LIQUID, "Semi-liquid – I might need it before the earliest date"
         LOCKED = engine.LOCKED, "Locked – I won't touch it before the earliest date"
 
@@ -166,6 +166,11 @@ class PlannedCashflow(models.Model):
     direction = models.CharField(max_length=3, choices=Direction.choices)
     amount = models.DecimalField("amount (€)", **MONEY, validators=[MinValueValidator(Decimal("0.01"))])
     label = models.CharField(max_length=120)
+    certain = models.BooleanField(
+        "certain", default=True,
+        help_text="Untick if this might not happen (e.g. a bonus that isn't promised). Essential goals and planned "
+                  "payments never rely on uncertain income.",
+    )
 
     class Meta:
         ordering = ["date"]
@@ -180,7 +185,7 @@ class PlannedCashflow(models.Model):
         return self.amount if self.direction == self.Direction.INFLOW else -self.amount
 
     def to_engine(self):
-        return engine.Cashflow(date=self.date, amount=self.signed_amount, label=self.label)
+        return engine.Cashflow(date=self.date, amount=self.signed_amount, label=self.label, certain=self.certain)
 
 
 class ImportSession(models.Model):
@@ -229,3 +234,81 @@ class StatementSummary(models.Model):
     @property
     def month_count(self):
         return len(self.months)
+
+
+RATING_CHOICES = [(r, r) for r in ("AAA", "AA+", "AA", "AA-", "A+", "A", "A-")]
+
+
+class LadderSettings(models.Model):
+    """The user's optimizer settings (plan §3). Defaults as decided with the user."""
+
+    class ShareClass(models.TextChoices):
+        ANY = "any", "No preference (cheapest wins)"
+        ACC = "acc", "Accumulating"
+        DIST = "dist", "Distributing"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ladder_settings")
+    min_rating = models.CharField(
+        "minimum country rating", max_length=4, choices=RATING_CHOICES, default="A-",
+        help_text="Deposits only in countries rated at least this (S&P). ETFs: average rating.",
+    )
+    min_rung = models.DecimalField(
+        "minimum rung (€)", **MONEY, default=Decimal("250"),
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100000"))],
+        help_text="Smaller amounts stay in call money.",
+    )
+    max_accounts = models.PositiveSmallIntegerField(
+        "maximum number of accounts", null=True, blank=True, validators=[MinValueValidator(1)],
+        help_text="Your existing brokers plus new accounts the plan opens. Empty = no limit.",
+    )
+    new_account_hurdle = models.DecimalField(
+        "new-account hurdle (€)", **MONEY, default=Decimal("25"), validators=[MinValueValidator(Decimal("0"))],
+        help_text="Propose a new account only if it earns at least this much more over the rung's life.",
+    )
+    share_class = models.CharField("ETF share class", max_length=4, choices=ShareClass.choices, default=ShareClass.ANY)
+
+
+class TaxProfile(models.Model):
+    """German capital-income tax inputs (plan §3b). Used for calculations only, not tax advice."""
+
+    class Mode(models.TextChoices):
+        STANDARD = tax.STANDARD, "Flat tax (Abgeltungsteuer)"
+        NV = tax.NV_CERTIFICATE, "Income below the basic allowance (NV certificate): no tax"
+        PERSONAL = tax.PERSONAL_RATE, "Lower personal rate (Günstigerprüfung in the tax return)"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tax_profile")
+    allowance = models.DecimalField(
+        "saver's allowance (€ per year)", **MONEY, default=Decimal("1000"),
+        choices=[(Decimal("1000.00"), "€1,000 – single"), (Decimal("2000.00"), "€2,000 – married, joint assessment")],
+    )
+    used_elsewhere = models.DecimalField(
+        "allowance already used elsewhere (€ per year)", **MONEY, default=Decimal("0"),
+        validators=[MinValueValidator(Decimal("0"))],
+        help_text="e.g. interest or dividends from accounts outside this plan.",
+    )
+    church_tax = models.PositiveSmallIntegerField(
+        "church tax", default=0, choices=[(0, "None"), (8, "8 % (Bavaria, Baden-Württemberg)"), (9, "9 % (other states)")],
+    )
+    mode = models.CharField("how your capital income is taxed", max_length=14, choices=Mode.choices, default=Mode.STANDARD)
+    personal_rate = models.DecimalField(
+        "estimated personal tax rate (%)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("26.375"))],
+    )
+    files_tax_return = models.BooleanField("I file a tax return", default=False)
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.mode == self.Mode.PERSONAL and self.personal_rate is None:
+            errors["personal_rate"] = "Enter your estimated personal rate for this option."
+        if self.used_elsewhere is not None and self.allowance is not None and self.used_elsewhere > self.allowance:
+            errors["used_elsewhere"] = "This can't be more than your allowance."
+        if errors:
+            raise ValidationError(errors)
+
+    def to_engine(self):
+        return tax.TaxProfile(
+            allowance=float(self.allowance), used_elsewhere=float(self.used_elsewhere), church_pct=self.church_tax,
+            mode=self.mode, personal_rate=float(self.personal_rate) if self.personal_rate is not None else None,
+            files_return=self.files_tax_return,
+        )

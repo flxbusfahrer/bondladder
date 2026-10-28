@@ -37,7 +37,7 @@
     <div class="tbl"><table>
       <thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th></th></tr></thead>
       <tbody>{% for c in cashflows %}
-        <tr><td>{{ c.date|date:"d M Y" }}</td><td>{{ c.label }}</td>
+        <tr><td>{{ c.date|date:"d M Y" }}</td><td>{{ c.label }}{% if not c.certain %} <span class="chip warn">uncertain</span>{% endif %}</td>
           <td class="num {% if c.direction == 'in' %}pos{% else %}neg{% endif %}">{% if c.direction == 'in' %}+{% else %}−{% endif %}€{{ c.amount|floatformat:"0g" }}</td>
           <td><form method="post" action="{% url 'planner:cashflow_delete' c.pk %}" class="inline">{% csrf_token %}
             <button type="submit" class="link danger">Delete</button></form></td></tr>

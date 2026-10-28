@@ -5,9 +5,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from planner import engine
-from planner.forms import BriefForm, BudgetForm, CashflowForm, GoalForm
+from planner import engine, ladder_service, ladder_view
+from planner.forms import BrokerAccountForm, BriefForm, BudgetForm, CashflowForm, GoalForm, LadderSettingsForm, TaxProfileForm
 from planner.models import Budget, Goal, GoalBrief
+from products.loader import active_snapshot
+from products.models import Broker, UserBroker
 
 
 def _goals(request):
@@ -196,4 +198,74 @@ def overview(request):
 def ladder(request):
     if not _goals(request).exists() or not _budget(request):
         return redirect("planner:start")
-    return render(request, "planner/ladder.html", {"step": 3})
+    result = ladder_service.build_for(request.user)
+    context = {"step": 3, "ladder": result}
+    if result is not None:
+        today = timezone.localdate()
+        context["flows"] = [(plan, ladder_view.goal_flow(plan, today), f"flow-{plan.key}")
+                            for plan in result.reserves + result.goals]
+        my_fsa = dict(UserBroker.objects.filter(user=request.user).values_list("broker__name", "current_fsa"))
+        this_year = timezone.localdate().year
+        fsa_years = {y: lines for y, lines in result.tax.fsa.items() if lines}
+        fsa_year = this_year + 1 if this_year + 1 in fsa_years else min(fsa_years, default=None)
+        context.update({
+            "links": ladder_service.affiliate_links(result),
+            "profile": ladder_service.tax_profile_for(request.user),
+            "fsa_year": fsa_year,
+            "fsa_lines": [(line, my_fsa.get(line.institution)) for line in fsa_years.get(fsa_year, [])],
+            "kap_years": [(y, items) for y, items in sorted(result.tax.tax_return_items.items()) if items],
+            "snapshot": active_snapshot(),
+            "rate_pct": round(result.tax.profile.rate * 100, 3),
+        })
+    return render(request, "planner/ladder.html", context)
+
+
+@login_required
+def plan_settings(request):
+    settings_obj = ladder_service.settings_for(request.user)
+    profile = ladder_service.tax_profile_for(request.user)
+    brokers = list(Broker.objects.all())
+    mine = {ub.broker_id: ub for ub in UserBroker.objects.filter(user=request.user)}
+    data = request.POST if request.method == "POST" else None
+    settings_form = LadderSettingsForm(data, instance=settings_obj, prefix="s")
+    tax_form = TaxProfileForm(data, instance=profile, prefix="t")
+    broker_forms = [
+        (b, BrokerAccountForm(data, prefix=f"b{b.pk}", initial={
+            "has_account": b.pk in mine, "current_fsa": mine[b.pk].current_fsa if b.pk in mine else None,
+        }))
+        for b in brokers
+    ]
+    if request.method == "POST" and settings_form.is_valid() and tax_form.is_valid() \
+            and all(f.is_valid() for _, f in broker_forms):
+        settings_form.save()
+        tax_form.save()
+        for broker, form in broker_forms:
+            if form.cleaned_data["has_account"]:
+                UserBroker.objects.update_or_create(
+                    user=request.user, broker=broker, defaults={"current_fsa": form.cleaned_data["current_fsa"]},
+                )
+            else:
+                UserBroker.objects.filter(user=request.user, broker=broker).delete()
+        messages.success(request, "Settings saved. Your ladder has been recalculated.")
+        return redirect("planner:ladder")
+    return render(request, "planner/settings.html", {
+        "step": 3, "settings_form": settings_form, "tax_form": tax_form, "broker_forms": broker_forms,
+    })
+
+
+def how_we_rank(request):
+    from products.models import Product
+
+    snapshot = active_snapshot()
+    etfs = Product.objects.filter(snapshot=snapshot, type__in=["tm_etf", "mm_etf"]).order_by("type", "maturity_date", "name") \
+        if snapshot else []
+    return render(request, "planner/how_we_rank.html", {
+        "snapshot": snapshot, "etfs": etfs, "brokers": Broker.objects.all(),
+        "backtest": _backtest_summary(),
+    })
+
+
+def _backtest_summary():
+    from planner import backtest
+
+    return backtest.load_summary()

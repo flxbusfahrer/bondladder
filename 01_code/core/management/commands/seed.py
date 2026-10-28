@@ -104,9 +104,17 @@ class Command(BaseCommand):
             Campaign.objects.get_or_create(offer=offer_obj, name=name, defaults=fields)
 
         self._seed_plan(User.objects.get(username="demo_user"), today)
+        self._seed_affiliate_links()
 
         if options["verbosity"]:
             self.stdout.write(self.style.SUCCESS("Demo data ready."))
+
+    def _seed_affiliate_links(self):
+        """Demo referral links (no real partner programme). Attached after ranking, never ranked on."""
+        from products.models import AffiliateLink
+
+        for key, url in [("Raisin", "https://www.raisin.com/de-de/"), ("Trade Republic", "https://traderepublic.com/de-de")]:
+            AffiliateLink.objects.get_or_create(product_key=key, defaults={"url": url, "network": "demo (no real programme)"})
 
     def _seed_plan(self, user, today):
         if user.goals.exists():

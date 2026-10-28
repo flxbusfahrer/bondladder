@@ -16,13 +16,14 @@ from datetime import date
 from decimal import Decimal
 
 LIQUID, SEMI_LIQUID, LOCKED = "liquid", "semi_liquid", "locked"
-CALL_MONEY, FIXED_DEPOSIT, BUND, TM_ETF = "call_money", "fixed_deposit", "bund", "tm_etf"
+CALL_MONEY, FIXED_DEPOSIT, BUND, TM_ETF, MM_ETF = "call_money", "fixed_deposit", "bund", "tm_etf", "mm_etf"
 
+# "Liquid" = cash within about 3 business days with negligible price risk (money-market ETFs settle T+2).
 # Fixed deposits typically can't be broken early in Germany, so only "locked" goals may use them.
 ALLOWED_INSTRUMENTS = {
-    LIQUID: frozenset({CALL_MONEY}),
-    SEMI_LIQUID: frozenset({CALL_MONEY, BUND, TM_ETF}),
-    LOCKED: frozenset({CALL_MONEY, FIXED_DEPOSIT, BUND, TM_ETF}),
+    LIQUID: frozenset({CALL_MONEY, MM_ETF}),
+    SEMI_LIQUID: frozenset({CALL_MONEY, MM_ETF, BUND, TM_ETF}),
+    LOCKED: frozenset({CALL_MONEY, MM_ETF, FIXED_DEPOSIT, BUND, TM_ETF}),
 }
 
 ZERO = Decimal("0")
@@ -54,6 +55,7 @@ class Cashflow:
     date: date
     amount: Decimal  # signed: inflow > 0, outflow < 0
     label: str = ""
+    certain: bool = True  # uncertain income never funds essential goals or planned payments
 
 
 @dataclass(frozen=True)
@@ -71,15 +73,6 @@ class GoalStatus:
 class Feasibility:
     statuses: list[GoalStatus]
     uncovered_payments: list[Cashflow]  # planned outflows the budget can't cover
-
-
-@dataclass(frozen=True)
-class Rung:
-    goal: Goal
-    instrument: str
-    amount: Decimal
-    maturity: date
-    rate_pa: Decimal
 
 
 def funding_order(goals: list[Goal]) -> list[Goal]:
@@ -121,5 +114,8 @@ def check_feasibility(goals: list[Goal], budget: Budget, cashflows: list[Cashflo
     return Feasibility(statuses, uncovered)
 
 
-def build_ladder(goals: list[Goal], budget: Budget, cashflows: list[Cashflow], snapshot, today: date) -> list[Rung]:
-    raise NotImplementedError("Ladder engine: see the separate engine plan (phase 4).")
+def build_ladder(goals, budget, cashflows, market, prefs, profile, today):
+    """The optimizer lives in planner/optimizer.py (imported lazily: it builds on this module)."""
+    from planner import optimizer
+
+    return optimizer.build_ladder(goals, budget, cashflows, market, prefs, profile, today)

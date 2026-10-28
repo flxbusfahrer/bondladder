@@ -24,7 +24,7 @@ class FundingOrderTests(SimpleTestCase):
         self.assertEqual([g.name for g in funding_order(goals)], ["buffer", "early essential", "late essential", "nice soon"])
 
     def test_liquidity_restricts_instruments_only(self):
-        self.assertEqual(engine.ALLOWED_INSTRUMENTS[engine.LIQUID], {engine.CALL_MONEY})
+        self.assertEqual(engine.ALLOWED_INSTRUMENTS[engine.LIQUID], {engine.CALL_MONEY, engine.MM_ETF})
         self.assertNotIn(engine.FIXED_DEPOSIT, engine.ALLOWED_INSTRUMENTS[engine.SEMI_LIQUID])
 
 

@@ -50,7 +50,7 @@ Two **separate** constraints apply to every goal:
 
 | Level | Meaning for the user | Allowed instruments |
 |---|---|---|
-| `liquid` | Needs access any time (e.g. buffer) | Call money only |
+| `liquid` | Needs access within a few days (e.g. buffer) | Call money; since the optimizer plan v4 also money-market ETFs (T+2) |
 | `semi_liquid` | Might need it before the earliest date, accepts market-price risk | Call money, Bunds, target-maturity ETFs. No fixed deposits, since they typically can't be broken early. The engine shows the price risk in plain numbers (e.g. "a 1 pp rate rise ≈ −€X"). |
 | `locked` | Won't touch it before the date | All instruments, held to maturity |
 
