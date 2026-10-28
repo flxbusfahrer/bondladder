@@ -1,0 +1,60 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Zinstreppe{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+{% with app=request.resolver_match.app_name %}
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
+    <nav class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'planner:goals' %}" {% if app == "planner" %}class="active"{% endif %}>My goals</a>
+        {% if user.is_advertiser %}<a href="{% url 'ads:dashboard' %}" {% if app == "ads" %}class="active"{% endif %}>Advertiser portal</a>{% endif %}
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      {% else %}
+        <a href="{% url 'home' %}#how">How it works</a>
+        <a href="{% url 'home' %}#banks">For banks</a>
+      {% endif %}
+    </nav>
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+          <button type="submit" class="link">Log out ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a class="link" href="{% url 'login' %}">Log in</a>
+        <a class="btn btn-sm" href="{% url 'signup' %}">Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endwith %}
+
+<main>
+  {% if messages %}<div class="wrap">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
+        <p style="margin-top:12px">Goal-based bond ladders for students and young professionals.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="{% url 'home' %}#how">How it works</a></li><li><a href="{% url 'planner:goals' %}">My goals</a></li></ul></div>
+      <div><h4>Partners</h4><ul><li><a href="{% url 'home' %}#banks">For banks</a></li><li><a href="{% url 'ads:dashboard' %}">Advertiser portal</a></li></ul></div>
+      <div><h4>Project</h4><ul><li>FIN 608 · AI in Finance</li><li><a href="{% url 'styleguide' %}">Styleguide</a></li></ul></div>
+    </div>
+    <p class="fineprint">University demo, running locally only. Not investment advice. Rates and offers shown are illustrative.
+      Sponsored offers are labelled "Anzeige · Sponsored" and never influence the calculated ladder.</p>
+  </div>
+</footer>
+</body>
+</html>

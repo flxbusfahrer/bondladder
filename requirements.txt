@@ -1,0 +1,5 @@
+# Exact pins. Wheels for all of these are vendored in vendor/ (offline install).
+Django==6.1.2
+asgiref==3.13.0
+sqlparse==0.6.0
+tzdata==2026.6; sys_platform == "win32"

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ads_tags %}
+{% block title %}My goals · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <span class="eyebrow">Planner</span>
+  <h1 style="font-size:40px">My goals</h1>
+  {% sponsored_slot "offers_list_top" %}
+  <div class="layout">
+    <div class="card">
+      <h3>Goal-to-ladder planner <span class="chip">W2–W3</span></h3>
+      <p class="muted">Placeholder: goal capture, the ladder engine and the cash-flow calendar are built here.</p>
+    </div>
+    <aside>{% sponsored_slot "ladder_results_sidebar" %}</aside>
+  </div>
+</div>
+{% endblock %}

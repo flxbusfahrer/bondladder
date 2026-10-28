@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegel Project Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#efece4; --ink:#1d2327; --ink-2:#4a545b; --ink-3:#7a848a;
+  --line:#dcd7cc; --accent:#0f5f73; --accent-soft:#dcecef; --ai:#6a3fb5; --ai-soft:#ece5f7;
+  --det:#2f6b3a; --det-soft:#e1efe2; --warn:#a35a00; --warn-soft:#fbeed9; --risk:#a8322d; --risk-soft:#f8e1df;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181b; --surface:#1c2226; --surface-2:#242b30; --ink:#e7eaec; --ink-2:#b5bec4; --ink-3:#88939a;
+    --line:#323b41; --accent:#5fb3c7; --accent-soft:#1d3a41; --ai:#b79cf0; --ai-soft:#2e2541;
+    --det:#7fc58b; --det-soft:#1f3423; --warn:#e9a54a; --warn-soft:#3b2d18; --risk:#ee8a84; --risk-soft:#3e2221;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181b; --surface:#1c2226; --surface-2:#242b30; --ink:#e7eaec; --ink-2:#b5bec4; --ink-3:#88939a;
+  --line:#323b41; --accent:#5fb3c7; --accent-soft:#1d3a41; --ai:#b79cf0; --ai-soft:#2e2541;
+  --det:#7fc58b; --det-soft:#1f3423; --warn:#e9a54a; --warn-soft:#3b2d18; --risk:#ee8a84; --risk-soft:#3e2221;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+header.hero{padding:56px 0 32px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.kicker{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 clamp(34px,6vw,56px)/1.05 "IBM Plex Serif",Georgia,serif;margin:14px 0 10px;letter-spacing:-.01em}
+h1 .sub{display:block;font:500 clamp(18px,2.6vw,24px)/1.3 "IBM Plex Sans",sans-serif;color:var(--ink-2);margin-top:12px;letter-spacing:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font:500 12.5px/1 "IBM Plex Sans",sans-serif;padding:7px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav.toc a{color:var(--ink-2);text-decoration:none}
+nav.toc a:hover{color:var(--accent)}
+section{padding:40px 0 8px}
+h2{font:600 26px/1.2 "IBM Plex Serif",Georgia,serif;margin:0 0 6px}
+h2 .n{font:500 13px/1 "IBM Plex Mono",monospace;color:var(--accent);margin-right:10px;vertical-align:4px}
+.lede{color:var(--ink-2);margin:0 0 20px;max-width:760px}
+h3{font:600 17px/1.3 "IBM Plex Sans",sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pitch{font:500 clamp(18px,2.4vw,21px)/1.5 "IBM Plex Serif",Georgia,serif;border-left:3px solid var(--accent);padding:4px 0 4px 18px;margin:0 0 22px;max-width:820px}
+.fromto{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.fromto .arrow{align-self:center;font-size:22px;color:var(--ink-3)}
+.fromto .card h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.fromto ul{margin:0;padding-left:18px}
+.fromto li{margin:4px 0}
+@media (max-width:700px){.fromto{grid-template-columns:1fr}.fromto .arrow{transform:rotate(90deg);justify-self:center}}
+/* pipeline */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:0 0 14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media (max-width:860px){.pipe{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.pipe{grid-template-columns:1fr}}
+.step{border-radius:10px;padding:14px 12px;border:1px solid var(--line);background:var(--surface);position:relative}
+.step .num{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--ink-3)}
+.step h4{margin:6px 0 6px;font:600 14.5px/1.25 "IBM Plex Sans",sans-serif}
+.step p{font-size:13px;line-height:1.45;color:var(--ink-2);margin:0}
+.step.ai{border-top:4px solid var(--ai)}
+.step.det{border-top:4px solid var(--det)}
+.step.hum{border-top:4px solid var(--warn)}
+.tag{display:inline-block;font:500 11px/1 "IBM Plex Mono",monospace;padding:4px 7px;border-radius:5px;margin-top:8px}
+.tag.ai{background:var(--ai-soft);color:var(--ai)}
+.tag.det{background:var(--det-soft);color:var(--det)}
+.tag.hum{background:var(--warn-soft);color:var(--warn)}
+.tag.core{background:var(--accent-soft);color:var(--accent)}
+.tag.ext{background:var(--ai-soft);color:var(--ai)}
+.tag.road{background:var(--surface-2);color:var(--ink-3)}
+.tag.risk{background:var(--risk-soft);color:var(--risk)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+/* tables */
+.tbl{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font:600 12px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+td small{color:var(--ink-3)}
+tfoot td{font-weight:600;background:var(--surface-2)}
+/* feature cards */
+.feat h3{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.feat p{font-size:14.5px;color:var(--ink-2)}
+.feat ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+.headline{background:var(--accent-soft);border:1px solid transparent;border-radius:12px;padding:20px}
+.headline h3{color:var(--accent)}
+.risk-card{border-left:4px solid var(--risk)}
+.risk-card.amber{border-left-color:var(--warn)}
+.risk-card .mit{font-size:14px;color:var(--ink-2);border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.risk-card .mit b{color:var(--ink)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:center}
+.score .big{font:600 36px/1 "IBM Plex Serif",serif}
+.score .lbl{font-size:13px;color:var(--ink-3);margin-top:6px}
+.timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:22px}
+.tl{position:relative;padding:0 0 18px}
+.tl::before{content:"";position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.tl .when{font:500 12.5px/1 "IBM Plex Mono",monospace;color:var(--accent)}
+.tl h4{margin:6px 0 4px;font:600 15px/1.3 "IBM Plex Sans",sans-serif}
+.tl p{font-size:14px;color:var(--ink-2);margin:0}
+.tl.milestone::before{background:var(--accent)}
+.note{font-size:13.5px;color:var(--ink-3)}
+.callout{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.callout b{color:var(--ink)}
+ol.sources{font-size:13.5px;color:var(--ink-2);padding-left:20px}
+ol.sources a{color:var(--accent);word-break:break-word}
+a{color:var(--accent)}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">FIN 6080 · AI in Finance · HWS 2026 · Venture proposal (solo)</div>
+  <h1>Pegel
+    <span class="sub">Open-data, AI-assisted physical climate-risk screening of mortgage collateral for small German banks — stress-tested against the 2021 Ahr valley flood.</span>
+  </h1>
+  <div class="meta">
+    <span class="chip">Format: venture with an evidence core</span>
+    <span class="chip">Customer: Sparkassen &amp; cooperative banks</span>
+    <span class="chip">Group meeting: Sat 14 Nov</span>
+    <span class="chip">Submission: 10 Dec, 12:00 (check ILIAS — slide says “Saturday”, the date is a Thursday)</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#idea">1 · Idea</a><a href="#how">2 · How it works</a><a href="#features">3 · Features</a>
+  <a href="#validation">4 · Validation</a><a href="#data">5 · Data</a><a href="#cost">6 · Costs</a>
+  <a href="#compare">7 · vs. AI3 / AI4</a><a href="#grading">8 · Grading map</a><a href="#risks">9 · Risks</a>
+  <a href="#plan">10 · Plan</a><a href="#sources">Sources</a>
+</nav>
+
+<!-- 1 IDEA -->
+<section id="idea">
+  <h2><span class="n">01</span>The idea, narrowed</h2>
+  <p class="pitch">A small bank uploads its messy collateral list. Pegel cleans and geolocates every property, checks it against official flood and heavy-rain hazard maps, estimates the damage and collateral impact, and writes an auditable, source-traced report section for the bank's ESG risk inventory — and it shows, with the Ahr valley as a test case, exactly where those official maps would have failed.</p>
+
+  <div class="fromto">
+    <div class="card">
+      <h3>Original idea</h3>
+      <ul>
+        <li>Any portfolio: real estate, equities, “other assets”</li>
+        <li>Generic “ESG risk overview”</li>
+        <li>Train a local LLM on ESG reports</li>
+        <li>No defined buyer, no ground truth</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card" style="border-color:var(--accent)">
+      <h3 style="color:var(--accent)">Enhanced project</h3>
+      <ul>
+        <li>One asset class: residential &amp; small commercial collateral</li>
+        <li>One risk family done properly: flood + heavy rain (physical)</li>
+        <li>One buyer: small &amp; non-complex banks (SNCIs)</li>
+        <li>One hard test: Ahr 2021 backtest against observed flood extents</li>
+        <li>One extension: transition risk of the same buildings</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Why this customer</h3>
+      <p>The EBA guidelines on ESG risk management apply to small and non-complex institutions at the latest from 11 January 2027, with proportionate, simplified approaches allowed. Of the 1,195 institutions BaFin supervises directly, 899 are SNCIs (about 75%). Roughly 340 Sparkassen and 645 cooperative banks remained at end-2025.</p>
+    </div>
+    <div class="card">
+      <h3>Why this problem</h3>
+      <p>In a BaFin survey only 10% of banks rated the impact of physical climate risk as material, while 70% called data availability problematic. BaFin has also noted that banks often lack the location data needed to assess flood exposure. That gap — messy data and missing locations, not missing hazard science — is where AI genuinely helps.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 HOW -->
+<section id="how">
+  <h2><span class="n">02</span>How it works</h2>
+  <p class="lede">The design principle: AI does what rules can't (messy inputs, explanation, regulatory mapping); deterministic code does everything that must be reproducible (geocoding joins, hazard lookup, damage math). Every number in the final report traces back to a data layer, a version and a date.</p>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--ai)"></span>AI step</span>
+    <span><span class="dot" style="background:var(--det)"></span>Deterministic, tested code</span>
+    <span><span class="dot" style="background:var(--warn)"></span>Human gate</span>
+  </div>
+  <div class="pipe">
+    <div class="step ai"><div class="num">01</div><h4>Ingest</h4><p>Reads messy Excel/CSV exports: odd headers, merged address fields, typos, umlaut variants, missing postcodes.</p><span class="tag ai">LLM on residuals only</span></div>
+    <div class="step det"><div class="num">02</div><h4>Geolocate</h4><p>Rule-based normalisation + local geocoder; confidence score per object; unresolved cases routed back to step 01 or to a human.</p><span class="tag det">self-hosted</span></div>
+    <div class="step det"><div class="num">03</div><h4>Hazard join</h4><p>Point-in-polygon against HQhäufig / HQ100 / HQextrem flood maps and heavy-rain depth rasters; records layer, version, retrieval date.</p><span class="tag det">source-traced</span></div>
+    <div class="step det"><div class="num">04</div><h4>Impact</h4><p>Depth-damage functions → expected damage share → collateral haircut and LTV stress per loan and in aggregate.</p><span class="tag det">unit-tested</span></div>
+    <div class="step ai"><div class="num">05</div><h4>Report</h4><p>Drafts the risk-inventory section mapped to the EBA guideline structure; an automated checker rejects any number not in the computed tables.</p><span class="tag ai">claim–number check</span></div>
+    <div class="step hum"><div class="num">06</div><h4>Review</h4><p>Risk manager sees a map, flags, uncertainty, exclusions and sources; signs off or overrides with a reason.</p><span class="tag hum">sign-off</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Product surface: a web dashboard (map + table + report preview), plus a downloadable report. Mirrors the gate design from chapter 5 of the lectures: each stage leaves an inspectable artifact.</p>
+</section>
+
+<!-- 3 FEATURES -->
+<section id="features">
+  <h2><span class="n">03</span>Features: core, extension, roadmap</h2>
+  <p class="lede">The course rewards depth. Build the core properly, implement exactly one extension, and describe the rest as a roadmap in the venture report.</p>
+  <div class="grid g2">
+    <div class="card feat">
+      <h3>Messy-portfolio ingestion <span class="tag core">core</span></h3>
+      <p>The hook for small banks: drop in what the core banking export gives you. Measured as % of objects correctly located, against a ground-truth set.</p>
+    </div>
+    <div class="card feat">
+      <h3>Flood &amp; heavy-rain screening <span class="tag core">core</span></h3>
+      <p>Fluvial (official flood hazard maps) plus pluvial (BKG heavy-rain hint map). Output per object: hazard class, modelled depth, damage share, data caveats.</p>
+    </div>
+    <div class="card feat">
+      <h3>Collateral impact &amp; concentration <span class="tag core">core</span></h3>
+      <p>Haircut on collateral value, LTV migration, exposure concentration by postcode / river reach — the numbers a risk inventory actually needs.</p>
+    </div>
+    <div class="card feat">
+      <h3>Auditable report generator <span class="tag core">core</span></h3>
+      <p>Drafts the narrative for the ESG risk inventory; every sentence with a number links to its source row; proportionality language for SNCIs.</p>
+    </div>
+    <div class="card feat" style="border-color:var(--ai)">
+      <h3>Transition risk of the same buildings <span class="tag ext">recommended extension</span></h3>
+      <p>Same addresses, same customer, new risk driver. Estimate heating-related cost exposure from building age and heating type in the Census 2022 100&nbsp;m grid, combined with CO₂-price paths (national price now, EU ETS2 from 2028).</p>
+      <ul>
+        <li>Matches supervisory focus: the German Pfandbrief association (vdp) lists retrofit obligations and remaining CO₂ costs as valuation-relevant transition risks.</li>
+        <li>Gives a combined physical × transition heat-map — the “cool” output.</li>
+      </ul>
+    </div>
+    <div class="card feat">
+      <h3>Corporate borrowers' sites <span class="tag road">roadmap / alt. extension</span></h3>
+      <p>This is where your equities idea lives: map companies' installations (EU ETS registry has locations and verified emissions) to the same hazard engine. Physical + transition risk per borrower or listed firm. Too big to do alongside the core — roadmap only.</p>
+    </div>
+    <div class="card feat">
+      <h3>Climate-forward scenarios <span class="tag road">roadmap</span></h3>
+      <p>The guidelines ask for a horizon of at least 10 years; today's hazard maps are backward-looking. A simple, clearly labelled uplift scenario is fine for the course; a proper hydrological projection is not feasible.</p>
+    </div>
+    <div class="card feat">
+      <h3>Local model for confidential data <span class="tag road">tested, not trained</span></h3>
+      <p>Replaces “train a local LLM”. Run an open-weight model via Ollama for ingestion and compare its accuracy with API models. If it's close, that's a real selling point for banks that cannot send loan data out.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 VALIDATION -->
+<section id="validation">
+  <h2><span class="n">04</span>Validation: four pillars</h2>
+  <p class="lede">This is what separates the project from a nice-looking demo. Paul's two venture topics have no objective ground truth; yours does.</p>
+  <div class="headline" style="margin-bottom:14px">
+    <h3>Headline test — the Ahr valley, July 2021</h3>
+    <p style="margin:0">Build a synthetic collateral book from real building addresses in the Ahrweiler district. Screen it using only the hazard maps that existed <em>before</em> July 2021, then compare with the observed flood extents from Copernicus EMS activation EMSR517. Report a confusion matrix (flagged vs. flooded), the euro exposure that a bank would have missed, and how much adding the heavy-rain layer or HQextrem changes recall. Researchers have already documented a striking gap between official HQextrem maps and the 2021 inundation areas — your contribution is translating that gap into a bank's collateral numbers. A large miss is a finding, not a failure.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>① Ingestion accuracy</h3><p class="note" style="color:var(--ink-2)">Take clean addresses, inject realistic errors (typos, swapped fields, missing postcodes, abbreviations), measure recovery. Ground truth is known by construction. Compare rules-only vs. rules + cheap LLM vs. rules + local model.</p></div>
+    <div class="card"><h3>② Ahr backtest</h3><p class="note" style="color:var(--ink-2)">Precision/recall of pre-2021 maps against observed extent; sensitivity to layer choice; a second event (e.g. southern Germany, June 2024) as an out-of-sample check if time allows.</p></div>
+    <div class="card"><h3>③ Report faithfulness</h3><p class="note" style="color:var(--ink-2)">Automated test: every figure in the generated text must match the computed table. Report the hallucination rate before and after adding the checker — a concrete “iteration and verification” example.</p></div>
+    <div class="card"><h3>④ Customer evidence</h3><p class="note" style="color:var(--ink-2)">3–5 interviews with risk or ESG managers at regional banks, one live demo session, a willingness-to-pay question, and a direct question about what their association's central providers already deliver.</p></div>
+  </div>
+</section>
+
+<!-- 5 DATA -->
+<section id="data">
+  <h2><span class="n">05</span>Where the input data comes from</h2>
+  <p class="lede">Everything below is public or open data. Licensing and formats differ by federal state, so start with two regions only: Ahrweiler district (backtest) and Rhein-Neckar (demo region near Mannheim).</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Need</th><th>Source</th><th>Format / access</th><th>Caveat</th></tr></thead>
+    <tbody>
+      <tr><td>River flood hazard</td><td>State flood hazard maps under the EU Floods Directive (HQhäufig, HQ100, HQextrem) — e.g. LfU Rhineland-Palatinate, LUBW Baden-Württemberg</td><td>WMS/WFS, some shapefile downloads</td><td>HQextrem is defined differently across states (e.g. HQ200 in some, HQ300 or 1.6×HQ100 in others)</td></tr>
+      <tr><td>Heavy-rain hazard</td><td>BKG “Hinweiskarte Starkregengefahren” (HWK_SRG)</td><td>Open data, WMS + download; max. flood depth per scenario</td><td>Generalised assumptions, only conditionally suitable for planning, no regular updates; check state coverage</td></tr>
+      <tr><td>Observed 2021 flood</td><td>Copernicus EMS Rapid Mapping, activation EMSR517</td><td>Delineation &amp; grading vector packages (SHP/KML)</td><td>Satellite extent may be captured after the peak → underestimates true extent</td></tr>
+      <tr><td>Addresses &amp; buildings</td><td>OpenStreetMap (Geofabrik extracts); official house coordinates where a state publishes them openly</td><td>PBF / shapefile; self-hosted geocoder (Nominatim or Photon)</td><td>Don't bulk-geocode via the public Nominatim server — its usage policy forbids it</td></tr>
+      <tr><td>Building age &amp; heating</td><td>Census 2022 (Zensus) 100&nbsp;m grid tables</td><td>ZIP/CSV per grid cell: year-of-construction classes, heating type, energy carrier</td><td>Grid-level, not building-level → probabilistic attribution</td></tr>
+      <tr><td>Damage functions</td><td>JRC global flood depth-damage functions (Huizinga et al., 2017)</td><td>Tables by country/occupancy</td><td>Generic curves; no building-specific resilience</td></tr>
+      <tr><td>Collateral values</td><td>BORIS land-value maps (Bodenrichtwerte) + simple building value assumptions</td><td>WMS / downloads per state</td><td>Only for the synthetic book; label as assumption</td></tr>
+      <tr><td>Carbon price path</td><td>National CO₂ price (BEHG) and EU ETS2 timeline (start postponed to 2028)</td><td>Policy documents</td><td>Scenario input, not a forecast</td></tr>
+      <tr><td>Regulatory mapping</td><td>EBA/GL/2025/01 final report</td><td>PDF</td><td>BaFin's partial application in Germany (see risks)</td></tr>
+      <tr><td>Loan book</td><td><b>Synthetic</b>, generated from real addresses with realistic noise</td><td>Your own generator script</td><td>No real bank data — say so openly; ask interviewees for column headers of a typical export</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 6 COST -->
+<section id="cost">
+  <h2><span class="n">06</span>Keeping API costs low</h2>
+  <p class="lede">Project costs aren't reimbursed, so the architecture is cost-driven: the LLM never touches the bulk of the data.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Principles</h3>
+      <ul style="margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2)">
+        <li><b>Rules first, LLM on residuals:</b> normalise and geocode deterministically; send only the ~10–20% failures to a model.</li>
+        <li><b>Cheapest qualifying model:</b> pick the cheapest model that clears an accuracy threshold on your test set (the decision rule from lecture 3).</li>
+        <li><b>Cache by input hash:</b> never pay twice for the same row.</li>
+        <li><b>Batch + prompt caching</b> where the provider offers it; short, fixed system prompts.</li>
+        <li><b>Develop on 200 rows,</b> scale only for final runs.</li>
+        <li><b>Local model for free reruns</b> (Ollama) and as the confidentiality ablation.</li>
+        <li><b>Build with your subscription,</b> not the API: the coding agent writes the pipeline; runtime calls are a small separate budget.</li>
+        <li><b>Hard spending cap</b> in the provider/OpenRouter console from day one.</li>
+      </ul>
+    </div>
+    <div class="tbl" style="align-self:start">
+    <table style="min-width:0">
+      <thead><tr><th>Item</th><th>Assumption</th><th class="num">Est. cost</th></tr></thead>
+      <tbody>
+        <tr><td>Ingestion fallback</td><td>5,000 objects, 20% to a cheap model, 150 in / 60 out tokens, 5 runs</td><td class="num">≈ $0.25</td></tr>
+        <tr><td>Model comparison</td><td>4 models × 500 noisy addresses, priced at mid tier</td><td class="num">≈ $2</td></tr>
+        <tr><td>Report generation</td><td>60 drafts × 15k in / 2k out, mid-tier model</td><td class="num">≈ $3</td></tr>
+        <tr><td>Extension (light LLM use)</td><td>labelling heating/age categories, explanations</td><td class="num">≈ $1–3</td></tr>
+        <tr><td>Hosting</td><td>free tier (static front end + small API)</td><td class="num">$0</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="2">Expected total · set the cap at €25</td><td class="num">≈ $6–9</td></tr></tfoot>
+    </table>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">Prices from lecture 3 (8 Oct 2026): cheap tier from $0.10 / $0.50 per million input/output tokens (e.g. Haiku 5.5, GPT-6 Luna); mid tier $2 / $10 (e.g. Sonnet 5.5, GPT-6.1 Sol). Recheck before running.</p>
+</section>
+
+<!-- 7 COMPARE -->
+<section id="compare">
+  <h2><span class="n">07</span>Compared with Paul's two venture topics</h2>
+  <p class="lede">AI3 (Surprise Trips) and AI4 (CareerMatch) are well-specified templates. Pegel should copy their structure — core workflow → usable product with user tests → one extension — while playing to its own strengths.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Dimension</th><th>AI3 Surprise Trips</th><th>AI4 CareerMatch</th><th>Pegel</th></tr></thead>
+    <tbody>
+      <tr><td>Finance relevance</td><td>Low (travel)</td><td>Low (recruiting)</td><td><b>High</b> — credit risk, collateral, regulation</td></tr>
+      <tr><td>How central is AI?</td><td>Very — planning and staged reveals</td><td>Very — profile extraction, matching, tailoring</td><td><b>Medium</b> — core value is geospatial; AI must be designed in (ingestion, reporting, model eval)</td></tr>
+      <tr><td>Objective ground truth</td><td>None (feasibility checks only)</td><td>None (relevance is subjective)</td><td><b>Yes</b> — observed 2021 flood extents, constructed address errors</td></tr>
+      <tr><td>Access to test users</td><td>Easy (anyone travels)</td><td>Easy (students job-hunt)</td><td><b>Hard</b> — few risk managers, slow replies</td></tr>
+      <tr><td>Demo appeal</td><td>High, consumer polish</td><td>Medium–high</td><td>Medium — a map + “what the maps missed in the Ahr valley” is compelling if told well</td></tr>
+      <tr><td>Main technical risk</td><td>Booking APIs, notifications, time zones</td><td>Job APIs, CV privacy</td><td>Heterogeneous state data, geocoding quality</td></tr>
+      <tr><td>Competition</td><td>Niche surprise-travel firms</td><td>Very crowded (job platforms)</td><td>Crowded at the top (MSCI, Climate X, Munich Re…), thin at the SNCI level — but association providers are an unknown</td></tr>
+      <tr><td>Advisor buy-in</td><td>Pre-approved</td><td>Pre-approved</td><td><b>Needs agreement</b> (“other formats by arrangement”)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Honest takeaway:</b> Pegel wins on relevance and evidence (25 of the 50 output points) and on reflection material; it loses on user access and on how naturally AI fits. The design above is built to close exactly those two gaps. Paul's research/data topic AI2 (TailRisk Atlas) is the closest cousin in spirit — borrow its rigour: source tracing, preserved failed observations, held-out evaluation.</div>
+</section>
+
+<!-- 8 GRADING -->
+<section id="grading">
+  <h2><span class="n">08</span>Grading map</h2>
+  <p class="lede">What evidence earns each block of points, and where it could slip. Targets assume the plan in section 10 is executed.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Criterion</th><th class="num">Pts</th><th>Evidence you'll show</th><th>What would lose points</th><th class="num">Target</th></tr></thead>
+    <tbody>
+      <tr><td>Relevance &amp; contribution</td><td class="num">10</td><td>Named customer (SNCIs), regulatory trigger, BaFin data-gap evidence, clear value proposition vs. incumbents</td><td>Ignoring what association providers already offer</td><td class="num">8–9</td></tr>
+      <tr><td>Execution</td><td class="num">20</td><td>Working pipeline, deployed dashboard, unit economics, scope that fits a solo 6-week project</td><td>Scope creep (equities, scenarios); untested GIS code</td><td class="num">16–18</td></tr>
+      <tr><td>Evidence &amp; validation</td><td class="num">15</td><td>Ahr backtest, ingestion accuracy, report faithfulness, 3–5 interviews</td><td>No interviews; backtest without clear metrics</td><td class="num">13–14</td></tr>
+      <tr><td>Clarity &amp; handover</td><td class="num">5</td><td>Repo with README, data dictionary, reproducible run script, demo video</td><td>Hard-coded paths, missing data provenance</td><td class="num">5</td></tr>
+      <tr><td>Interpretation</td><td class="num">10</td><td>What a bank actually learns; proportional claims (“screening, not valuation”)</td><td>Overclaiming accuracy or market demand</td><td class="num">8–9</td></tr>
+      <tr><td>Critical assessment</td><td class="num">10</td><td>Map underestimation, HQextrem inconsistency, synthetic data, regulatory softness, liability</td><td>Generic limitations list</td><td class="num">9</td></tr>
+      <tr><td>Next steps</td><td class="num">5</td><td>Prioritised: pilot with one bank, climate-forward layer, corporate-site extension</td><td>Vague wish list</td><td class="num">4–5</td></tr>
+      <tr><td>AI design &amp; added value</td><td class="num">10</td><td>Why AI where (and why not elsewhere); measured gain vs. rules-only</td><td>AI as decoration on a GIS tool</td><td class="num">8–9</td></tr>
+      <tr><td>Iteration &amp; verification</td><td class="num">10</td><td>Model comparison, cost per correct answer, checker that caught hallucinated numbers, before/after</td><td>Claims without logged examples</td><td class="num">9</td></tr>
+      <tr><td>Documentation &amp; contribution</td><td class="num">5</td><td>Selected prompts, AGENTS/CLAUDE.md, skill file, clear split of AI vs. own work</td><td>Full chat dumps instead of curated examples</td><td class="num">5</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="num">100</td><td colspan="2">Original idea as written: roughly 50–60</td><td class="num">85–92</td></tr></tfoot>
+  </table>
+  </div>
+</section>
+
+<!-- 9 RISKS -->
+<section id="risks">
+  <h2><span class="n">09</span>Risks and critical reflection</h2>
+  <p class="lede">Don't hide these — several of them are the strongest material for the 25 reflection points.</p>
+  <div class="grid g2">
+    <div class="card risk-card">
+      <h3>The regulatory pull may be weaker than it looks <span class="tag risk">high</span></h3>
+      <p style="font-size:14.5px">BaFin signalled in 2025 that it would apply the EBA guidelines in Germany only partially, SNCIs may use simplified approaches, and German transposition (BRUBEG, March 2026) lets them account for limited ESG data. A 2027 “deadline” is not the same as a buying trigger. This also corrects the framing in my earlier feedback.</p>
+      <div class="mit"><b>Mitigation:</b> ask interviewees directly what their supervisor and auditor expect; treat “regulation forces purchase” as a hypothesis to test, not an assumption.</div>
+    </div>
+    <div class="card risk-card">
+      <h3>The incumbents may be inside the banking groups <span class="tag risk">high</span></h3>
+      <p style="font-size:14.5px">Sparkassen and cooperative banks buy most tools centrally through their associations' IT and rating providers, and already use association-wide ESG scores for corporate clients. Insurers use the GDV's ZÜRS zoning system, which isn't open data. If a central provider already ships flood screening for collateral, the direct-sales venture fails.</p>
+      <div class="mit"><b>Mitigation:</b> make this the first interview question. If confirmed, pivot the business model to “supplier to the association provider” or “transparent second opinion” — a rejected hypothesis, well documented, can still earn full marks.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>AI could look decorative <span class="tag warn">medium</span></h3>
+      <p style="font-size:14.5px">The hazard engine is GIS, not AI. If the report doesn't prove what AI added, 25 points are at risk.</p>
+      <div class="mit"><b>Mitigation:</b> quantify it — located objects rules-only vs. with LLM fallback; time to produce the report section by hand vs. generated + reviewed; model cost per correct answer.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>Hazard maps ≠ risk <span class="tag warn">medium</span></h3>
+      <p style="font-size:14.5px">Maps are backward-looking, HQextrem definitions differ by state, the heavy-rain map is generalised, depth-damage curves are generic, and observed satellite extents may miss the peak. Your numbers will carry wide uncertainty.</p>
+      <div class="mit"><b>Mitigation:</b> show ranges, not points; position the product as screening and prioritisation for appraisers, not valuation.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>Synthetic loan book <span class="tag warn">medium</span></h3>
+      <p style="font-size:14.5px">No bank will hand you real collateral data in six weeks. The ingestion results only hold if your injected errors resemble real exports.</p>
+      <div class="mit"><b>Mitigation:</b> base the noise model on real column headers or anonymised samples from an interviewee; state the limitation plainly.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>Solo, six and a half weeks <span class="tag warn">medium</span></h3>
+      <p style="font-size:14.5px">Each feature on the roadmap is a project of its own. One person cannot build the core, the extension, the UI, the interviews and a strong report if scope moves.</p>
+      <div class="mit"><b>Mitigation:</b> two regions only, one extension only, freeze scope after the 14 November meeting.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>Data licensing &amp; terms <span class="tag warn">low–medium</span></h3>
+      <p style="font-size:14.5px">State map services have their own terms of use; commercial reuse may differ from academic use. Public geocoding servers forbid bulk requests.</p>
+      <div class="mit"><b>Mitigation:</b> keep a licence column in the data dictionary; self-host the geocoder.</div>
+    </div>
+    <div class="card risk-card amber">
+      <h3>Liability &amp; misuse <span class="tag warn">low–medium</span></h3>
+      <p style="font-size:14.5px">A “low risk” flag on a property that later floods is a real-world harm. Banks will ask who is accountable.</p>
+      <div class="mit"><b>Mitigation:</b> mandatory human sign-off, visible caveats, exclusion log, and no automated credit decisions.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 PLAN -->
+<section id="plan">
+  <h2><span class="n">10</span>Six-and-a-half-week plan</h2>
+  <div class="timeline">
+    <div class="tl"><div class="when">26 Oct – 1 Nov</div><h4>Lock scope and data</h4><p>One-page scope note to Paul (format: venture “by arrangement”). Download hazard layers and EMSR517 for Ahrweiler + Rhein-Neckar. Write the synthetic-book generator. Send 10–15 interview requests to regional banks.</p></div>
+    <div class="tl"><div class="when">2 – 8 Nov</div><h4>Deterministic core</h4><p>Geocoder, hazard join, depth-damage, LTV stress — with unit tests and a data dictionary.</p></div>
+    <div class="tl milestone"><div class="when">9 – 15 Nov · meeting Sat 14 Nov</div><h4>First evidence</h4><p>Ahr backtest results + ingestion accuracy (rules-only vs. LLM). Bring both to the group meeting; freeze scope afterwards.</p></div>
+    <div class="tl"><div class="when">16 – 22 Nov</div><h4>Product layer</h4><p>Report generator with claim–number checker, dashboard (map, table, report), first interviews.</p></div>
+    <div class="tl"><div class="when">23 – 29 Nov</div><h4>Extension</h4><p>Transition-risk module from Census heating/age data and CO₂ price paths; combined heat-map.</p></div>
+    <div class="tl"><div class="when">30 Nov – 6 Dec</div><h4>Users and economics</h4><p>Demo sessions, fixes, willingness-to-pay, unit economics, local-vs-API model comparison.</p></div>
+    <div class="tl milestone"><div class="when">7 – 10 Dec</div><h4>Report and handover</h4><p>Five-page report, curated prompts and instruction files, demo video, reproducible repo. Submit by 10 Dec, 12:00.</p></div>
+  </div>
+</section>
+
+<section id="sources">
+  <h2><span class="n">—</span>Sources</h2>
+  <ol class="sources">
+    <li><a href="https://www.eba.europa.eu/node/17625">EBA — Final Guidelines on the management of ESG risks (press release, Jan 2025)</a></li>
+    <li><a href="https://www.verbandsbuero.de/klimarisiken-im-bankensektor-bafin-verschaerft-aufsicht/">Verbandsbüro — BaFin survey: 10% material, 70% data problems; 899 of 1,195 institutions are SNCIs</a></li>
+    <li><a href="https://dserver.bundestag.de/btd/21/057/2105726.pdf">Bundestag Drucksache 21/5726 — government answer on BaFin physical-risk findings</a></li>
+    <li><a href="https://dserver.bundestag.de/btd/21/010/2101068.pdf">Bundestag Drucksache 21/1068 — on BaFin's partial application of the EBA guidelines</a></li>
+    <li><a href="https://www.boersen-zeitung.de/esg-pro/bafin-verschiebt-fokus-auf-physische-klimarisiken">Börsen-Zeitung — BaFin shifts focus to physical climate risks; banks lack location data</a></li>
+    <li><a href="https://www.investmentweek.com/bankenlandschaft-schrumpft-weiter-fusionen-drucken-zahl-der-regionalbanken/">Investment Week — Sparkassen and cooperative bank counts, end-2025</a></li>
+    <li><a href="https://mapping.emergency.copernicus.eu/activations/EMSR517">Copernicus EMS — EMSR517 Flood in Western Germany</a></li>
+    <li><a href="https://www.fathom.global/wp-content/uploads/2021/12/Flood-Emergency-Report-Germany-2021-1_compressed.pdf">Fathom — Germany flood report 2021 (Copernicus extent timing caveat)</a></li>
+    <li><a href="https://publications.pik-potsdam.de/pubman/item/item_28220_1/component/file_28221/28220oa.pdf">Vorogushyn et al. (2022) — Flood hazard in the Ahr valley considering historical floods (HQextrem discrepancy)</a></li>
+    <li><a href="https://sg.geodatenzentrum.de/web_public/gdz/dokumentation/deu/hwk_srg_FAQ.pdf">BKG — FAQ Hinweiskarte Starkregengefahren</a></li>
+    <li><a href="https://www.schleswig-holstein.de/DE/fachinhalte/H/hydrologie_und_niederschlag/hinweiskartenStarkregengefahren">Schleswig-Holstein — limits of the heavy-rain hint maps</a></li>
+    <li><a href="https://www.zensus2022.de/EN/Census_results/02-release-of-results.html">Zensus 2022 — grid-cell results (year of construction, heating type, energy carrier)</a></li>
+    <li><a href="https://build-up.ec.europa.eu/mt/node/68581">EU Build Up — ETS2 postponed to 2028</a></li>
+    <li><a href="https://www.pfandbrief.de/wp-content/uploads/2025/07/Beruecksichtigung-von-E-Risiken-in-der-Immobilienbewertung_vdp_07.07.25.pdf">vdp — E-risks in property valuation (July 2025)</a></li>
+    <li><a href="https://www.iww.de/bbp/finanzierung/veraenderte-rahmenbedingungen-bei-der-kreditvergabe-esg-risiken-werden-bei-kreditentscheidungen-zunehmend-wichtiger-was-unternehmer-jetzt-wissen-muessen-f172588">IWW — ESG scoring at Sparkassen and cooperative banks</a></li>
+    <li><a href="https://www.msci.com/data-and-analytics/physical-risk-solutions">MSCI — Physical risk solutions</a> · <a href="https://www.climate-x.com/spectra/features">Climate X — Spectra</a> · <a href="https://gresb.com/get-asset-specific-physical-climate-risk-exposure-data-and-benchmarks">GRESB — Climate Risk Platform</a></li>
+    <li>Course materials: FIN 6080 lecture slides ch. 1–5 (model prices, 8 Oct 2026), topic sheets AI1–AI4, grading criteria.</li>
+  </ol>
+</section>
+
+<footer>Prepared 24 October 2026 as a working plan. Facts on regulation, data availability and prices change — recheck before relying on them in the report.</footer>
+</div>
+</body>
+</html>

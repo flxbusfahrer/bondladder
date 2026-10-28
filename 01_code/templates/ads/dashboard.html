@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Advertiser portal · Zinstreppe</div>
+{% endblock %}
+{% block content %}
+<div class="wrap page">
+<span class="eyebrow">Advertiser portal</span>
+<h1 style="font-size:40px">{{ user.institution.name }}</h1>
+<div class="grid g3">
+  <div class="card stat"><span>Impressions</span><strong>{{ totals.impressions }}</strong></div>
+  <div class="card stat"><span>Clicks</span><strong>{{ totals.clicks }}</strong></div>
+  <div class="card stat"><span>Spend (simulated)</span><strong class="num">€{{ totals.spend|floatformat:2 }}</strong></div>
+</div>
+
+<div class="page-head"><h2>Campaigns</h2><a class="btn btn-sm" href="{% url 'ads:campaign_create' %}">New campaign</a></div>
+<div class="tbl"><table>
+  <thead><tr><th>Name</th><th>Offer</th><th>Slot</th><th>Period</th><th>Status</th><th>Pricing</th>
+      <th class="num">Impr.</th><th class="num">Clicks</th><th class="num">CTR</th><th class="num">Spend</th><th></th></tr></thead><tbody>
+  {% for c in campaigns %}
+  <tr>
+    <td>{% if c.status == "draft" %}<a href="{% url 'ads:campaign_edit' c.pk %}">{{ c.name }}</a>{% else %}{{ c.name }}{% endif %}</td>
+    <td>{{ c.offer.name }}</td>
+    <td>{{ c.get_placement_display }}</td>
+    <td>{{ c.start_date|date:"d.m.Y" }} – {{ c.end_date|date:"d.m.Y" }}</td>
+    <td><span class="chip{% if c.status == 'active' %} ok{% elif c.status == 'pending' %} warn{% endif %}">{{ c.get_status_display }}</span>{% if c.budget_exhausted %} <span class="chip bad">budget used</span>{% endif %}</td>
+    <td>{% if c.pricing == "cpc" %}€{{ c.cpc_price }}/click, budget €{{ c.budget }}{% else %}€{{ c.flat_fee_per_week }}/week{% endif %}</td>
+    <td class="num">{{ c.impression_count }}</td>
+    <td class="num">{{ c.click_count }}</td>
+    <td class="num">{% widthratio c.ctr 1 100 %} %</td>
+    <td class="num">€{{ c.spend|floatformat:2 }}</td>
+    <td>
+      {% if c.status == "draft" %}{% include "ads/_action.html" with action="submit" label="Submit for review" %}
+      {% elif c.status == "active" %}{% include "ads/_action.html" with action="pause" label="Pause" %}
+      {% elif c.status == "paused" %}{% include "ads/_action.html" with action="resume" label="Resume" %}{% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="11" class="muted">No campaigns yet.</td></tr>{% endfor %}
+</tbody></table></div>
+
+<div class="page-head"><h2>Offers</h2><a class="btn btn-sm btn-secondary" href="{% url 'ads:offer_create' %}">New offer</a></div>
+<div class="tbl"><table>
+  <thead><tr><th>Name</th><th>Type</th><th class="num">Rate p.a.</th><th class="num">Term</th><th>Promo end</th></tr></thead><tbody>
+  {% for o in offers %}
+  <tr><td><a href="{% url 'ads:offer_edit' o.pk %}">{{ o.name }}</a></td><td>{{ o.get_product_type_display }}</td>
+      <td class="num">{{ o.rate_pa }} %</td><td class="num">{{ o.term_months|default:"–" }}</td>
+      <td>{{ o.promo_end|date:"d.m.Y"|default:"–" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No offers yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+{% endblock %}

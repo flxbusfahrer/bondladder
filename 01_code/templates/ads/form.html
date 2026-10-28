@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page" style="max-width:720px">
+  <span class="eyebrow">Advertiser portal</span>
+  <h1 style="font-size:36px">{{ title }}</h1>
+  <form method="post" class="card form">{% csrf_token %}
+    {{ form.as_div }}
+    <div class="form-actions"><button type="submit">Save</button> <a href="{% url 'ads:dashboard' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+<form method="post" action="{% url 'ads:campaign_action' c.pk action %}" class="inline">{% csrf_token %}
+  <button type="submit" class="btn-sm btn-secondary">{{ label }}</button>
+</form>

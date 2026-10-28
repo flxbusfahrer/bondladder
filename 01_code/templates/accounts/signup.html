@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign up · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page"><div class="auth">
+  <h1 style="font-size:36px">Create your account</h1>
+  <p class="muted">For savers. Banks get advertiser access from the platform team.</p>
+  <form method="post" class="card form">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Create account</button>
+  </form>
+</div></div>
+{% endblock %}

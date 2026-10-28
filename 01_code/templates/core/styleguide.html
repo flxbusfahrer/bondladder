@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Styleguide · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <span class="eyebrow">Development preset</span>
+  <h1 style="font-size:44px">Styleguide</h1>
+  <p class="lede">Building blocks of the baseline design. Tokens live at the top of <code>static/css/site.css</code>.</p>
+
+  <div class="page-head"><h2>Colours</h2></div>
+  <div class="swatches">
+    <div class="swatch"><div style="background:var(--bg)"></div><p>Canvas<br><code>--bg</code></p></div>
+    <div class="swatch"><div style="background:var(--surface)"></div><p>Surface<br><code>--surface</code></p></div>
+    <div class="swatch"><div style="background:var(--surface-2)"></div><p>Surface 2<br><code>--surface-2</code></p></div>
+    <div class="swatch"><div style="background:var(--surface-3)"></div><p>Surface 3<br><code>--surface-3</code></p></div>
+    <div class="swatch"><div style="background:var(--light-bg)"></div><p>Light section<br><code>--light-bg</code></p></div>
+    <div class="swatch"><div style="background:var(--accent)"></div><p>Accent<br><code>--accent</code></p></div>
+    <div class="swatch"><div style="background:var(--accent-on-light)"></div><p>Accent on light<br><code>--accent-on-light</code></p></div>
+    <div class="swatch"><div style="background:var(--negative)"></div><p>Negative<br><code>--negative</code></p></div>
+    <div class="swatch"><div style="background:var(--ad)"></div><p>Ads only<br><code>--ad</code></p></div>
+  </div>
+
+  <div class="page-head"><h2>Typography</h2></div>
+  <div class="card">
+    <span class="eyebrow">Eyebrow</span>
+    <h1>Headline 1</h1><h2>Headline 2</h2><h3>Headline 3</h3>
+    <p class="lede">Lede paragraph for introductions.</p>
+    <p>Body text. <a href="#">Inline link</a>. <span class="muted">Muted text.</span> <span class="num">1,234.56 €</span></p>
+  </div>
+
+  <div class="page-head"><h2>Buttons &amp; chips</h2></div>
+  <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <a class="btn" href="#">Primary</a><a class="btn btn-secondary" href="#">Secondary</a>
+    <a class="btn btn-ghost" href="#">Ghost</a><a class="btn btn-lg" href="#">Large</a><a class="btn btn-sm" href="#">Small</a>
+    <span class="chip">Neutral</span><span class="chip ok">Active</span><span class="chip warn">Pending</span><span class="chip bad">Error</span>
+  </div>
+
+  <div class="page-head"><h2>Cards, stats &amp; ad slot</h2></div>
+  <div class="grid g3">
+    <div class="card stat"><span>Goal funded</span><strong class="num">€8,000</strong></div>
+    <div class="card"><h3>Card title</h3><ul class="checks" style="margin-bottom:0"><li>Check list item</li><li>Another item</li></ul></div>
+    <div class="ad" style="margin:0"><span class="ad-label">Anzeige · Sponsored</span><strong>Example offer</strong><br>
+      <span class="muted">Example Bank · Fixed deposit</span><span class="ad-rate num">2.60 % p.a.</span><a href="#">View offer →</a>
+      <small>Ads use their own colour so they never look like our recommendation.</small></div>
+  </div>
+
+  <div class="page-head"><h2>Form &amp; table</h2></div>
+  <div class="grid g2">
+    <form class="card form" onsubmit="return false">
+      <div><label for="sg-a">Amount (€)</label><input id="sg-a" value="8000"></div>
+      <div><label for="sg-b">Instrument</label><select id="sg-b"><option>Fixed deposit</option><option>Bund</option></select>
+        <div class="helptext">Help text below a field.</div></div>
+      <button type="submit">Save</button>
+    </form>
+    <div class="tbl"><table>
+      <thead><tr><th>Rung</th><th>Maturity</th><th class="num">Rate</th></tr></thead>
+      <tbody><tr><td>Fixed deposit</td><td>09/2027</td><td class="num">2.40 %</td></tr>
+      <tr><td>Bund</td><td>08/2028</td><td class="num">2.62 %</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<section class="theme-light section-tight"><div class="wrap"><span class="eyebrow">Section theme</span><h2>.theme-light</h2><p class="lede">Light sections alternate with dark ones on marketing pages.</p></div></section>
+<section class="theme-accent section-tight"><div class="wrap"><h2 style="margin:0">.theme-accent – call-to-action band</h2></div></section>
+{% endblock %}

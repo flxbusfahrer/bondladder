@@ -1,0 +1,18 @@
+# Secrets (LLM key never lives in the project; .env holds only SECRET_KEY)
+.env
+
+# Generated per machine
+.venv-*
+__pycache__/
+*.pyc
+.DS_Store
+
+# Databases (recreated via `manage.py seed`)
+*.sqlite3
+*.sqlite3-journal
+
+# Personal financial data (bank CSVs)
+03_input/private/
+
+# Copyrighted literature
+Literature/
