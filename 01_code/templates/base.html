@@ -1,10 +1,19 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+{% load static i18n %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Zinstreppe{% endblock %}</title>
+  {# Theme before the first paint (no flash): the saved choice; light by default; "system" follows the OS. #}
+  <script>(function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    var mode = t === "dark" ? "dark" : t === "system"
+      ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light";
+    document.documentElement.setAttribute("data-theme", mode);
+    document.documentElement.style.colorScheme = mode;
+  })();</script>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
@@ -14,22 +23,76 @@
     <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
     <nav class="nav-links">
       {% if user.is_authenticated %}
-        <a href="{% url 'planner:start' %}" {% if app == "planner" %}class="active"{% endif %}>My plan</a>
-        {% if user.is_advertiser %}<a href="{% url 'ads:dashboard' %}" {% if app == "ads" %}class="active"{% endif %}>Advertiser portal</a>{% endif %}
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        <a href="{% url 'planner:start' %}" {% if app == "planner" %}class="active" aria-current="page"{% endif %}>{% translate "My goals" %}</a>
+        <a href="{% url 'strategy:start' %}" {% if app == "strategy" %}class="active" aria-current="page"{% endif %}>{% translate "Investment strategy" %}</a>
+        <a href="{% url 'track:month' %}" {% if app == "track" %}class="active" aria-current="page"{% endif %}>{% translate "This month" %}{% if todo_count %} <span class="nav-badge" aria-label="{% blocktranslate with n=todo_count %}{{ n }} to confirm{% endblocktranslate %}">{{ todo_count }}</span>{% endif %}</a>
+        {% if user.is_advertiser %}<a href="{% url 'ads:dashboard' %}" {% if app == "ads" %}class="active"{% endif %}>{% translate "Advertiser portal" %}</a>{% endif %}
+        {% if user.is_superuser %}<a href="{% url 'backoffice:dashboard' %}" {% if app == "backoffice" %}class="active"{% endif %}>{% translate "Admin panel" %}</a>
+        {% elif user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
       {% else %}
-        <a href="{% url 'home' %}#how">How it works</a>
-        <a href="{% url 'home' %}#banks">For banks</a>
+        <a href="{% url 'home' %}#how">{% translate "How it works" %}</a>
+        <a href="{% url 'home' %}#banks">{% translate "For banks" %}</a>
       {% endif %}
     </nav>
     <div class="nav-actions">
+      {# Language switch (Django set_language: remembered in a cookie). #}
+      {% get_current_language as LANG %}
+      <form action="{% url 'set_language' %}" method="post" class="lang-switch" aria-label="{% translate "Language" %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="en-gb" lang="en" aria-pressed="{% if LANG|slice:':2' == 'en' %}true{% else %}false{% endif %}" title="English">EN</button>
+        <button type="submit" name="language" value="de" lang="de" aria-pressed="{% if LANG == 'de' %}true{% else %}false{% endif %}" title="Deutsch">DE</button>
+      </form>
       {% if user.is_authenticated %}
-        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
-          <button type="submit" class="link">Log out ({{ user.username }})</button>
-        </form>
+        {# Account menu: a native <details> disclosure (works without JS); ui.js adds Esc/outside click and the theme control. #}
+        <details class="account-menu">
+          <summary class="account-btn" aria-label="{% blocktranslate with name=user.username %}Account menu, {{ name }}{% endblocktranslate %}">
+            <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+            <span class="account-name">{{ user.username }}</span>
+            <svg class="chevron" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+          </summary>
+          <div class="account-pop">
+            <div class="account-id">
+              <span class="avatar lg" aria-hidden="true">{{ user.username|first|upper }}</span>
+              <div>
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                {% if user.get_full_name %}<small class="muted">{{ user.username }}</small>{% endif %}
+                {% if user.email %}<small class="muted">{{ user.email }}</small>{% endif %}
+              </div>
+            </div>
+            {% if user.is_superuser %}<span class="chip ok">Admin</span>
+            {% elif user.is_advertiser %}<span class="chip warn">{% translate "Advertiser" %}{% if user.institution %} · {{ user.institution }}{% endif %}</span>
+            {% elif user.is_staff %}<span class="chip">{% translate "Staff" %}</span>{% endif %}
+            <div class="theme-row" data-theme-control hidden>
+              <span class="theme-label" id="theme-label">{% translate "Appearance" %}</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+                <button type="button" role="radio" data-theme-choice="light" aria-checked="false">{% translate "Light" %}</button>
+                <button type="button" role="radio" data-theme-choice="dark" aria-checked="false">{% translate "Dark" %}</button>
+                <button type="button" role="radio" data-theme-choice="system" aria-checked="false">{% translate "System" %}</button>
+              </div>
+            </div>
+            <hr>
+            <div class="test-tools">
+              <span class="theme-label">{% translate "Test tools" %}</span>
+              <form method="post" action="{% url 'track:set_date' %}" class="sim-date">{% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label class="sr-only" for="sim-date">{% translate "Date" %}</label>
+                <input id="sim-date" type="date" name="date" value="{{ sim_today|date:'Y-m-d' }}">
+                <button type="submit" class="btn-sm">{% translate "Set date" %}</button>
+                {% if sim_active %}<button type="submit" name="action" value="today" class="btn-sm btn-ghost">{% translate "Back to today" %}</button>{% endif %}
+              </form>
+              <form method="post" action="{% url 'track:reset_account' %}" data-confirm="{% translate "Delete all confirmations, investments and statuses of this account? Goals, budget and settings stay." %}">{% csrf_token %}
+                <button type="submit" class="link danger">{% translate "Reset this account's progress" %}</button>
+              </form>
+            </div>
+            <hr>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+              <button type="submit" class="link account-logout">{% translate "Log out" %}</button>
+            </form>
+          </div>
+        </details>
       {% else %}
-        <a class="link" href="{% url 'login' %}">Log in</a>
-        <a class="btn btn-sm" href="{% url 'signup' %}">Get started</a>
+        <a class="link" href="{% url 'login' %}">{% translate "Log in" %}</a>
+        <a class="btn btn-sm" href="{% url 'signup' %}">{% translate "Get started" %}</a>
       {% endif %}
     </div>
   </div>
@@ -37,7 +100,14 @@
 {% endwith %}
 
 <main>
-  {% if messages %}<div class="wrap">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% if sim_active %}<div class="sim-banner"><div class="wrap">{% translate "Simulated date:" %} <strong>{{ sim_today|date:"d M Y" }}</strong>
+    {% translate "(for testing, only you see it)" %}
+    <form method="post" action="{% url 'track:set_date' %}" class="inline">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="action" value="today" class="link">{% translate "Back to today" %}</button></form></div></div>{% endif %}
+  {% if messages %}<div class="wrap">{% for message in messages %}{% if "toast" not in message.tags %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endif %}{% endfor %}</div>
+  <div class="toasts" aria-live="polite">{% for message in messages %}{% if "toast" in message.tags %}<div class="toast msg {{ message.level_tag }}" role="status">
+    <span>{{ message }}</span><button type="button" class="toast-close" data-toast-close aria-label="{% translate "Close" %}">&times;</button></div>{% endif %}{% endfor %}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
 
@@ -46,15 +116,15 @@
     <div class="footer-cols">
       <div>
         <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Zinstreppe</a>
-        <p style="margin-top:12px">Goal-based bond ladders for students and young professionals.</p>
+        <p style="margin-top:12px">{% translate "Goal-based bond ladders for students and young professionals." %}</p>
       </div>
-      <div><h4>Product</h4><ul><li><a href="{% url 'home' %}#how">How it works</a></li><li><a href="{% url 'planner:start' %}">My plan</a></li></ul></div>
-      <div><h4>Partners</h4><ul><li><a href="{% url 'home' %}#banks">For banks</a></li><li><a href="{% url 'ads:dashboard' %}">Advertiser portal</a></li></ul></div>
-      <div><h4>Project</h4><ul><li>FIN 608 · AI in Finance</li><li><a href="{% url 'styleguide' %}">Styleguide</a></li></ul></div>
+      <div><h4>{% translate "Product" %}</h4><ul><li><a href="{% url 'home' %}#how">{% translate "How it works" %}</a></li><li><a href="{% url 'planner:start' %}">{% translate "My goals" %}</a></li><li><a href="{% url 'strategy:start' %}">{% translate "Investment strategy" %}</a></li></ul></div>
+      <div><h4>{% translate "Partners" %}</h4><ul><li><a href="{% url 'home' %}#banks">{% translate "For banks" %}</a></li><li><a href="{% url 'ads:dashboard' %}">{% translate "Advertiser portal" %}</a></li></ul></div>
+      <div><h4>{% translate "Project" %}</h4><ul><li>FIN 608 · AI in Finance</li><li><a href="{% url 'styleguide' %}">Styleguide</a></li></ul></div>
     </div>
-    <p class="fineprint">University demo, running locally only. Not investment advice. Rates and offers shown are illustrative.
-      Sponsored offers are labelled "Anzeige · Sponsored" and never influence the calculated ladder.</p>
+    <p class="fineprint">{% translate "University demo, running locally only. Not investment advice. Rates and offers shown are illustrative. Sponsored offers are labelled “Anzeige · Sponsored” and never influence the calculated ladder." %}</p>
   </div>
 </footer>
+<script src="{% static 'js/ui.js' %}"></script>
 </body>
 </html>

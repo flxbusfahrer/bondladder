@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Record an investment" %} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <a href="{% url 'track:month' %}">← {% translate "This month" %}</a>
+  <h1 class="page-title">{% if rung %}{% translate "You bought it: record it" %}{% else %}{% translate "Add an investment you already have" %}{% endif %}</h1>
+  <p class="lede">{% if rung %}{% translate "Prefilled from your plan. Change anything that differs from what you actually bought." %}{% else %}{% translate "A fixed deposit, Bund or target-maturity ETF. Call money counts as cash: enter it on the budget page instead." %}{% endif %}</p>
+  <form method="post" class="card form holding-form">{% csrf_token %}
+    {% if key %}<input type="hidden" name="rung" value="{{ key }}">{% endif %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      <div class="span-2">{{ form.goal.label_tag }}{{ form.goal }}{{ form.goal.errors }}</div>
+      <div>{{ form.type.label_tag }}{{ form.type }}{{ form.type.errors }}</div>
+      <div>{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+      <div>{{ form.issuer.label_tag }}{{ form.issuer }}{{ form.issuer.errors }}</div>
+      <div>{{ form.account.label_tag }}{{ form.account }}<span class="helptext">{{ form.account.help_text }}</span>{{ form.account.errors }}</div>
+      <div>{{ form.amount.label_tag }}{{ form.amount }}{{ form.amount.errors }}</div>
+      <div>{{ form.rate_pa.label_tag }}{{ form.rate_pa }}{{ form.rate_pa.errors }}</div>
+      <div>{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div>
+      <div>{{ form.maturity.label_tag }}{{ form.maturity }}{{ form.maturity.errors }}</div>
+      <div class="span-2">{{ form.payout.label_tag }}{{ form.payout }}<span class="helptext">{{ form.payout.help_text }}</span>{{ form.payout.errors }}</div>
+      <div class="span-2 check-inline"><label>{{ form.tax_auto }} {{ form.tax_auto.label|capfirst }}</label></div>
+    </div>
+    <p class="muted small-print">{% translate "Saving takes the amount from your cash balance. You can undo it on “This month”." %}</p>
+    <div class="form-actions"><button type="submit">{% translate "Save investment" %}</button><a href="{% url 'track:month' %}">{% translate "Cancel" %}</a></div>
+  </form>
+</div>
+{% endblock %}

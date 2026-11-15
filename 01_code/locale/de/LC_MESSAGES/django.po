@@ -1,0 +1,1576 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "My goals"
+msgstr "Meine Ziele"
+
+msgid "Investment strategy"
+msgstr "Anlagestrategie"
+
+msgid "This month"
+msgstr "Dieser Monat"
+
+msgid "%(n)s to confirm"
+msgstr "%(n)s zu bestätigen"
+
+msgid "Advertiser portal"
+msgstr "Werbeportal"
+
+msgid "Admin panel"
+msgstr "Admin-Bereich"
+
+msgid "How it works"
+msgstr "So funktioniert's"
+
+msgid "For banks"
+msgstr "Für Banken"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Account menu, %(name)s"
+msgstr "Kontomenü, %(name)s"
+
+msgid "Advertiser"
+msgstr "Werbekunde"
+
+msgid "Staff"
+msgstr "Mitarbeiter"
+
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "System"
+msgstr "System"
+
+msgid "Test tools"
+msgstr "Test-Werkzeuge"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Set date"
+msgstr "Datum setzen"
+
+msgid "Back to today"
+msgstr "Zurück zu heute"
+
+msgid "Delete all confirmations, investments and statuses of this account? Goals, budget and settings stay."
+msgstr "Alle Bestätigungen, Anlagen und Status dieses Kontos löschen? Ziele, Budget und Einstellungen bleiben erhalten."
+
+msgid "Reset this account's progress"
+msgstr "Fortschritt dieses Kontos zurücksetzen"
+
+msgid "Log out"
+msgstr "Abmelden"
+
+msgid "Log in"
+msgstr "Anmelden"
+
+msgid "Get started"
+msgstr "Loslegen"
+
+msgid "Simulated date:"
+msgstr "Simuliertes Datum:"
+
+msgid "(for testing, only you see it)"
+msgstr "(zum Testen, nur für dich sichtbar)"
+
+msgid "Goal-based bond ladders for students and young professionals."
+msgstr "Zielbasierte Zinstreppen für Studierende und Berufseinsteiger."
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Partners"
+msgstr "Partner"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "University demo, running locally only. Not investment advice. Rates and offers shown are illustrative. Sponsored offers are labelled “Anzeige · Sponsored” and never influence the calculated ladder."
+msgstr "Uni-Demo, läuft nur lokal. Keine Anlageberatung. Zinsen und Angebote sind beispielhaft. Gesponserte Angebote sind als „Anzeige · Sponsored“ gekennzeichnet und beeinflussen die berechnete Zinstreppe nie."
+
+msgid "Goals"
+msgstr "Ziele"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "Summary"
+msgstr "Übersicht"
+
+msgid "Investment universe"
+msgstr "Anlageuniversum"
+
+msgid "Investment plan"
+msgstr "Anlageplan"
+
+msgid "Settings & taxes"
+msgstr "Einstellungen & Steuern"
+
+msgid "How we rank"
+msgstr "So bewerten wir"
+
+msgid "Any time"
+msgstr "Jederzeit"
+
+msgid "by %(d)s"
+msgstr "bis %(d)s"
+
+msgid "Suggested for you"
+msgstr "Vorschlag für dich"
+
+msgid "About two months of your fixed costs, kept in call money so you can reach it any time. It protects your other goals: an unexpected bill won't force you to sell early."
+msgstr "Etwa zwei Monate deiner Fixkosten, auf dem Tagesgeld jederzeit verfügbar. Das schützt deine anderen Ziele: Eine unerwartete Rechnung zwingt dich nicht, vorzeitig zu verkaufen."
+
+msgid "Liquid"
+msgstr "Liquide"
+
+msgid "Add to my goals"
+msgstr "Zu meinen Zielen hinzufügen"
+
+msgid "Adjust"
+msgstr "Anpassen"
+
+msgid "No thanks"
+msgstr "Nein danke"
+
+msgid "What are you saving for?"
+msgstr "Wofür sparst du?"
+
+msgid "Add as many goals as you like. You can change them at any time."
+msgstr "Füge so viele Ziele hinzu, wie du möchtest. Du kannst sie jederzeit ändern."
+
+msgid "Describe it"
+msgstr "Beschreiben"
+
+msgid "Add manually"
+msgstr "Manuell hinzufügen"
+
+msgid "Start dictation"
+msgstr "Diktat starten"
+
+msgid "Dictation language"
+msgstr "Sprache für das Diktat"
+
+msgid "Dictation uses your browser's speech service: Chrome sends the audio to Google, Safari to Apple. Zinstreppe never receives audio. Prefer not to? Use your system dictation instead (macOS: press Fn twice, Windows: Win+H)."
+msgstr "Das Diktat nutzt den Sprachdienst deines Browsers: Chrome sendet die Aufnahme an Google, Safari an Apple. Zinstreppe erhält nie Audio. Lieber nicht? Nutze stattdessen die Diktierfunktion deines Systems (macOS: zweimal Fn drücken, Windows: Win+H)."
+
+msgid "Voice input isn't available in this browser. You can use your system dictation instead (macOS: press Fn twice, Windows: Win+H)."
+msgstr "Spracheingabe ist in diesem Browser nicht verfügbar. Du kannst die Diktierfunktion deines Systems nutzen (macOS: zweimal Fn drücken, Windows: Win+H)."
+
+msgid "Save description"
+msgstr "Beschreibung speichern"
+
+msgid "Soon, AI will turn this into goal proposals for you to approve."
+msgstr "Bald macht eine KI daraus Zielvorschläge, die du bestätigen kannst."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Edit “%(name)s”"
+msgstr "„%(name)s“ bearbeiten"
+
+msgid "Add another goal"
+msgstr "Weiteres Ziel hinzufügen"
+
+msgid "Add your first goal"
+msgstr "Füge dein erstes Ziel hinzu"
+
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+msgid "Add goal"
+msgstr "Ziel hinzufügen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Your description"
+msgstr "Deine Beschreibung"
+
+msgid "Which liquidity?"
+msgstr "Welche Liquidität?"
+
+msgid "Liquid:"
+msgstr "Liquide:"
+
+msgid "call money only, e.g. an emergency buffer."
+msgstr "nur Tagesgeld, z. B. ein Notgroschen."
+
+msgid "Semi-liquid:"
+msgstr "Teilweise liquide:"
+
+msgid "no fixed deposits, since they typically can't be ended early."
+msgstr "kein Festgeld, da es meist nicht vorzeitig kündbar ist."
+
+msgid "Locked:"
+msgstr "Gebunden:"
+
+msgid "all instruments, held to maturity. Usually the best rates."
+msgstr "alle Anlagen, bis zur Fälligkeit gehalten. Meist die besten Zinsen."
+
+msgid "Continue to budget →"
+msgstr "Weiter zum Budget →"
+
+msgid "How much can you save?"
+msgstr "Wie viel kannst du sparen?"
+
+msgid "Enter it yourself, or let us estimate it from a bank export."
+msgstr "Gib es selbst ein oder lass es aus einem Kontoauszug schätzen."
+
+msgid "Monthly savings & money available now"
+msgstr "Monatliche Sparrate & verfügbares Geld"
+
+msgid "Based on your bank export (estimate €%(x)s/month)."
+msgstr "Basierend auf deinem Kontoauszug (Schätzung €%(x)s/Monat)."
+
+msgid "Save budget"
+msgstr "Budget speichern"
+
+msgid "Not sure how much?"
+msgstr "Unsicher, wie viel?"
+
+msgid "Upload a CSV or Excel export of your current account. We categorise your transactions and estimate your free cash flow. You decide how much of it to save."
+msgstr "Lade einen CSV- oder Excel-Export deines Girokontos hoch. Wir kategorisieren deine Umsätze und schätzen deinen freien Cashflow. Du entscheidest, wie viel davon du sparst."
+
+msgid "Last estimate:"
+msgstr "Letzte Schätzung:"
+
+msgid "month"
+msgstr "Monat"
+
+msgid "(range €%(lo)s – €%(hi)s, %(n)s months)"
+msgstr "(Spanne €%(lo)s – €%(hi)s, %(n)s Monate)"
+
+msgid "Estimate from bank export"
+msgstr "Aus Kontoauszug schätzen"
+
+msgid "Delete my bank data"
+msgstr "Meine Bankdaten löschen"
+
+msgid "Planned payments"
+msgstr "Geplante Zahlungen"
+
+msgid "Expected one-off money in or out, e.g. a bonus or a holiday. Add recurring items once per date."
+msgstr "Erwartete einmalige Ein- oder Auszahlungen, z. B. ein Bonus oder ein Urlaub. Wiederkehrende Posten einmal pro Termin eintragen."
+
+msgid "What"
+msgstr "Was"
+
+msgid "Amount"
+msgstr "Betrag"
+
+msgid "uncertain"
+msgstr "unsicher"
+
+msgid "happened"
+msgstr "erfolgt"
+
+msgid "didn't happen"
+msgstr "nicht erfolgt"
+
+msgid "please confirm"
+msgstr "bitte bestätigen"
+
+msgid "No planned payments yet."
+msgstr "Noch keine geplanten Zahlungen."
+
+msgid "Add a planned payment"
+msgstr "Geplante Zahlung hinzufügen"
+
+msgid "Certain"
+msgstr "Sicher"
+
+msgid "Untick if it might not happen (e.g. a bonus that isn't promised)."
+msgstr "Haken entfernen, falls sie ausfallen könnte (z. B. ein nicht zugesagter Bonus)."
+
+msgid "Add payment"
+msgstr "Zahlung hinzufügen"
+
+msgid "← Back to goals"
+msgstr "← Zurück zu den Zielen"
+
+msgid "Continue →"
+msgstr "Weiter →"
+
+msgid "Your goals at a glance"
+msgstr "Deine Ziele im Überblick"
+
+msgid "Monthly savings"
+msgstr "Monatliche Sparrate"
+
+msgid "Money available now"
+msgstr "Jetzt verfügbares Geld"
+
+msgid "← Back to budget"
+msgstr "← Zurück zum Budget"
+
+msgid "Reality check"
+msgstr "Realitätscheck"
+
+msgid "Are your goals on track?"
+msgstr "Sind deine Ziele auf Kurs?"
+
+msgid "Good news: your savings alone cover every goal on time. But money that just sits in a current account earns nothing, and inflation slowly eats into it. Our ladder optimizer puts each euro into insured deposits, Bunds or maturity ETFs that pay out exactly when you need them, so your goals are reached with money to spare."
+msgstr "Gute Nachricht: Deine Ersparnisse allein decken jedes Ziel rechtzeitig. Aber Geld auf dem Girokonto bringt nichts, und die Inflation zehrt daran. Unser Zinstreppen-Optimierer legt jeden Euro in gesicherte Einlagen, Bundesanleihen oder Laufzeit-ETFs an, die genau dann auszahlen, wenn du das Geld brauchst. So erreichst du deine Ziele mit Puffer."
+
+msgid "Saving on your own, <strong>%(short)s of %(total)s goals are short by €%(gap)s</strong> in total."
+msgstr "Wenn du nur sparst, fehlen bei <strong>%(short)s von %(total)s Zielen insgesamt €%(gap)s</strong>."
+
+msgid "That's the honest picture without interest. Our ladder optimizer makes every euro work towards a date: it locks in rates with deposits, Bunds and maturity ETFs that pay out just in time. Interest can close part of the gap, and the optimizer shows exactly what else would get you there, like a slightly later date or a few euros more per month."
+msgstr "Das ist das ehrliche Bild ohne Zinsen. Unser Optimierer lässt jeden Euro auf ein Datum hinarbeiten: Er sichert Zinsen mit Einlagen, Bundesanleihen und Laufzeit-ETFs, die rechtzeitig auszahlen. Zinsen können einen Teil der Lücke schließen, und der Optimierer zeigt genau, was sonst hilft, etwa ein etwas späteres Datum oder ein paar Euro mehr im Monat."
+
+msgid "Goal"
+msgstr "Ziel"
+
+msgid "Needed"
+msgstr "Benötigt"
+
+msgid "Covered by saving alone"
+msgstr "Durch Sparen allein gedeckt"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "On track"
+msgstr "Auf Kurs"
+
+msgid "Short €%(x)s"
+msgstr "Fehlen €%(x)s"
+
+msgid "Planned payment “%(label)s” on %(d)s isn't covered by your savings."
+msgstr "Die geplante Zahlung „%(label)s“ am %(d)s ist durch deine Ersparnisse nicht gedeckt."
+
+msgid "Rough check: no interest, goals funded by priority, then by date."
+msgstr "Grobe Prüfung: ohne Zinsen, Ziele nach Priorität, dann nach Datum finanziert."
+
+msgid "Build your investment strategy →"
+msgstr "Anlagestrategie erstellen →"
+
+msgid "Confirm what happened and do what your plan says now. Your plan always starts from what really happened."
+msgstr "Bestätige, was passiert ist, und erledige, was dein Plan jetzt vorsieht. Dein Plan startet immer von dem, was wirklich passiert ist."
+
+msgid "Cash available now"
+msgstr "Jetzt verfügbares Geld"
+
+msgid "€%(a)s confirmed + €%(b)s payouts to confirm"
+msgstr "€%(a)s bestätigt + €%(b)s Auszahlungen zu bestätigen"
+
+msgid "current account and call money"
+msgstr "Girokonto und Tagesgeld"
+
+msgid "correct"
+msgstr "korrigieren"
+
+msgid "Invested"
+msgstr "Angelegt"
+
+msgid "%(n)s investment(s) you hold"
+msgstr "%(n)s Anlage(n) in deinem Besitz"
+
+msgid "To confirm"
+msgstr "Zu bestätigen"
+
+msgid "see below"
+msgstr "siehe unten"
+
+msgid "all up to date"
+msgstr "alles aktuell"
+
+msgid "Nothing to confirm. Come back after your next saving date (€%(x)s a month)."
+msgstr "Nichts zu bestätigen. Schau nach deinem nächsten Spartermin wieder vorbei (€%(x)s im Monat)."
+
+msgid "Monthly check-in"
+msgstr "Monatlicher Check-in"
+
+msgid "Did you put your savings aside?"
+msgstr "Hast du deine Sparrate zurückgelegt?"
+
+msgid "Your plan expects €%(x)s a month. Enter what you actually moved to savings (0 if nothing); it's added to your cash balance."
+msgstr "Dein Plan rechnet mit €%(x)s im Monat. Trag ein, was du wirklich gespart hast (0, wenn nichts); es wird deinem Guthaben gutgeschrieben."
+
+msgid "due %(x)s"
+msgstr "fällig %(x)s"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Money in"
+msgstr "Geldeingang"
+
+msgid "Payment"
+msgstr "Zahlung"
+
+msgid "planned for %(x)s"
+msgstr "geplant für %(x)s"
+
+msgid "Did “%(label)s” arrive?"
+msgstr "Ist „%(label)s“ eingegangen?"
+
+msgid "Did you pay “%(label)s”?"
+msgstr "Hast du „%(label)s“ bezahlt?"
+
+msgid "On"
+msgstr "Am"
+
+msgid "Yes, add to my cash"
+msgstr "Ja, meinem Guthaben gutschreiben"
+
+msgid "Yes, take from my cash"
+msgstr "Ja, von meinem Guthaben abziehen"
+
+msgid "It didn't happen"
+msgstr "Ist nicht passiert"
+
+msgid "Moved to a later date?"
+msgstr "Auf später verschoben?"
+
+msgid "Delete it and add it again"
+msgstr "Lösche sie und trag sie neu ein"
+
+msgid "with the new date."
+msgstr "mit dem neuen Datum."
+
+msgid "Matured"
+msgstr "Fällig geworden"
+
+msgid "Did %(name)s (%(issuer)s) pay out?"
+msgstr "Hat %(name)s (%(issuer)s) ausgezahlt?"
+
+msgid "Until you confirm, your plan already counts the expected €%(x)s as cash."
+msgstr "Bis zu deiner Bestätigung zählt dein Plan die erwarteten €%(x)s bereits als Guthaben."
+
+msgid "Amount received"
+msgstr "Erhaltener Betrag"
+
+msgid "Confirm payout"
+msgstr "Auszahlung bestätigen"
+
+msgid "from %(x)s"
+msgstr "ab %(x)s"
+
+msgid "Did you use the money for “%(name)s”?"
+msgstr "Hast du das Geld für „%(name)s“ verwendet?"
+
+msgid "Until then your plan keeps the money available."
+msgstr "Bis dahin hält dein Plan das Geld verfügbar."
+
+msgid "Amount used"
+msgstr "Verwendeter Betrag"
+
+msgid "Yes, goal done"
+msgstr "Ja, Ziel erreicht"
+
+msgid "Not yet: change the date"
+msgstr "Noch nicht: Datum ändern"
+
+msgid "To do now"
+msgstr "Jetzt zu tun"
+
+msgid "Nothing to buy today."
+msgstr "Heute ist nichts zu kaufen."
+
+msgid "See what's coming up below."
+msgstr "Was demnächst ansteht, siehst du unten."
+
+msgid "Buy"
+msgstr "Kaufen"
+
+msgid "For"
+msgstr "Für"
+
+msgid "Rate"
+msgstr "Zins"
+
+msgid "Matures"
+msgstr "Fällig"
+
+msgid "I did this →"
+msgstr "Erledigt →"
+
+msgid "Keep in call money (no need to confirm, it counts as cash):"
+msgstr "Auf dem Tagesgeld lassen (keine Bestätigung nötig, zählt als Guthaben):"
+
+msgid "Coming up"
+msgstr "Demnächst"
+
+msgid "next 45 days"
+msgstr "nächste 45 Tage"
+
+msgid "Your investments"
+msgstr "Deine Anlagen"
+
+msgid "Add an investment you already have"
+msgstr "Bestehende Anlage hinzufügen"
+
+msgid "Investment"
+msgstr "Anlage"
+
+msgid "Payout"
+msgstr "Auszahlung"
+
+msgid "via %(a)s"
+msgstr "über %(a)s"
+
+msgid "no goal"
+msgstr "kein Ziel"
+
+msgid "None yet. When you buy what your plan proposes, click “I did this”: the plan then treats it as fixed."
+msgstr "Noch keine. Wenn du kaufst, was dein Plan vorschlägt, klick auf „Erledigt“: Der Plan behandelt es dann als fest."
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "%(n)s confirmation(s) since %(d)s"
+msgstr "%(n)s Bestätigung(en) seit %(d)s"
+
+msgid "Cash"
+msgstr "Guthaben"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Older confirmations are included in the amount you entered on %(d)s."
+msgstr "Ältere Bestätigungen sind in dem Betrag enthalten, den du am %(d)s eingegeben hast."
+
+msgid "Record an investment"
+msgstr "Anlage erfassen"
+
+msgid "You bought it: record it"
+msgstr "Gekauft? Dann erfasse es"
+
+msgid "Prefilled from your plan. Change anything that differs from what you actually bought."
+msgstr "Aus deinem Plan vorausgefüllt. Ändere alles, was von deinem tatsächlichen Kauf abweicht."
+
+msgid "A fixed deposit, Bund or target-maturity ETF. Call money counts as cash: enter it on the budget page instead."
+msgstr "Ein Festgeld, eine Bundesanleihe oder ein Laufzeit-ETF. Tagesgeld zählt als Guthaben: trag es stattdessen auf der Budget-Seite ein."
+
+msgid "Saving takes the amount from your cash balance. You can undo it on “This month”."
+msgstr "Beim Speichern wird der Betrag von deinem Guthaben abgezogen. Unter „Dieser Monat“ kannst du es rückgängig machen."
+
+msgid "Save investment"
+msgstr "Anlage speichern"
+
+msgid "Goal “%(name)s” saved."
+msgstr "Ziel „%(name)s“ gespeichert."
+
+msgid "Add another one or continue."
+msgstr "Füge ein weiteres hinzu oder mach weiter."
+
+msgid "Goal “%(name)s” deleted."
+msgstr "Ziel „%(name)s“ gelöscht."
+
+msgid "“%(name)s” added to your goals."
+msgstr "„%(name)s“ zu deinen Zielen hinzugefügt."
+
+msgid "Suggestion “%(name)s” dismissed."
+msgstr "Vorschlag „%(name)s“ verworfen."
+
+msgid "Description deleted."
+msgstr "Beschreibung gelöscht."
+
+msgid "Add at least one goal first."
+msgstr "Füge zuerst mindestens ein Ziel hinzu."
+
+msgid "Budget saved."
+msgstr "Budget gespeichert."
+
+msgid "Planned payment added."
+msgstr "Geplante Zahlung hinzugefügt."
+
+msgid "Planned payment not saved:"
+msgstr "Geplante Zahlung nicht gespeichert:"
+
+msgid "Planned payment deleted."
+msgstr "Geplante Zahlung gelöscht."
+
+msgid "Set up your goals and budget first; the investment strategy builds on them."
+msgstr "Leg zuerst deine Ziele und dein Budget fest; die Anlagestrategie baut darauf auf."
+
+msgid "Investment universe saved."
+msgstr "Anlageuniversum gespeichert."
+
+msgid "Your ladder has been recalculated."
+msgstr "Deine Zinstreppe wurde neu berechnet."
+
+msgid "No yield curve in the product data."
+msgstr "Keine Zinsstrukturkurve in den Produktdaten."
+
+msgid "Yield curve reset to the official data."
+msgstr "Zinsstrukturkurve auf die offiziellen Daten zurückgesetzt."
+
+msgid "Curve not saved:"
+msgstr "Kurve nicht gespeichert:"
+
+msgid "Your ladder uses the official yield curve."
+msgstr "Deine Zinstreppe nutzt die offizielle Zinsstrukturkurve."
+
+msgid "Your yield curve is saved."
+msgstr "Deine Zinsstrukturkurve ist gespeichert."
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Set up your goals and budget first."
+msgstr "Leg zuerst deine Ziele und dein Budget fest."
+
+msgid "Check-in saved (%(n)s month(s)). Your plan starts from the new balance."
+msgstr "Check-in gespeichert (%(n)s Monat(e)). Dein Plan startet vom neuen Guthaben."
+
+msgid "“%(label)s” marked as not happened."
+msgstr "„%(label)s“ als nicht erfolgt markiert."
+
+msgid "Please enter the amount and the date."
+msgstr "Bitte Betrag und Datum eingeben."
+
+msgid "“%(label)s”: €%(amount)s added to your cash balance."
+msgstr "„%(label)s“: €%(amount)s deinem Guthaben gutgeschrieben."
+
+msgid "“%(label)s”: €%(amount)s taken from your cash balance."
+msgstr "„%(label)s“: €%(amount)s von deinem Guthaben abgezogen."
+
+msgid "Recorded: €%(amount)s in %(name)s. Your plan now treats it as fixed and takes the money from your cash balance."
+msgstr "Erfasst: €%(amount)s in %(name)s. Dein Plan behandelt die Anlage jetzt als fest und zieht das Geld von deinem Guthaben ab."
+
+msgid "€%(amount)s from %(name)s added to your cash balance."
+msgstr "€%(amount)s aus %(name)s deinem Guthaben gutgeschrieben."
+
+msgid "Congratulations: “%(name)s” is done. €%(amount)s taken from your cash balance."
+msgstr "Glückwunsch: „%(name)s“ ist erreicht. €%(amount)s von deinem Guthaben abgezogen."
+
+msgid "Undone: %(label)s."
+msgstr "Rückgängig gemacht: %(label)s."
+
+msgid "Back to today's date."
+msgstr "Zurück zum heutigen Datum."
+
+msgid "Please choose a date."
+msgstr "Bitte ein Datum wählen."
+
+msgid "Simulated date: %(d)s. Only you see it; “Back to today” ends it."
+msgstr "Simuliertes Datum: %(d)s. Nur du siehst es; „Zurück zu heute“ beendet es."
+
+msgid "Progress reset: confirmations, investments and statuses are deleted. Tracking starts again from today."
+msgstr "Fortschritt zurückgesetzt: Bestätigungen, Anlagen und Status sind gelöscht. Das Tracking beginnt ab heute neu."
+
+msgid "Liquid – I need access within a few days at any time"
+msgstr "Liquide – ich brauche jederzeit innerhalb weniger Tage Zugriff"
+
+msgid "Semi-liquid – I might need it before the earliest date"
+msgstr "Teilweise liquide – ich brauche es vielleicht vor dem frühesten Datum"
+
+msgid "Locked – I won't touch it before the earliest date"
+msgstr "Gebunden – ich rühre es vor dem frühesten Datum nicht an"
+
+msgid "Essential"
+msgstr "Unverzichtbar"
+
+msgid "Important"
+msgstr "Wichtig"
+
+msgid "Nice to have"
+msgstr "Wäre schön"
+
+msgid "Manual"
+msgstr "Manuell"
+
+msgid "AI proposal"
+msgstr "KI-Vorschlag"
+
+msgid "Suggested from bank export"
+msgstr "Aus dem Kontoauszug vorgeschlagen"
+
+msgid "Proposed"
+msgstr "Vorgeschlagen"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Achieved"
+msgstr "Erreicht"
+
+msgid "amount (€)"
+msgstr "Betrag (€)"
+
+msgid "Could you need the money earlier? Leave empty if not."
+msgstr "Könntest du das Geld früher brauchen? Sonst leer lassen."
+
+msgid "When do you need it at the latest? Optional only for liquid goals."
+msgstr "Wann brauchst du es spätestens? Nur bei liquiden Zielen optional."
+
+msgid "Only liquid goals (like an emergency buffer) can do without a date."
+msgstr "Nur liquide Ziele (wie ein Notgroschen) kommen ohne Datum aus."
+
+msgid "The date must not be in the past."
+msgstr "Das Datum darf nicht in der Vergangenheit liegen."
+
+msgid "The earliest date must not be after the target date."
+msgstr "Das früheste Datum darf nicht nach dem Zieldatum liegen."
+
+msgid "“%(name)s” is more than %(years)s years away. Zinstreppe is built for 1–5 year goals."
+msgstr "„%(name)s“ liegt mehr als %(years)s Jahre entfernt. Zinstreppe ist für Ziele in 1–5 Jahren gedacht."
+
+msgid "Entered manually"
+msgstr "Manuell eingegeben"
+
+msgid "Estimated from bank export"
+msgstr "Aus dem Kontoauszug geschätzt"
+
+msgid "monthly savings (€)"
+msgstr "monatliche Sparrate (€)"
+
+msgid "How much you can put aside each month."
+msgstr "Wie viel du jeden Monat zurücklegen kannst."
+
+msgid "money available now (€)"
+msgstr "jetzt verfügbares Geld (€)"
+
+msgid "Savings in your current account or call money that you want to use for your goals (not money already in fixed deposits, Bunds or ETFs)."
+msgstr "Erspartes auf dem Girokonto oder Tagesgeld, das du für deine Ziele nutzen willst (nicht Geld, das schon in Festgeld, Bundesanleihen oder ETFs steckt)."
+
+msgid "Money in (e.g. bonus, tax refund)"
+msgstr "Geldeingang (z. B. Bonus, Steuererstattung)"
+
+msgid "Money out (e.g. holiday, deposit)"
+msgstr "Ausgabe (z. B. Urlaub, Kaution)"
+
+msgid "Planned"
+msgstr "Geplant"
+
+msgid "Happened"
+msgstr "Erfolgt"
+
+msgid "Didn't happen"
+msgstr "Nicht erfolgt"
+
+msgid "certain"
+msgstr "sicher"
+
+msgid "Untick if this might not happen (e.g. a bonus that isn't promised). Essential goals and planned payments never rely on uncertain income."
+msgstr "Haken entfernen, falls sie ausfallen könnte (z. B. ein nicht zugesagter Bonus). Unverzichtbare Ziele und geplante Zahlungen verlassen sich nie auf unsichere Einnahmen."
+
+msgid "Planned payments lie in the future."
+msgstr "Geplante Zahlungen liegen in der Zukunft."
+
+msgid "[{month, income, fixed, variable, savings, fcf, by_category}]"
+msgstr "[{month, income, fixed, variable, savings, fcf, by_category}]"
+
+msgid "No preference (cheapest wins)"
+msgstr "Keine Präferenz (günstigste gewinnt)"
+
+msgid "Accumulating"
+msgstr "Thesaurierend"
+
+msgid "Distributing"
+msgstr "Ausschüttend"
+
+msgid "minimum country rating"
+msgstr "Mindest-Länderrating"
+
+msgid "Deposits only in countries rated at least this (S&P). ETFs: average rating."
+msgstr "Einlagen nur in Ländern mit mindestens diesem Rating (S&P). ETFs: Durchschnittsrating."
+
+msgid "minimum rung (€)"
+msgstr "Mindestbetrag je Stufe (€)"
+
+msgid "Smaller amounts stay in call money."
+msgstr "Kleinere Beträge bleiben auf dem Tagesgeld."
+
+msgid "maximum number of accounts"
+msgstr "maximale Anzahl Konten"
+
+msgid "Your existing brokers plus new accounts the plan opens. Empty = no limit."
+msgstr "Deine bestehenden Broker plus neue Konten, die der Plan eröffnet. Leer = keine Grenze."
+
+msgid "new-account hurdle (€)"
+msgstr "Hürde für neue Konten (€)"
+
+msgid "Propose a new account only if it earns at least this much more over the rung's life."
+msgstr "Ein neues Konto nur vorschlagen, wenn es über die Laufzeit mindestens so viel mehr bringt."
+
+msgid "ETF share class"
+msgstr "ETF-Anteilsklasse"
+
+msgid "only products where the tax is deducted automatically"
+msgstr "nur Produkte mit automatischem Steuerabzug"
+
+msgid "Leaves out deposits at banks that don't withhold German tax. You'd otherwise declare that interest in your tax return (Anlage KAP)."
+msgstr "Lässt Einlagen bei Banken weg, die keine deutsche Steuer einbehalten. Diese Zinsen müsstest du sonst in der Steuererklärung angeben (Anlage KAP)."
+
+msgid "Rates stay as today"
+msgstr "Zinsen bleiben wie heute"
+
+msgid "Rates implied by today's market"
+msgstr "Vom heutigen Markt implizierte Zinsen"
+
+msgid "rates for future investments"
+msgstr "Zinsen für künftige Anlagen"
+
+msgid "yield curve"
+msgstr "Zinsstrukturkurve"
+
+msgid "Flat tax (Abgeltungsteuer)"
+msgstr "Abgeltungsteuer"
+
+msgid "Income below the basic allowance (NV certificate): no tax"
+msgstr "Einkommen unter dem Grundfreibetrag (NV-Bescheinigung): keine Steuer"
+
+msgid "Lower personal rate (Günstigerprüfung in the tax return)"
+msgstr "Niedrigerer persönlicher Steuersatz (Günstigerprüfung in der Steuererklärung)"
+
+msgid "saver's allowance (€ per year)"
+msgstr "Sparerpauschbetrag (€ pro Jahr)"
+
+msgid "€1,000 – single"
+msgstr "€1.000 – ledig"
+
+msgid "€2,000 – married, joint assessment"
+msgstr "€2.000 – verheiratet, Zusammenveranlagung"
+
+msgid "allowance already used elsewhere (€ per year)"
+msgstr "anderswo schon genutzter Freibetrag (€ pro Jahr)"
+
+msgid "e.g. interest or dividends from accounts outside this plan."
+msgstr "z. B. Zinsen oder Dividenden von Konten außerhalb dieses Plans."
+
+msgid "church tax"
+msgstr "Kirchensteuer"
+
+msgid "None"
+msgstr "Keine"
+
+msgid "8 % (Bavaria, Baden-Württemberg)"
+msgstr "8 % (Bayern, Baden-Württemberg)"
+
+msgid "9 % (other states)"
+msgstr "9 % (andere Bundesländer)"
+
+msgid "how your capital income is taxed"
+msgstr "wie deine Kapitalerträge besteuert werden"
+
+msgid "estimated personal tax rate (%)"
+msgstr "geschätzter persönlicher Steuersatz (%)"
+
+msgid "I file a tax return"
+msgstr "Ich mache eine Steuererklärung"
+
+msgid "Enter your estimated personal rate for this option."
+msgstr "Gib für diese Option deinen geschätzten persönlichen Steuersatz an."
+
+msgid "This can't be more than your allowance."
+msgstr "Das kann nicht mehr als dein Freibetrag sein."
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Paid out"
+msgstr "Ausgezahlt"
+
+msgid "A planned payment this money is set aside for"
+msgstr "Eine geplante Zahlung, für die dieses Geld zurückgelegt ist"
+
+msgid "product"
+msgstr "Produkt"
+
+msgid "bought via"
+msgstr "gekauft über"
+
+msgid "Bank, platform (e.g. Raisin) or broker"
+msgstr "Bank, Plattform (z. B. Raisin) oder Broker"
+
+msgid "amount invested (€)"
+msgstr "angelegter Betrag (€)"
+
+msgid "rate / yield (% p.a.)"
+msgstr "Zins / Rendite (% p. a.)"
+
+msgid "bought on"
+msgstr "gekauft am"
+
+msgid "matures on"
+msgstr "fällig am"
+
+msgid "expected payout at maturity (€)"
+msgstr "erwartete Auszahlung bei Fälligkeit (€)"
+
+msgid "Principal plus interest you get back at maturity, before tax."
+msgstr "Kapital plus Zinsen, die du bei Fälligkeit zurückbekommst, vor Steuern."
+
+msgid "tax deducted automatically"
+msgstr "Steuer wird automatisch abgezogen"
+
+msgid "The maturity must be after the purchase date."
+msgstr "Die Fälligkeit muss nach dem Kaufdatum liegen."
+
+msgid "That's less than half the amount invested: please check."
+msgstr "Das ist weniger als die Hälfte des angelegten Betrags: bitte prüfen."
+
+msgid "Monthly saving"
+msgstr "Monatliche Sparrate"
+
+msgid "Investment bought"
+msgstr "Anlage gekauft"
+
+msgid "Investment paid out"
+msgstr "Anlage ausgezahlt"
+
+msgid "Goal: money used"
+msgstr "Ziel: Geld verwendet"
+
+msgid "When it happened"
+msgstr "Wann es passiert ist"
+
+msgid "Signed: money in > 0, money out < 0"
+msgstr "Mit Vorzeichen: Eingang > 0, Ausgang < 0"
+
+msgid "Check-ins: the saving date this confirms"
+msgstr "Check-ins: der Spartermin, den dies bestätigt"
+
+msgid "Call money"
+msgstr "Tagesgeld"
+
+msgid "Fixed deposit"
+msgstr "Festgeld"
+
+msgid "Bund"
+msgstr "Bundesanleihe"
+
+msgid "Target-maturity ETF"
+msgstr "Laufzeit-ETF"
+
+msgid "Money-market ETF"
+msgstr "Geldmarkt-ETF"
+
+msgid "e.g. Master's degree"
+msgstr "z. B. Masterstudium"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Amount (€)"
+msgstr "Betrag (€)"
+
+msgid "Target date"
+msgstr "Zieldatum"
+
+msgid "Earliest date"
+msgstr "Frühestes Datum"
+
+msgid "Liquidity"
+msgstr "Liquidität"
+
+msgid "Priority"
+msgstr "Priorität"
+
+msgid "Describe what you're saving for"
+msgstr "Beschreibe, wofür du sparst"
+
+msgid "e.g. I want to start my Master's in autumn 2028 and need about €8,000 by then. I'd also like a used car around 2030 and always keep €2,000 for emergencies."
+msgstr "z. B. Ich möchte im Herbst 2028 meinen Master beginnen und brauche bis dahin etwa €8.000. Außerdem hätte ich gern um 2030 einen Gebrauchtwagen und immer €2.000 als Notgroschen."
+
+msgid "e.g. Christmas bonus"
+msgstr "z. B. Weihnachtsgeld"
+
+msgid "Label"
+msgstr "Bezeichnung"
+
+msgid "Direction"
+msgstr "Richtung"
+
+msgid "Asset types"
+msgstr "Anlagearten"
+
+msgid "Countries for bank deposits"
+msgstr "Länder für Bankeinlagen"
+
+msgid "Minimum rating"
+msgstr "Mindestrating"
+
+msgid "S&P rating of the bank's country (deposits) or the fund's average rating (target-maturity ETFs). German Bunds are AAA."
+msgstr "S&P-Rating des Bank-Sitzlandes (Einlagen) oder Durchschnittsrating des Fonds (Laufzeit-ETFs). Bundesanleihen haben AAA."
+
+msgid "Shift all by (bp)"
+msgstr "Alles verschieben um (Bp)"
+
+msgid "Basis points: 100 bp = 1 percentage point. Negative moves the curve down."
+msgstr "Basispunkte: 100 Bp = 1 Prozentpunkt. Negativ verschiebt die Kurve nach unten."
+
+msgid "At least −2 %%."
+msgstr "Mindestens −2 %%."
+
+msgid "At most 15 %%."
+msgstr "Höchstens 15 %%."
+
+msgid "Expected payout at maturity (€)"
+msgstr "Erwartete Auszahlung bei Fälligkeit (€)"
+
+msgid "Principal plus interest you get back, before tax. Leave empty to compute it from the rate (annual compounding)."
+msgstr "Kapital plus Zinsen, die du zurückbekommst, vor Steuern. Leer lassen, um sie aus dem Zins zu berechnen (jährliche Verzinsung)."
+
+msgid "For which goal"
+msgstr "Für welches Ziel"
+
+msgid "Type"
+msgstr "Art"
+
+msgid "Issuer"
+msgstr "Emittent"
+
+msgid "No goal (free money)"
+msgstr "Kein Ziel (freies Geld)"
+
+msgid "Always included: needed for short periods, small amounts and money waiting for a goal date."
+msgstr "Immer dabei: nötig für kurze Zeiträume, kleine Beträge und Geld, das auf ein Zieldatum wartet."
+
+msgid "Fixed rate for a fixed term at an insured bank; usually no early exit."
+msgstr "Fester Zins für eine feste Laufzeit bei einer abgesicherten Bank; meist nicht vorzeitig kündbar."
+
+msgid "German government bonds, bought at a broker and held to maturity."
+msgstr "Deutsche Staatsanleihen, über einen Broker gekauft und bis zur Fälligkeit gehalten."
+
+msgid "Bond funds that pay out and close in a set year."
+msgstr "Anleihefonds, die in einem festen Jahr auszahlen und schließen."
+
+msgid "Funds that earn roughly the ECB overnight rate (€STR); sold any day."
+msgstr "Fonds, die etwa den EZB-Tagesgeldsatz (€STR) erwirtschaften; täglich verkaufbar."
+
+msgid "AA range"
+msgstr "AA-Bereich"
+
+msgid "A range"
+msgstr "A-Bereich"
+
+msgid "BBB and below"
+msgstr "BBB und darunter"
+
+msgid "Austria"
+msgstr "Österreich"
+
+msgid "Belgium"
+msgstr "Belgien"
+
+msgid "Bulgaria"
+msgstr "Bulgarien"
+
+msgid "Cyprus"
+msgstr "Zypern"
+
+msgid "Czechia"
+msgstr "Tschechien"
+
+msgid "Germany"
+msgstr "Deutschland"
+
+msgid "Denmark"
+msgstr "Dänemark"
+
+msgid "Estonia"
+msgstr "Estland"
+
+msgid "Spain"
+msgstr "Spanien"
+
+msgid "Finland"
+msgstr "Finnland"
+
+msgid "France"
+msgstr "Frankreich"
+
+msgid "Greece"
+msgstr "Griechenland"
+
+msgid "Croatia"
+msgstr "Kroatien"
+
+msgid "Hungary"
+msgstr "Ungarn"
+
+msgid "Ireland"
+msgstr "Irland"
+
+msgid "Italy"
+msgstr "Italien"
+
+msgid "Liechtenstein"
+msgstr "Liechtenstein"
+
+msgid "Lithuania"
+msgstr "Litauen"
+
+msgid "Luxembourg"
+msgstr "Luxemburg"
+
+msgid "Latvia"
+msgstr "Lettland"
+
+msgid "Malta"
+msgstr "Malta"
+
+msgid "Netherlands"
+msgstr "Niederlande"
+
+msgid "Norway"
+msgstr "Norwegen"
+
+msgid "Poland"
+msgstr "Polen"
+
+msgid "Portugal"
+msgstr "Portugal"
+
+msgid "Romania"
+msgstr "Rumänien"
+
+msgid "Sweden"
+msgstr "Schweden"
+
+msgid "Slovenia"
+msgstr "Slowenien"
+
+msgid "Slovakia"
+msgstr "Slowakei"
+
+msgid "Choose what the optimizer may invest in. Offers outside your universe are never proposed."
+msgstr "Lege fest, worin der Optimierer anlegen darf. Angebote außerhalb deines Universums werden nie vorgeschlagen."
+
+msgid "No product data loaded"
+msgstr "Keine Produktdaten geladen"
+
+msgid "Restart the app with the launcher, or run"
+msgstr "Starte die App mit dem Launcher neu oder führe aus:"
+
+msgid "Save and recalculate"
+msgstr "Speichern und neu berechnen"
+
+msgid "%(n)s offers"
+msgstr "%(n)s Angebote"
+
+msgid "Safety & tax"
+msgstr "Sicherheit & Steuern"
+
+msgid "What your goals can use"
+msgstr "Was deine Ziele nutzen können"
+
+msgid "nothing"
+msgstr "nichts"
+
+msgid "%(a)s of %(b)s eligible countries included"
+msgstr "%(a)s von %(b)s zulässigen Ländern ausgewählt"
+
+msgid "The bank's country decides the deposit insurance. Interest on cash at your broker always counts (all brokers in our data are German). Countries below your minimum rating are left out anyway."
+msgstr "Das Sitzland der Bank bestimmt die Einlagensicherung. Zinsen auf Guthaben bei deinem Broker zählen immer (alle Broker in unseren Daten sind deutsch). Länder unter deinem Mindestrating fallen ohnehin weg."
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "Select none"
+msgstr "Keine auswählen"
+
+msgid "below your minimum rating"
+msgstr "unter deinem Mindestrating"
+
+msgid "Rates for future investments"
+msgstr "Zinsen für künftige Anlagen"
+
+msgid "Money you invest later needs an assumption about future rates. Today's offers always keep their quoted rates."
+msgstr "Geld, das du später anlegst, braucht eine Annahme über künftige Zinsen. Heutige Angebote behalten immer ihren angegebenen Zins."
+
+msgid "Each maturity keeps today's yield. A cautious, common benchmark."
+msgstr "Jede Laufzeit behält ihre heutige Rendite. Ein vorsichtiger, gängiger Vergleichsmaßstab."
+
+msgid "Forward rates implied by today's yield curve. Include a term premium, so they tend to overstate future rates."
+msgstr "Terminzinsen, die sich aus der heutigen Zinsstrukturkurve ergeben. Sie enthalten eine Laufzeitprämie und überschätzen künftige Zinsen daher eher."
+
+msgid "expected after tax · %(a)s/%(b)s on track"
+msgstr "erwartet nach Steuern · %(a)s/%(b)s auf Kurs"
+
+msgid "short €%(x)s"
+msgstr "es fehlen €%(x)s"
+
+msgid "What's the difference?"
+msgstr "Was ist der Unterschied?"
+
+msgid "A forward rate is the rate for a future period that today's yield curve implies."
+msgstr "Ein Terminzins ist der Zins für einen künftigen Zeitraum, den die heutige Zinsstrukturkurve impliziert."
+
+msgid "On your curve the 2-year rate is %(z2)s %% and the 1-year rate %(z1)s %% (zero rates). Investing for 1 year and then again for 1 year earns the same as investing for 2 years only if the second year pays %(f)s %%: the 1-year rate in one year implied by today's prices (no-arbitrage)."
+msgstr "Auf deiner Kurve liegt der 2-Jahres-Zins bei %(z2)s %% und der 1-Jahres-Zins bei %(z1)s %% (Nullkuponzinsen). Zweimal ein Jahr anzulegen bringt nur dann so viel wie zwei Jahre am Stück, wenn das zweite Jahr %(f)s %% zahlt: der 1-Jahres-Zins in einem Jahr, den die heutigen Preise implizieren (Arbitragefreiheit)."
+
+msgid "Under the expectations hypothesis it would equal the expected future rate; research finds that forwards also contain a term premium, extra pay for tying money up longer (Fama & Bliss 1987; Campbell & Shiller 1991; Cochrane & Piazzesi 2005). “Rates stay as today” is the random-walk benchmark, hard to beat at short horizons (Diebold & Li 2006 beat it only at 6–12 months)."
+msgstr "Nach der Erwartungshypothese entspräche er dem erwarteten künftigen Zins; empirisch enthalten Terminzinsen aber auch eine Laufzeitprämie, einen Aufschlag für längere Bindung (Fama & Bliss 1987; Campbell & Shiller 1991; Cochrane & Piazzesi 2005). „Zinsen bleiben wie heute“ ist der Random-Walk-Maßstab, auf kurze Sicht schwer zu schlagen (Diebold & Li 2006 schlagen ihn nur bei 6–12 Monaten)."
+
+msgid "Every product keeps its spread: a deposit paying 0.4 pp above the Bund curve today is assumed to do so later as well. Goals are funded with just enough money, so a better assumption mostly shows up as a smaller shortfall or money not needed for goals."
+msgstr "Jedes Produkt behält seinen Aufschlag: Eine Einlage, die heute 0,4 Prozentpunkte über der Bundkurve liegt, tut das annahmegemäß auch später. Ziele werden mit gerade genug Geld finanziert, eine günstigere Annahme zeigt sich also vor allem als kleinere Lücke oder als Geld, das für Ziele nicht gebraucht wird."
+
+msgid "Details on How we rank"
+msgstr "Details unter „So bewerten wir“"
+
+msgid "Yield curve"
+msgstr "Zinsstrukturkurve"
+
+msgid "Edited by you"
+msgstr "Von dir bearbeitet"
+
+msgid "Official data"
+msgstr "Offizielle Daten"
+
+msgid "advanced"
+msgstr "für Fortgeschrittene"
+
+msgid "Future rates in your plan are derived from this curve. Your changes only affect rates from tomorrow on: today's offers keep their quoted rates."
+msgstr "Künftige Zinsen in deinem Plan werden aus dieser Kurve abgeleitet. Deine Änderungen wirken erst ab morgen: Heutige Angebote behalten ihren angegebenen Zins."
+
+msgid "Call money, parked payouts and money-market ETFs earn the overnight rate €STR, so with “Rates implied by today's market” their path follows the €STR swap curve (dashed): sample values as of %(d)s, indicative quotes from a public website, not licensed market data. Your edits to the curve above shift it by the same amount."
+msgstr "Tagesgeld, geparkte Auszahlungen und Geldmarkt-ETFs verdienen den Tagesgeldsatz €STR. Mit „Vom heutigen Markt implizierte Zinsen“ folgt ihr Verlauf daher der €STR-Swapkurve (gestrichelt): Beispielwerte vom %(d)s, indikative Kurse einer öffentlichen Website, keine lizenzierten Marktdaten. Deine Änderungen an der Kurve oben verschieben sie um denselben Betrag."
+
+msgid "The official data is newer (%(d)s) than the data you edited. Apply your changes to the new data, or reset."
+msgstr "Die offiziellen Daten sind neuer (%(d)s) als die von dir bearbeiteten. Übertrage deine Änderungen auf die neuen Daten oder setze sie zurück."
+
+msgid "Spot rate (fitted, Nelson-Siegel)"
+msgstr "Kassazins (angepasst, Nelson-Siegel)"
+
+msgid "Entered yields"
+msgstr "Eingegebene Renditen"
+
+msgid "Official curve"
+msgstr "Offizielle Kurve"
+
+msgid "€STR swap curve (reference)"
+msgstr "€STR-Swapkurve (Referenz)"
+
+msgid "Drag a point up or down, or type a value below. Then save."
+msgstr "Zieh einen Punkt nach oben oder unten oder tippe unten einen Wert ein. Dann speichern."
+
+msgid "The yield curve has errors:"
+msgstr "Die Zinsstrukturkurve hat Fehler:"
+
+msgid "Maturity"
+msgstr "Laufzeit"
+
+msgid "Fitted"
+msgstr "Angepasst"
+
+msgid "Difference (bp)"
+msgstr "Abweichung (Bp)"
+
+msgid "O/N = overnight (%(s)s, ACT/360); other columns: par yields of Federal securities with annual coupons, in years. The fitted curve is smooth (Nelson-Siegel), so it misses single points slightly:"
+msgstr "O/N = Tagesgeld (%(s)s, ACT/360); übrige Spalten: Par-Renditen von Bundeswertpapieren mit jährlichem Kupon, in Jahren. Die angepasste Kurve ist glatt (Nelson-Siegel) und verfehlt einzelne Punkte daher leicht:"
+
+msgid "fit error"
+msgstr "Anpassungsfehler"
+
+msgid "That's a rough fit: check your values."
+msgstr "Das ist eine grobe Anpassung: Prüfe deine Werte."
+
+msgid "Apply my changes to the new data"
+msgstr "Meine Änderungen auf die neuen Daten übertragen"
+
+msgid "Reset to official data"
+msgstr "Auf offizielle Daten zurücksetzen"
+
+msgid "Your values are saved with “Save and recalculate” below."
+msgstr "Deine Werte werden mit „Speichern und neu berechnen“ unten gespeichert."
+
+msgid "Your bond ladder"
+msgstr "Deine Zinstreppe"
+
+msgid "The optimizer needs a product snapshot. Restart the app with the launcher, or run"
+msgstr "Der Optimierer braucht Produktdaten. Starte die App mit dem Launcher neu oder führe aus:"
+
+msgid "Comparison and analysis, <strong>not investment or tax advice</strong>."
+msgstr "Vergleich und Analyse, <strong>keine Anlage- oder Steuerberatung</strong>."
+
+msgid "Future investments use <strong>rates implied by today's market</strong> (forward rates; rates as of %(d)s). They include a term premium and are not a forecast."
+msgstr "Künftige Anlagen nutzen <strong>vom heutigen Markt implizierte Zinsen</strong> (Terminzinsen; Stand %(d)s). Sie enthalten eine Laufzeitprämie und sind keine Prognose."
+
+msgid "Based on your edited yield curve."
+msgstr "Auf Basis deiner bearbeiteten Zinsstrukturkurve."
+
+msgid "Base case: <strong>if today's rates stay unchanged</strong> (rates as of %(d)s), which is not a forecast."
+msgstr "Basisfall: <strong>wenn die heutigen Zinsen unverändert bleiben</strong> (Stand %(d)s), das ist keine Prognose."
+
+msgid "Goal amounts are nominal euros on the goal date (no inflation adjustment)."
+msgstr "Zielbeträge sind nominale Euro zum Zieldatum (ohne Inflationsbereinigung)."
+
+msgid "Change"
+msgstr "Ändern"
+
+msgid "Goals on track"
+msgstr "Ziele auf Kurs"
+
+msgid "≈ €%(x)s more per month for all"
+msgstr "≈ €%(x)s mehr pro Monat für alle"
+
+msgid "New accounts needed"
+msgstr "Neue Konten nötig"
+
+msgid "Tax over the plan"
+msgstr "Steuern über den Plan"
+
+msgid "on €%(x)s interest"
+msgstr "auf €%(x)s Zinsen"
+
+msgid "show details"
+msgstr "Details anzeigen"
+
+msgid "Not needed for goals"
+msgstr "Für Ziele nicht benötigt"
+
+msgid "free money, see cash flows"
+msgstr "freies Geld, siehe Zahlungsströme"
+
+msgid "Running on the committed demo subset of the product data (a small sample). The full local snapshot isn't present on this machine."
+msgstr "Läuft mit der Demo-Teilmenge der Produktdaten (kleine Stichprobe). Der vollständige lokale Datenstand fehlt auf diesem Rechner."
+
+msgid "Planned payment"
+msgstr "Geplante Zahlung"
+
+msgid "on %(d)s"
+msgstr "am %(d)s"
+
+msgid "any time"
+msgstr "jederzeit"
+
+msgid "guaranteed <strong>€%(x)s</strong>"
+msgstr "garantiert <strong>€%(x)s</strong>"
+
+msgid "expected <strong>€%(x)s</strong> after tax"
+msgstr "erwartet <strong>€%(x)s</strong> nach Steuern"
+
+msgid "Guaranteed"
+msgstr "Garantiert"
+
+msgid "Ready %(d)s, floating interest counted at 0 %% (expected €%(x)s)."
+msgstr "Bereit am %(d)s, variable Zinsen mit 0 %% angesetzt (erwartet €%(x)s)."
+
+msgid "Locked in today €%(x)s"
+msgstr "Heute fest gesichert €%(x)s"
+
+msgid "If call-money rates fall 1 pp:"
+msgstr "Falls Tagesgeldzinsen um 1 Prozentpunkt fallen:"
+
+msgid "Funded by"
+msgstr "Finanziert aus"
+
+msgid "About <strong>€%(x)s more per month</strong> for this goal until %(d)s would close the gap, or move the date later."
+msgstr "Etwa <strong>€%(x)s mehr pro Monat</strong> für dieses Ziel bis %(d)s würden die Lücke schließen, oder verschiebe das Datum."
+
+msgid "About <strong>€%(x)s more per month</strong> would close the gap."
+msgstr "Etwa <strong>€%(x)s mehr pro Monat</strong> würden die Lücke schließen."
+
+msgid "Buffer complete by %(d)s."
+msgstr "Notgroschen vollständig bis %(d)s."
+
+msgid "Table view (%(n)s rungs)"
+msgstr "Tabellenansicht (%(n)s Stufen)"
+
+msgid "When"
+msgstr "Wann"
+
+msgid "From"
+msgstr "Aus"
+
+msgid "Invest"
+msgstr "Anlage"
+
+msgid "Until"
+msgstr "Bis"
+
+msgid "Rate p.a."
+msgstr "Zins p. a."
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "To the provider ↗"
+msgstr "Zum Anbieter ↗"
+
+msgid "Affiliate link"
+msgstr "Affiliate-Link"
+
+msgid "call money"
+msgstr "Tagesgeld"
+
+msgid "re-invested"
+msgstr "wiederangelegt"
+
+msgid "daily access"
+msgstr "täglich verfügbar"
+
+msgid "Cash flows"
+msgstr "Zahlungsströme"
+
+msgid "€%(x)s not needed for your goals"
+msgstr "€%(x)s für deine Ziele nicht benötigt"
+
+msgid "It stays with you: add a goal or keep it as extra savings."
+msgstr "Es bleibt bei dir: Füge ein Ziel hinzu oder behalte es als zusätzliche Ersparnis."
+
+msgid "Cash-flow calendar"
+msgstr "Zahlungskalender"
+
+msgid "%(n)s entries: what to do when"
+msgstr "%(n)s Einträge: was wann zu tun ist"
+
+msgid "What happens"
+msgstr "Was passiert"
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "Current account ledger"
+msgstr "Girokonto-Verlauf"
+
+msgid "must never go below zero:"
+msgstr "darf nie unter null fallen:"
+
+msgid "checked"
+msgstr "geprüft"
+
+msgid "it does, see warnings"
+msgstr "tut es, siehe Warnungen"
+
+msgid "Entry"
+msgstr "Buchung"
+
+msgid "Balance"
+msgstr "Saldo"
+
+msgid "Some provider links are affiliate links: we may earn a commission if you open an account. Links are added after the ranking and never change it. The method is greedy and makes no optimality claim; the order of goals can matter."
+msgstr "Einige Anbieter-Links sind Affiliate-Links: Wir erhalten eventuell eine Provision, wenn du ein Konto eröffnest. Links werden erst nach der Bewertung ergänzt und ändern sie nie. Das Verfahren ist gierig (greedy) und erhebt keinen Optimalitätsanspruch; die Reihenfolge der Ziele kann eine Rolle spielen."
+
+msgid "← Back to your goals"
+msgstr "← Zurück zu deinen Zielen"
+
+msgid "Welcome back"
+msgstr "Willkommen zurück"
+
+msgid "Log in to see your goals or your advertiser portal."
+msgstr "Melde dich an, um deine Ziele oder dein Werbeportal zu sehen."
+
+msgid "No account yet?"
+msgstr "Noch kein Konto?"
+
+msgid "Sign up"
+msgstr "Registrieren"
+
+msgid "Create your account"
+msgstr "Erstelle dein Konto"
+
+msgid "For savers. Banks get advertiser access from the platform team."
+msgstr "Für Sparer. Banken erhalten Werbezugang über das Plattform-Team."
+
+msgid "Create account"
+msgstr "Konto erstellen"
+
+msgid "These settings shape your ladder. You can change them any time."
+msgstr "Diese Einstellungen prägen deine Zinstreppe. Du kannst sie jederzeit ändern."
+
+msgid "Ladder"
+msgstr "Zinstreppe"
+
+msgid "Taxes"
+msgstr "Steuern"
+
+msgid "Used to estimate tax and to suggest how to split your exemption orders. Not tax advice."
+msgstr "Dient zur Schätzung der Steuer und zur Aufteilung deiner Freistellungsaufträge. Keine Steuerberatung."
+
+msgid "My brokers"
+msgstr "Meine Broker"
+
+msgid "Tick every broker you already have an account at; you can pick as many as you like. Every broker offers all Bunds and ETFs in our data and pays interest on cash. Securities are bought at the cheapest of your brokers; a new broker is only suggested if it clears your new-account hurdle."
+msgstr "Hake jeden Broker an, bei dem du schon ein Konto hast; beliebig viele sind möglich. Jeder Broker bietet alle Bundesanleihen und ETFs aus unseren Daten an und verzinst Guthaben. Wertpapiere werden beim günstigsten deiner Broker gekauft; ein neuer Broker wird nur vorgeschlagen, wenn er deine Hürde für neue Konten überwindet."
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Broker"
+msgstr "Broker"
+
+msgid "Fees (order)"
+msgstr "Gebühren (Order)"
+
+msgid "Interest on cash"
+msgstr "Zinsen auf Guthaben"
+
+msgid "Exemption order set there (€)"
+msgstr "Dort erteilter Freistellungsauftrag (€)"
+
+msgid "not verified"
+msgstr "nicht geprüft"
+
+msgid "some conditions are sample values"
+msgstr "einige Konditionen sind Beispielwerte"
+
+msgid "free from €%(x)s, else"
+msgstr "ab €%(x)s kostenlos, sonst"
+
+msgid "up to €%(x)s"
+msgstr "bis €%(x)s"
+
+msgid "No call-money offer is left in your universe. Money waiting for a goal date would then sit in your current account at 0 %%. Allow more countries, a lower rating or deposits without automatic tax deduction."
+msgstr "In deinem Universum ist kein Tagesgeld-Angebot mehr übrig. Geld, das auf ein Zieldatum wartet, läge dann zu 0 %% auf dem Girokonto. Erlaube mehr Länder, ein niedrigeres Rating oder Einlagen ohne automatischen Steuerabzug."
+
+msgid "Your value (%%)"
+msgstr "Dein Wert (%%)"
+
+msgid "All asset types"
+msgstr "Alle Anlagearten"
+
+msgid "Without %(types)s"
+msgstr "Ohne %(types)s"
+
+msgid "rating %(r)s or better"
+msgstr "Rating %(r)s oder besser"
+
+msgid "%(n)s country/countries excluded"
+msgstr "%(n)s Land/Länder ausgeschlossen"
+
+msgid "only automatic tax deduction"
+msgstr "nur automatischer Steuerabzug"
+
+msgid "money available now"
+msgstr "jetzt verfügbares Geld"
+
+msgid "monthly savings"
+msgstr "monatliche Sparrate"
+
+msgid "already invested"
+msgstr "bereits angelegt"
+
+msgid "← Back to the investment plan"
+msgstr "← Zurück zum Anlageplan"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "“Apply” shows the shifted curve in the chart and the table first."
+msgstr "„Anwenden“ zeigt die verschobene Kurve zuerst im Diagramm und in der Tabelle."
+
+msgid "Shifted by %s bp in total, not saved yet."
+msgstr "Insgesamt um %s bp verschoben, noch nicht gespeichert."
+
+msgid "Interest you earn"
+msgstr "Deine Zinserträge"
+
+msgid "after fees and tax, on €%(x)s set aside for your goals"
+msgstr "nach Gebühren und Steuern, auf €%(x)s für deine Ziele"

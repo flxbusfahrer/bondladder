@@ -6,10 +6,14 @@ from core import views as core_views
 urlpatterns = [
     path("", core_views.home, name="home"),
     path("healthz", core_views.healthz, name="healthz"),
+    path("i18n/", include("django.conf.urls.i18n")),  # set_language (language switch in the top bar)
     path("styleguide/", core_views.styleguide, name="styleguide"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/", include("accounts.urls")),
     path("plan/", include("planner.urls")),
+    path("strategy/", include("planner.strategy_urls")),
+    path("this-month/", include("planner.track_urls")),
     path("ads/", include("ads.urls")),
+    path("backoffice/", include("backoffice.urls")),
     path("admin/", admin.site.urls),
 ]

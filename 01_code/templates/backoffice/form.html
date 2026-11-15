@@ -1,0 +1,28 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<div class="page-head" style="margin-top:0">
+  <h1 class="page-title">{{ title }}</h1>
+  {% if reset_url %}<form method="post" action="{{ reset_url }}" class="once">{% csrf_token %}<button type="submit" class="btn-sm btn-secondary">Reset to CSV values</button></form>{% endif %}
+</div>
+{% if banner %}<div class="msg {% if readonly %}info{% else %}warning{% endif %}" style="margin:0 0 20px">{{ banner }}</div>{% endif %}
+<div class="bo-split">
+  <form method="post" class="form once" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="msg error" style="margin:0 0 16px">{{ form.non_field_errors }}</div>{% endif %}
+    {% if form.fieldsets %}
+      {% for legend, fields in form.fieldsets %}
+      <fieldset class="bo-fieldset"><legend>{{ legend }}</legend><div class="form-grid">
+        {% for field in fields %}<div>{{ field.as_field_group }}</div>{% endfor %}
+      </div></fieldset>
+      {% endfor %}
+    {% else %}
+      <div class="card">{{ form.as_div }}</div>
+    {% endif %}
+    <div class="form-actions">
+      {% if not readonly %}<button type="submit">{{ submit|default:"Save" }}</button>{% endif %}
+      <a href="{{ cancel }}">{% if readonly %}Back to list{% else %}Cancel{% endif %}</a>
+      {% if delete_url %}<a class="danger bo-push" href="{{ delete_url }}">Delete…</a>{% endif %}
+    </div>
+  </form>
+  {% block aside %}{% endblock %}
+</div>
+{% endblock %}

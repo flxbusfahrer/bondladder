@@ -21,7 +21,8 @@ urlpatterns = [
     path("budget/import/use/", import_views.use_estimate, name="import_use"),
     path("budget/bank-data/delete/", import_views.delete_bank_data, name="bank_data_delete"),
     path("overview/", views.overview, name="overview"),
-    path("ladder/", views.ladder, name="ladder"),
-    path("settings/", views.plan_settings, name="settings"),
-    path("how-we-rank/", views.how_we_rank, name="how_we_rank"),
+    # Moved to the investment strategy section (strategy/...); kept as redirects for old links.
+    path("ladder/", views.moved("strategy:plan"), name="ladder"),
+    path("settings/", views.moved("strategy:settings"), name="settings"),
+    path("how-we-rank/", views.moved("strategy:how_we_rank"), name="how_we_rank"),
 ]

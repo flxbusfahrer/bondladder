@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Goals · Zinstreppe{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "Goals" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page">
   {% include "planner/_stepper.html" %}
-  <h1 class="page-title">What are you saving for?</h1>
-  <p class="lede">Add as many goals as you like. You can change them at any time.</p>
+  <h1 class="page-title">{% translate "What are you saving for?" %}</h1>
+  <p class="lede">{% translate "Add as many goals as you like. You can change them at any time." %}</p>
   {% include "planner/_proposals.html" with next_page="goals" %}
 
   <nav class="tabs">
-    <a href="?tab=describe" class="{% if tab == 'describe' %}active{% endif %}">Describe it</a>
-    <a href="?tab=manual" class="{% if tab == 'manual' %}active{% endif %}">Add manually</a>
+    <a href="?tab=describe" class="{% if tab == 'describe' %}active{% endif %}">{% translate "Describe it" %}</a>
+    <a href="?tab=manual" class="{% if tab == 'manual' %}active{% endif %}">{% translate "Add manually" %}</a>
   </nav>
 
   {% if tab == "describe" %}
@@ -18,19 +18,17 @@
     {{ brief_form.as_div }}
     <div class="voice" data-voice data-target="{{ brief_form.text.id_for_label }}" hidden>
       <div class="voice-controls">
-        <button type="button" class="btn-secondary" data-voice-toggle>Start dictation</button>
-        <select data-voice-lang aria-label="Dictation language">
+        <button type="button" class="btn-secondary" data-voice-toggle>{% translate "Start dictation" %}</button>
+        <select data-voice-lang aria-label="{% translate "Dictation language" %}">
           <option value="en-GB">English</option><option value="de-DE">Deutsch</option>
         </select>
         <span class="muted" data-voice-status aria-live="polite"></span>
       </div>
-      <p class="helptext">Dictation uses your browser's speech service: <strong>Chrome sends the audio to Google, Safari to Apple.</strong>
-        Zinstreppe never receives audio. Prefer not to? Use your system dictation instead (macOS: press Fn twice, Windows: Win+H).</p>
+      <p class="helptext">{% translate "Dictation uses your browser's speech service: Chrome sends the audio to Google, Safari to Apple. Zinstreppe never receives audio. Prefer not to? Use your system dictation instead (macOS: press Fn twice, Windows: Win+H)." %}</p>
     </div>
-    <p class="helptext" data-voice-unsupported hidden>Voice input isn't available in this browser. You can use your system dictation
-      instead (macOS: press Fn twice, Windows: Win+H).</p>
-    <div class="form-actions"><button type="submit">Save description</button>
-      <span class="muted">Soon, AI will turn this into goal proposals for you to approve.</span></div>
+    <p class="helptext" data-voice-unsupported hidden>{% translate "Voice input isn't available in this browser. You can use your system dictation instead (macOS: press Fn twice, Windows: Win+H)." %}</p>
+    <div class="form-actions"><button type="submit">{% translate "Save description" %}</button>
+      <span class="muted">{% translate "Soon, AI will turn this into goal proposals for you to approve." %}</span></div>
   </form>
   <script src="{% static 'js/voice.js' %}"></script>
 
@@ -50,9 +48,9 @@
           <div class="goal-side">
             <strong class="num">€{{ goal.amount|floatformat:"0g" }}</strong>
             <div class="goal-actions">
-              <a href="{% url 'planner:goal_edit' goal.pk %}">Edit</a>
+              <a href="{% url 'planner:goal_edit' goal.pk %}">{% translate "Edit" %}</a>
               <form method="post" action="{% url 'planner:goal_delete' goal.pk %}" class="inline">{% csrf_token %}
-                <button type="submit" class="link danger">Delete</button></form>
+                <button type="submit" class="link danger">{% translate "Delete" %}</button></form>
             </div>
           </div>
         </div>
@@ -62,7 +60,7 @@
 
       <form method="post" action="{% if editing %}{% url 'planner:goal_edit' editing.pk %}{% else %}{% url 'planner:goals' %}{% endif %}" class="card form">
         {% csrf_token %}
-        <h3>{% if editing %}Edit “{{ editing.name }}”{% elif goals %}Add another goal{% else %}Add your first goal{% endif %}</h3>
+        <h3>{% if editing %}{% blocktranslate with name=editing.name %}Edit “{{ name }}”{% endblocktranslate %}{% elif goals %}{% translate "Add another goal" %}{% else %}{% translate "Add your first goal" %}{% endif %}</h3>
         {{ form.non_field_errors }}
         <div class="form-row">
           <div>{{ form.name.label_tag }}{{ form.name.errors }}{{ form.name }}</div>
@@ -75,8 +73,8 @@
         <div>{{ form.liquidity.label_tag }}{{ form.liquidity.errors }}{{ form.liquidity }}</div>
         <div>{{ form.priority.label_tag }}{{ form.priority.errors }}{{ form.priority }}</div>
         <div class="form-actions">
-          <button type="submit">{% if editing %}Save changes{% else %}Add goal{% endif %}</button>
-          {% if editing %}<a href="{% url 'planner:goals' %}">Cancel</a>{% endif %}
+          <button type="submit">{% if editing %}{% translate "Save changes" %}{% else %}{% translate "Add goal" %}{% endif %}</button>
+          {% if editing %}<a href="{% url 'planner:goals' %}">{% translate "Cancel" %}</a>{% endif %}
         </div>
       </form>
     </div>
@@ -84,27 +82,27 @@
     <aside>
       {% if brief %}
       <div class="card brief">
-        <span class="eyebrow">Your description</span>
+        <span class="eyebrow">{% translate "Your description" %}</span>
         <p>{{ brief.text|linebreaksbr }}</p>
         <div class="goal-actions">
-          <a href="?tab=describe">Edit</a>
+          <a href="?tab=describe">{% translate "Edit" %}</a>
           <form method="post" action="{% url 'planner:brief_delete' %}" class="inline">{% csrf_token %}
-            <button type="submit" class="link danger">Delete</button></form>
+            <button type="submit" class="link danger">{% translate "Delete" %}</button></form>
         </div>
       </div>
       {% endif %}
       <div class="card hint">
-        <h3>Which liquidity?</h3>
-        <p class="muted"><strong>Liquid:</strong> call money only, e.g. an emergency buffer.<br>
-          <strong>Semi-liquid:</strong> no fixed deposits, since they typically can't be ended early.<br>
-          <strong>Locked:</strong> all instruments, held to maturity. Usually the best rates.</p>
+        <h3>{% translate "Which liquidity?" %}</h3>
+        <p class="muted"><strong>{% translate "Liquid:" %}</strong> {% translate "call money only, e.g. an emergency buffer." %}<br>
+          <strong>{% translate "Semi-liquid:" %}</strong> {% translate "no fixed deposits, since they typically can't be ended early." %}<br>
+          <strong>{% translate "Locked:" %}</strong> {% translate "all instruments, held to maturity. Usually the best rates." %}</p>
       </div>
     </aside>
   </div>
   {% endif %}
 
   {% if goals %}
-  <div class="continue"><a class="btn btn-lg" href="{% url 'planner:budget' %}">Continue to budget →</a></div>
+  <div class="continue"><a class="btn btn-lg" href="{% url 'planner:budget' %}">{% translate "Continue to budget →" %}</a></div>
   {% endif %}
 </div>
 {% endblock %}

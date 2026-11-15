@@ -1,0 +1,1 @@
+<thead><tr>{% for h in heads %}<th{% if h.num %} class="num"{% endif %}{% if h.arrow %} aria-sort="{% if h.arrow == '▲' %}ascending{% else %}descending{% endif %}"{% endif %}>{% if h.url %}<a href="{{ h.url }}">{{ h.label }}{% if h.arrow %} <span aria-hidden="true">{{ h.arrow }}</span>{% endif %}</a>{% else %}{{ h.label }}{% endif %}</th>{% endfor %}</tr></thead>

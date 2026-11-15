@@ -1,0 +1,17 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<div class="page-head" style="margin-top:0"><h1 class="page-title">Brokers</h1><a class="btn btn-sm" href="{% url 'backoffice:broker_create' %}">New broker</a></div>
+<form method="get" class="form bo-toolbar" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search brokers" aria-label="Search brokers">
+  <button type="submit" class="btn-sm btn-secondary">Search</button>{% if q %}<a href="{% url 'backoffice:broker_list' %}">Clear</a>{% endif %}
+</form>
+<div class="tbl"><table>{% include "backoffice/_thead.html" %}<tbody>
+  {% for b in page %}
+  <tr><td><a href="{% url 'backoffice:broker_edit' b.pk %}">{{ b.name }}</a></td>
+      <td class="num">€{{ b.order_fee_fixed }}</td><td class="num">{{ b.order_fee_pct }} %</td><td class="num">€{{ b.custody_fee_month }}</td>
+      <td class="num">{{ b.cash_rate }} %</td><td class="num">{{ b.users }}</td>
+      <td>{% if b.locked %}<span class="chip warn">Edited in panel</span> {% endif %}{% if b.verified %}<span class="chip ok">Verified</span>{% elif b.sample_fields %}<span class="chip" title="{{ b.sample_fields }}">Sample values</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No brokers match.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "backoffice/_pagination.html" %}
+{% endblock %}

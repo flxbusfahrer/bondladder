@@ -1,0 +1,24 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<div class="page-head" style="margin-top:0"><h1 class="page-title">Products</h1>{% if editable %}<a class="btn btn-sm" href="{% url 'backoffice:product_create' %}">New product</a>{% endif %}</div>
+{% if snapshot and not editable %}<div class="msg warning" style="margin:0 0 16px">You are looking at an inactive snapshot ({{ snapshot }}). Its products are read-only.</div>{% endif %}
+<form method="get" class="form bo-toolbar" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, issuer, ISIN, ID" aria-label="Search products">
+  <select name="type" aria-label="Type"><option value="">All types</option>{% for value, label in types %}<option value="{{ value }}"{% if value == type %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="eligible" aria-label="Eligibility"><option value="">Eligible or not</option><option value="yes"{% if eligible == "yes" %} selected{% endif %}>Eligible</option><option value="no"{% if eligible == "no" %} selected{% endif %}>Not eligible</option></select>
+  {% if snapshots|length > 1 %}<select name="snapshot" aria-label="Snapshot">{% for s in snapshots %}<option value="{{ s.pk }}"{% if s == snapshot %} selected{% endif %}>{{ s }}{% if s.report.blocked %} – blocked{% endif %}</option>{% endfor %}</select>{% endif %}
+  {% if issuer %}<input type="hidden" name="issuer" value="{{ issuer }}"><span class="chip">Bank: {{ issuer }}</span>{% endif %}
+  <button type="submit" class="btn-sm btn-secondary">Filter</button>{% if q or type or eligible or issuer %}<a href="{% url 'backoffice:product_list' %}">Clear</a>{% endif %}
+</form>
+<div class="tbl"><table>{% include "backoffice/_thead.html" %}<tbody>
+  {% for p in page %}
+  <tr><td><a href="{% url 'backoffice:product_edit' p.pk %}">{{ p.name }}</a><br><small class="muted">{{ p.product_id }}{% if p.isin %} · {{ p.isin }}{% endif %}</small></td>
+      <td>{{ p.issuer }}</td><td>{{ p.get_type_display }}</td>
+      <td class="num">{% if p.yield_pa is not None %}{{ p.yield_pa|floatformat:2 }} %{% else %}–{% endif %}</td>
+      <td class="num">{% if p.term_months %}{{ p.term_months }} mo{% else %}–{% endif %}</td>
+      <td>{{ p.maturity_date|date:"d.m.Y"|default:"–" }}</td>
+      <td>{% if p.eligible %}<span class="chip ok">Eligible</span>{% else %}<span class="chip bad" title="{{ p.eligibility_reason }}">No</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">{% if snapshot %}No products match.{% else %}No product data loaded yet. Go to <a href="{% url 'backoffice:data' %}">Data</a>.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "backoffice/_pagination.html" %}
+{% endblock %}

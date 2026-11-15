@@ -5,11 +5,23 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  // Categorical slots 1–5 of the validated reference palette (dark steps), in fixed order.
-  var COLORS = {
+  // Categorical slots 1–5 of the validated reference palette, in fixed order. Read from the CSS tokens
+  // (--series-*), so light and dark mode each get their own steps; refreshed on every render.
+  var TOKENS = {
+    call_money: "--series-1", fixed_deposit: "--series-2", bund: "--series-3", tm_etf: "--series-4",
+    mm_etf: "--series-5", current: "--series-neutral"
+  };
+  var FALLBACK = {
     call_money: "#3987e5", fixed_deposit: "#d95926", bund: "#199e70", tm_etf: "#c98500", mm_etf: "#d55181",
     current: "#7f878e"
   };
+  var COLORS = {};
+  function readColors() {
+    var style = getComputedStyle(document.documentElement);
+    Object.keys(TOKENS).forEach(function (k) {
+      COLORS[k] = style.getPropertyValue(TOKENS[k]).trim() || FALLBACK[k];
+    });
+  }
   var ORDER = ["call_money", "fixed_deposit", "bund", "tm_etf", "mm_etf", "current"];
   var DAY = 86400000;
 
@@ -33,11 +45,16 @@
     return "€" + Number(x).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function parse(d) { return new Date(d + "T00:00:00Z").getTime(); }
+  function fit(text, px, charPx) {
+    var max = Math.floor(px / charPx);
+    return text.length > max ? text.slice(0, Math.max(1, max - 1)).trimEnd() + "…" : text;
+  }
   function monthLabel(t) {
-    return new Date(t).toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+    return new Date(t).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   }
 
   function render(root, data) {
+    readColors();
     var chart = root.querySelector(".flow-chart");
     var panel = root.querySelector(".flow-detail");
     chart.textContent = "";
@@ -49,15 +66,29 @@
     if (t1 - t0 < 30 * DAY) t1 = t0 + 30 * DAY;
     function x(d) { return x0 + Math.max(0, Math.min(1, (parse(d) - t0) / (t1 - t0))) * (x1 - x0); }
 
-    // Lanes: first lane whose last bar ends before this one starts.
-    var rungs = data.rungs.slice().sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
-    var laneEnds = [];
-    rungs.forEach(function (r) {
-      var xs = x(r.start), xe = Math.max(x(r.end), xs + 10);
-      var lane = laneEnds.findIndex(function (end) { return end + 12 < xs; });
+    // Rows: one chain per row. A chain is a rung followed by what its payout goes into (a re-investment or
+    // the call-money rung it's parked in), so the money's path reads left to right without connector lines.
+    var byId = {};
+    data.rungs.forEach(function (r) { byId[r.id] = r; });
+    var chains = data.rungs.filter(function (r) { return !(r.parent && byId[r.parent]); }).map(function (root) {
+      var chain = [root], cur = root;
+      while (cur.child && byId[cur.child]) { cur = byId[cur.child]; chain.push(cur); }
+      return chain;
+    }).sort(function (a, b) { return a[0].start < b[0].start ? -1 : a[0].start > b[0].start ? 1 : 0; });
+    var laneEnds = [], rungs = [];
+    chains.forEach(function (chain) {
+      var startX = x(chain[0].start);
+      var lane = laneEnds.findIndex(function (end) { return end + 16 < startX; });
       if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
-      laneEnds[lane] = xe + (r.child ? 0 : 0);
-      r._lane = lane; r._xs = xs; r._xe = xe; r._y = TOP + lane * (BAR_H + GAP);
+      var prevEnd = null;
+      chain.forEach(function (r, i) {
+        var xs = prevEnd === null ? x(r.start) : Math.max(x(r.start), prevEnd + 2);
+        r._xs = xs; r._xe = Math.max(x(r.end), xs + 8); r._lane = lane; r._y = TOP + lane * (BAR_H + GAP);
+        r._first = i === 0; r._laneStart = startX;
+        prevEnd = r._xe;
+        rungs.push(r);
+      });
+      laneEnds[lane] = prevEnd;
     });
     var lanes = Math.max(laneEnds.length, 1);
     var H = Math.max(TOP + lanes * (BAR_H + GAP) + 24, 180);
@@ -81,7 +112,8 @@
       if (tick < t0 || tick > t1) continue;
       var tx = x0 + (tick - t0) / (t1 - t0) * (x1 - x0);
       el("line", { x1: tx, x2: tx, y1: 22, y2: H - 18, class: "grid" }, svg);
-      el("text", { x: tx, y: 14, class: "axis", "text-anchor": "middle" }, svg).textContent = monthLabel(tick);
+      el("text", { x: tx, y: 14, class: "axis", "text-anchor": "middle" }, svg).textContent =
+        step === 12 ? String(new Date(tick).getUTCFullYear()) : monthLabel(tick);
     }
     el("text", { x: x0, y: H - 4, class: "axis" }, svg).textContent = "Today";
     if (data.dated) {
@@ -99,7 +131,7 @@
       var h = Math.max(30, avail * s.amount / totalIn - 8);
       var g = el("g", { class: "node" }, svg);
       el("rect", { x: 0, y: sy, width: SRC_W, height: h, rx: 6, class: "node-box" }, g);
-      el("text", { x: 10, y: sy + 15, class: "node-label" }, g).textContent = s.label;
+      el("text", { x: 10, y: sy + 15, class: "node-label" }, g).textContent = fit(s.label, SRC_W - 20, 6.6);
       el("text", { x: 10, y: sy + 29, class: "node-value" }, g).textContent = eur(s.amount);
       srcPos[s.id] = { y: sy, h: h, used: 0 };
       sy += h + 8;
@@ -107,7 +139,8 @@
     var gh = Math.min(avail, 90), gy = TOP + (avail - gh) / 2;
     var goal = el("g", { class: "node goal" }, svg);
     el("rect", { x: W - GOAL_W, y: gy, width: GOAL_W, height: gh, rx: 6, class: "node-box goal-box" }, goal);
-    el("text", { x: W - GOAL_W + 10, y: gy + 18, class: "node-label" }, goal).textContent = data.name;
+    el("text", { x: W - GOAL_W + 10, y: gy + 18, class: "node-label" }, goal).textContent = fit(data.name, GOAL_W - 20, 6.6);
+    el("title", {}, goal).textContent = data.name;
     el("text", { x: W - GOAL_W + 10, y: gy + 36, class: "node-value" }, goal).textContent = eur(data.amount);
     el("text", { x: W - GOAL_W + 10, y: gy + 54, class: "axis" }, goal).textContent =
       data.dated ? new Date(parse(data.due)).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "any time";
@@ -119,9 +152,6 @@
       el("path", { d: "M" + xa + "," + ya + " C" + mx + "," + ya + " " + mx + "," + yb + " " + xb + "," + yb,
         class: "link " + (cls || ""), "stroke-width": w }, svg);
     }
-    var byId = {};
-    data.rungs.forEach(function (r) { byId[r.id] = r; });
-
     rungs.forEach(function (r) {
       var mid = r._y + BAR_H / 2;
       if (r.source && srcPos[r.source]) {
@@ -129,10 +159,6 @@
         var share = Math.min(s.h - 4, (s.h - 4) * r.amount / Math.max(1, sourceTotal(r.source)));
         link(SRC_W, s.y + 2 + s.used + share / 2, r._xs, mid, width(r.amount));
         s.used += share;
-      }
-      if (r.parent && byId[r.parent]) {
-        var p = byId[r.parent];
-        link(p._xe, p._y + BAR_H / 2, r._xs, mid, width(r.amount), "reinvest");
       }
       if (!r.child) {
         if (r._xe < x1 - 2 && data.dated) {
@@ -159,14 +185,23 @@
         class: "bar-rect" }, g);
       el("title", {}, g).textContent = r.typeLabel + " · " + r.provider + " · " + eur2(r.amount) + " → " + eur2(r.value)
         + " · " + r.rate + " % p.a." + (r.status === "planned" ? " · planned at today's rates" : "");
-      var label = eur(r.amount) + " · " + r.typeLabel + " · " + r.provider;
+      // Labels: the first bar of a row says what it is; follow-up bars only if their name fits inside.
+      var widthPx = r._xe - r._xs, CH = 6.6;
+      var full = eur(r.amount) + " · " + r.typeLabel + " · " + r.provider;
       var short = eur(r.amount) + " · " + r.provider;
-      var inside = r._xe - r._xs > label.length * 6.4 + 12;
-      // Outside labels go after the bar, or before it when they would run into the goal box.
-      var before = !inside && r._xe + short.length * 6.4 + 12 > x1;
-      var t = el("text", { x: inside ? r._xs + 8 : before ? r._xs - 6 : r._xe + 6, y: r._y + 15,
-        "text-anchor": before ? "end" : "start", class: "bar-label" + (inside ? " inside" : "") }, g);
-      t.textContent = inside ? label : short;
+      var text = null, inside = true, before = false;
+      if (r._first) {
+        if (widthPx > full.length * CH + 14) text = full;
+        else if (widthPx > short.length * CH + 14) text = short;
+        else if (r._xs - x0 > short.length * CH + 10) { text = short; inside = false; before = true; }
+      } else if (!(byId[r.parent] && byId[r.parent].parkedAfter) && widthPx > r.provider.length * CH + 14) {
+        text = r.provider;
+      }
+      if (text) {
+        var t = el("text", { x: inside ? r._xs + 8 : r._xs - 6, y: r._y + 15, "text-anchor": before ? "end" : "start",
+          class: "bar-label" + (inside ? " inside" : "") }, g);
+        t.textContent = text;
+      }
       function activate() {
         svg.querySelectorAll(".bar.selected").forEach(function (n) { n.classList.remove("selected"); });
         g.classList.add("selected");
@@ -196,7 +231,7 @@
     if (rungs.some(function (r) { return r.status === "planned"; })) {
       var item = html("span", null, "legend-item", box);
       html("i", null, "swatch hatched", item);
-      item.appendChild(document.createTextNode("Planned (at today's rates)"));
+      item.appendChild(document.createTextNode(data.rateMode === "forward" ? "Planned (at forward rates)" : "Planned (at today's rates)"));
     }
     var hint = html("span", "Click a bar for details and alternatives", "legend-hint", box);
     hint.setAttribute("aria-hidden", "true");
@@ -210,7 +245,11 @@
     var body = html("tbody", null, null, t);
     rows.forEach(function (row) {
       var r = html("tr", null, row.cls || null, body);
-      row.cells.forEach(function (c, i) { html("td", c, numeric.indexOf(i) >= 0 ? "num" : null, r); });
+      row.cells.forEach(function (c, i) {
+        // A cell is text, or a function that fills the cell (for two-line cells).
+        if (typeof c === "function") c(html("td", null, numeric.indexOf(i) >= 0 ? "num" : null, r));
+        else html("td", c, numeric.indexOf(i) >= 0 ? "num" : null, r);
+      });
     });
     return t;
   }
@@ -220,6 +259,10 @@
     panel.hidden = false;
     var head = html("div", null, "detail-head", panel);
     html("h4", r.typeLabel + " · " + r.provider, null, head);
+    if (r.doneUrl) {  // a purchase due now: record it once done (This month → portfolio)
+      var done = html("a", "I did this →", "btn btn-sm done-link", head);
+      done.href = r.doneUrl;
+    }
     var close = html("button", "Close", "btn btn-ghost btn-sm", head);
     close.type = "button";
     close.addEventListener("click", function () { panel.hidden = true; });
@@ -230,17 +273,35 @@
     var grid = html("div", null, "detail-grid", panel);
     var left = html("div", null, null, grid);
     html("h5", "Terms", null, left);
-    var dl = html("dl", null, "terms", left);
+    // Key figures first: issuer, rate, term & maturity; then amount, investment date, platform.
+    // Everything else is folded under "More details".
+    [r.keyTerms, r.planTerms].forEach(function (row) {
+      if (!row || !row.length) return;
+      var keys = html("div", null, "key-terms", left);
+      row.forEach(function (k) {
+        var tile = html("div", null, "key-term", keys);
+        html("span", k[0], "key-label", tile);
+        html("strong", k[1], "key-value", tile);
+        if (k[2]) html("small", k[2], "key-note", tile);
+      });
+    });
+    var more = html("details", null, "more-terms", left);
+    html("summary", "More details", null, more);
+    var dl = html("dl", null, "terms", more);
     r.terms.forEach(function (row) { html("dt", row[0], null, dl); html("dd", row[1], null, dl); });
     if (r.why) html("p", r.why, "muted small-print", left);
 
     var right = html("div", null, null, grid);
-    html("h5", "The " + Math.min(5, r.alternatives.length) + " best alternatives", null, right);
-    html("p", "Same amount, same dates, among " + r.considered + " options in our data. After fees and tax.", "muted small-print", right);
+    html("h5", r.alternatives.length === 1 ? "The best alternative" : "The " + r.alternatives.length + " best alternatives", null, right);
+    html("p", "Same amount, valued on the goal date, among " + r.considered + " options in our data. After fees and tax.", "muted small-print", right);
     if (r.alternatives.length) {
-      table(right, ["Alternative", "Rate p.a.", "Value", "vs chosen", "Why not"], r.alternatives.map(function (a) {
-        return { cells: [a.label + " (" + a.type + ")" + (a.bestOfType ? " · best of its type" : ""), a.rate.toFixed(2) + " %",
-          eur2(a.afterTax), (a.diff >= 0 ? "+" : "−") + eur2(Math.abs(a.diff)), a.reason] };
+      table(right, ["Alternative", "Rate p.a.", "After tax", "vs chosen"], r.alternatives.map(function (a) {
+        var product = a.label.indexOf(" – ") >= 0 ? a.label.split(" – ").slice(1).join(" – ") : a.label;
+        return { cells: [function (td) {
+          html("strong", a.provider, "alt-name", td);
+          html("small", product + " · " + a.type + (a.bestOfType ? " · best of its type" : ""), "alt-sub", td);
+          html("small", a.reason, "alt-why", td);
+        }, a.rate.toFixed(2) + " %", eur2(a.afterTax), (a.diff >= 0 ? "+" : "−") + eur2(Math.abs(a.diff))] };
       }), [1, 2, 3]);
     } else {
       html("p", "No other eligible product for these dates.", "muted", right);
@@ -266,20 +327,31 @@
         clearTimeout(timer);
         timer = setTimeout(function () { render(root, data); }, 150);
       });
+      // Light/dark switch (static/js/ui.js): redraw with the other mode's colours. An open detail panel stays.
+      document.addEventListener("themechange", function () { render(root, data); });
     });
-    // "Tax over the plan" toggles the tax panel.
+    // "Tax over the plan" toggles the tax panel; its "Close" button ([data-close]) hides it again.
     document.querySelectorAll("[data-toggle]").forEach(function (button) {
       var target = document.getElementById(button.getAttribute("data-toggle"));
       if (!target) return;
-      target.hidden = true;
-      button.setAttribute("aria-expanded", "false");
+      function show(open) {
+        target.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
+        var hint = button.querySelector("u");
+        if (hint) hint.textContent = open ? "hide details" : "show details";
+      }
+      show(false);
       button.addEventListener("click", function (e) {
         e.preventDefault();
-        target.hidden = !target.hidden;
-        button.setAttribute("aria-expanded", String(!target.hidden));
-        var hint = button.querySelector("u");
-        if (hint) hint.textContent = target.hidden ? "show details" : "hide details";
+        show(target.hidden);
         if (!target.hidden) target.scrollIntoView({ block: "start", behavior: "smooth" });
+      });
+      target.querySelectorAll("[data-close]").forEach(function (close) {
+        close.addEventListener("click", function () {
+          show(false);
+          button.focus({ preventScroll: true });
+          button.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
       });
     });
   }

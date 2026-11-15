@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admin panel · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page backoffice">
+  <span class="eyebrow">Admin panel</span>
+  <nav class="tabs bo-tabs" aria-label="Admin panel sections">
+    <a href="{% url 'backoffice:dashboard' %}" {% if section == "dashboard" %}class="active" aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{% url 'backoffice:user_list' %}" {% if section == "users" %}class="active" aria-current="page"{% endif %}>Users</a>
+    <a href="{% url 'backoffice:product_list' %}" {% if section == "products" %}class="active" aria-current="page"{% endif %}>Products</a>
+    <a href="{% url 'backoffice:issuer_list' %}" {% if section == "banks" %}class="active" aria-current="page"{% endif %}>Banks</a>
+    <a href="{% url 'backoffice:broker_list' %}" {% if section == "brokers" %}class="active" aria-current="page"{% endif %}>Brokers</a>
+    <a href="{% url 'backoffice:data' %}" {% if section == "data" %}class="active" aria-current="page"{% endif %}>Data</a>
+  </nav>
+  {% block panel %}{% endblock %}
+</div>
+<script src="{% static 'js/backoffice.js' %}" defer></script>
+{% endblock %}

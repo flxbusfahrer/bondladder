@@ -1,5 +1,6 @@
 import ast
 import csv
+import math
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -220,17 +221,106 @@ class FundingTests(TestCase):
         self.assertEqual(child.status, "planned")
 
 
+class UniverseTests(TestCase):
+    """The user's investment universe (plan §4)."""
+    g = goal(amount=10000, earliest=date(2029, 6, 1))
+
+    def test_excluded_country_is_never_chosen(self):
+        self.assertIn("fd12", ids(run([self.g], market(CM, FD12), Preferences(hurdle=0))))
+        found = ids(run([self.g], market(CM, FD12), Preferences(hurdle=0, excluded_countries=("NL",))))
+        self.assertNotIn("fd12", found)
+        self.assertIn("cm", found)
+
+    def test_tax_auto_only_drops_deposits_without_withholding(self):
+        found = ids(run([self.g], market(*ALL), Preferences(hurdle=0, tax_auto_only=True)))
+        self.assertNotIn("fd12", found)  # tax_auto="no"
+        self.assertTrue(found)
+
+    def test_excluded_types_are_never_chosen(self):
+        prefs = Preferences(hurdle=0, excluded_asset_types=(FIXED_DEPOSIT, TM_ETF))
+        for rung in run([self.g], market(*ALL), prefs).rungs:
+            self.assertNotIn(rung.option.type, (FIXED_DEPOSIT, TM_ETF))
+
+    def test_call_money_cannot_be_excluded(self):
+        prefs = Preferences(hurdle=0, excluded_asset_types=(CALL_MONEY, FIXED_DEPOSIT, BUND, TM_ETF, MM_ETF))
+        types = {r.option.type for r in run([self.g], market(*ALL), prefs).rungs}
+        self.assertEqual(types, {CALL_MONEY})
+
+    def test_payment_reserve_works_without_call_money(self):
+        # Every call-money offer filtered out: the payment is still covered (current account at 0 %).
+        payment = engine.Cashflow(date(2027, 6, 1), D(-2000), "Deposit")
+        ladder = run([], market(CM, FD12, brokers=()), Preferences(excluded_countries=("DE", "NL")),
+                     capital=5000, cashflows=[payment])
+        self.assertTrue(ladder.reserves[0].on_track)
+
+
+class ParkingTests(TestCase):
+    """A payout that comes back 30–90 days before the goal gets its own call-money rung (plan §3)."""
+    # FD12 bought today matures 28 Oct 2027 and is released 2 business days later (1 Nov 2027).
+
+    def plan(self, earliest, **kw):
+        return run([goal(amount=10000, earliest=earliest)], market(CM, FD12), Preferences(hurdle=0),
+                   capital=10000, **kw).goals[0]
+
+    def test_short_gap_gets_a_visible_call_money_rung(self):
+        plan = self.plan(date(2027, 12, 27))  # 56 days after the release
+        parent = next(r for r in plan.rungs if r.reinvested_into)
+        child = next(r for r in plan.rungs if r.key == parent.reinvested_into)
+        self.assertTrue(parent.parked_after)
+        self.assertEqual(parent.quote.id, "fd12")
+        self.assertEqual(child.quote.id, "cm")  # the parking account the valuation assumes (best call money)
+        self.assertEqual(child.start, date(2027, 11, 1))
+        self.assertEqual(child.end, plan.due)
+
+    def test_parking_rung_keeps_the_value_and_locked_amount(self):
+        from planner import optimizer
+
+        visible = self.plan(date(2027, 12, 27))
+        old = optimizer.VISIBLE_PARKING_MIN_DAYS
+        optimizer.VISIBLE_PARKING_MIN_DAYS = 10 ** 6  # the old behaviour: parked implicitly
+        try:
+            implicit = self.plan(date(2027, 12, 27))
+        finally:
+            optimizer.VISIBLE_PARKING_MIN_DAYS = old
+        self.assertFalse(any(r.reinvested_into for r in implicit.rungs))
+        self.assertAlmostEqual(visible.value, implicit.value, delta=1.0)
+        self.assertAlmostEqual(visible.locked, implicit.locked, delta=1.0)
+        self.assertGreater(visible.locked, 0)
+
+    def test_gap_under_30_days_stays_implicit(self):
+        plan = self.plan(date(2027, 11, 20))  # 19 days after the release
+        self.assertFalse(any(r.reinvested_into for r in plan.rungs))
+
+    def test_calendar_says_park(self):
+        ladder = run([goal(amount=10000, earliest=date(2027, 12, 27))], market(CM, FD12), Preferences(hurdle=0),
+                     capital=10000)
+        self.assertTrue(any(i.label.startswith("Park in call money") for i in ladder.calendar))
+
+
 class AlternativesTests(TestCase):
     def test_alternatives_are_distinct_and_explained(self):
         plan = run([goal(amount=10000, earliest=date(2029, 6, 1))], market(*ALL)).goals[0]
+        for rung in plan.rungs:
+            self.assertLessEqual(len(rung.alternatives), 5)
         rung = plan.rungs[0]
-        alts = [a for a in rung.alternatives if not a.best_of_type]
-        self.assertLessEqual(len(alts), 5)
         self.assertEqual(len({a.label for a in rung.alternatives}), len(rung.alternatives))
         for a in rung.alternatives:
             self.assertNotEqual(a.provider, "Current account")
             if a.difference > 0.005:
                 self.assertTrue("hurdle" in a.reason or "limit" in a.reason or "equal" in a.reason, a.reason)
+
+    def test_at_most_five_and_one_slot_for_another_type(self):
+        # Seven near-identical 24-month deposits would fill all five slots; the last one goes to another type.
+        deposits = [Quote(**{**FD24.__dict__, "id": f"fd24-{i}", "issuer": f"Bank {i}", "yield_pa": 3.7 - i * 0.01})
+                    for i in range(7)]
+        plan = run([goal(amount=10000, earliest=date(2029, 6, 1))], market(CM, BUND_28, *deposits),
+                   Preferences(hurdle=0)).goals[0]
+        alts = plan.rungs[0].alternatives
+        self.assertEqual(len(alts), 5)
+        self.assertEqual(plan.rungs[0].option.type, FIXED_DEPOSIT)
+        self.assertEqual(sum(a.type == "Fixed deposit" for a in alts), 4)
+        self.assertTrue(alts[-1].best_of_type)
+        self.assertNotEqual(alts[-1].type, "Fixed deposit")
 
     def test_break_even_equals_parking_at_that_rate(self):
         plan = run([goal(amount=10000, earliest=date(2028, 10, 1))], market(*ALL), Preferences(hurdle=0)).goals[0]
@@ -278,9 +368,12 @@ class ValuationTests(TestCase):
             self.assertAlmostEqual(price, float(r["price"]), delta=0.02, msg=r["product_name"])
 
     def test_curve_bootstrap_and_static_shift(self):
+        from planner import curves
+
+        zeros = dict(curves.bootstrap_par(CURVE))
+        self.assertAlmostEqual(curves.to_annual(zeros[1.0]), 2.95, places=6)  # 1-year par = zero
+        self.assertGreater(curves.to_annual(zeros[5.0]), 3.17)  # upward sloping: zeros above par
         curve = val.Curve(CURVE)
-        self.assertAlmostEqual(curve.zero(1), 2.95, places=6)  # 1-year par = zero
-        self.assertGreater(curve.zero(5), 3.17)  # upward sloping: zeros above par
         # Bought in two years, a bond maturing in 3.5 years has 1.5 years left: lower yield on this curve.
         self.assertLess(curve.shift(date(2030, 4, 28), TODAY, date(2028, 10, 28)), 0)
         later = date(2028, 2, 1)
@@ -319,3 +412,208 @@ class NeutralityTests(TestCase):
             for module in imported:
                 self.assertFalse(module.startswith(("ads", "products", "django")), f"{name} imports {module}")
             self.assertNotIn("AffiliateLink", (root / name).read_text())
+
+
+class CurveTests(TestCase):
+    """planner.curves: bootstrap, Nelson-Siegel, forward identity (plan §5.3, §5.7)."""
+    BBK = ((1, 2.95), (2, 3.08), (3, 3.12), (4, 3.14), (5, 3.17), (6, 3.22), (7, 3.26), (8, 3.31), (9, 3.36),
+           (10, 3.40))
+
+    def test_bootstrap_reprices_the_par_bonds(self):
+        from planner import curves
+
+        zeros = dict(curves.bootstrap_par(self.BBK))
+        for n, par in self.BBK:
+            dfs = [math.exp(-zeros[float(k)] * k) for k in range(1, n + 1)]
+            self.assertAlmostEqual(par / 100 * sum(dfs) + dfs[-1], 1.0, places=12)
+
+    def test_forward_identity_and_flat_curve(self):
+        from planner import curves
+
+        ns = curves.fit_curve(self.BBK, short_rate=2.44)
+        for a, b in ((0.5, 1.0), (1.0, 1.0), (2.0, 3.0)):
+            self.assertAlmostEqual(ns.zero(a + b) * (a + b), ns.zero(a) * a + ns.forward(a, a + b) * b, places=12)
+        flat = curves.fit_curve([(t, 3.0) for t in range(1, 6)])
+        for a in (0.5, 1, 3):
+            self.assertAlmostEqual(flat.forward(a, a + 1), flat.zero(1), places=6)
+
+    def test_fit_quality_on_bundesbank_data(self):
+        from planner import curves
+
+        ns = curves.fit_curve(self.BBK, short_rate=2.44)
+        print(f"\n  Nelson-Siegel fit to Bundesbank 28 Oct 2026: RMSE {ns.rmse_bp:.1f} bp (zero rates incl. €STR), "
+              f"max par residual {max(abs(ns.par_yield(n) - y) for n, y in self.BBK) * 100:.1f} bp")
+        self.assertLess(ns.rmse_bp, 10.0)  # the page warns above 10 bp
+
+
+class RateAssumptionTests(TestCase):
+    """Constant curve vs market-implied forwards (plan §5.1, §5.2, §5.7)."""
+
+    def setUp(self):
+        from planner import curves
+
+        self.curves = curves
+        self.official = curves.fit_curve(CURVE, short_rate=2.4)
+
+    def ctx(self, mode="constant", user=None):
+        model = self.curves.RateModel(self.official, user, mode, TODAY)
+        return val.Context(TODAY, val.Cash(0.03, "Hub", True, model), model, 2.4)
+
+    def deposit(self, term, rate):
+        return Quote(f"fd{term}", FIXED_DEPOSIT, "FD", "Bank", country="DE", rating="AAA", insured=True,
+                     insurance_limit=100000, yield_pa=rate, term_months=term, accumulating=True, payouts_per_year=1)
+
+    def test_no_arbitrage_two_years_equal_one_plus_one_forward(self):
+        # Deposits with zero spread over the curve: "2 years now" = "1 year now + 1 year at the forward rate".
+        z = lambda years: self.curves.to_annual(self.official.zero(years))
+        ctx = self.ctx("forward")
+        fd1, fd2 = self.deposit(12, z(1)), self.deposit(24, z(2))
+        two = val.fixed_deposit(fd2, 1000, TODAY, date(2028, 10, 28), ctx, "s").value_at_maturity
+        first = val.fixed_deposit(fd1, 1000, TODAY, date(2027, 10, 28), ctx, "s")
+        second = val.fixed_deposit(fd1, first.value_at_maturity, first.maturity, date(2028, 10, 28), ctx, "s")
+        self.assertAlmostEqual(second.value_at_maturity, two, delta=0.01)  # 366-day year: < 1 cent per €1,000
+        # Under "constant" the same roll earns less on this rising curve (the forward is above today's 1y rate).
+        const = val.fixed_deposit(fd1, first.value_at_maturity, first.maturity, date(2028, 10, 28), self.ctx(), "s")
+        self.assertLess(const.value_at_maturity, second.value_at_maturity)
+
+    def test_deposit_shift_in_constant_mode_and_with_a_user_curve(self):
+        later = date(2027, 10, 28)
+        self.assertEqual(self.ctx().curve.deposit_shift(later, 1.0), 0.0)
+        higher = self.curves.fit_curve([(t, y + 0.5) for t, y in CURVE], short_rate=2.9)
+        shift = self.ctx(user=higher).curve.deposit_shift(later, 1.0)
+        self.assertAlmostEqual(shift, 0.5, delta=0.03)  # a curve 50 bp higher: future rates ~50 bp higher
+        # Today's offers keep their quoted rates whatever the curve.
+        self.assertEqual(val.deposit_rate_at(FD12, TODAY, self.ctx(user=higher)), FD12.yield_pa)
+
+    def test_floating_rate_follows_the_forwards_and_is_floored(self):
+        a = val.call_money(CM, 10000, TODAY, date(2029, 10, 28), self.ctx(), "s")
+        b = val.call_money(CM, 10000, TODAY, date(2029, 10, 28), self.ctx("forward"), "s")
+        self.assertGreater(b.end_value, a.end_value)  # rising curve: call-money rates rise
+        crash = self.curves.fit_curve([(t, -4.0) for t, _ in CURVE], short_rate=-4.0)
+        floored = val.call_money(CM, 10000, TODAY, date(2029, 10, 28), self.ctx(user=crash), "s")
+        self.assertGreaterEqual(floored.end_value, 10000 - 1e-6)  # retail rate floored at 0 %
+
+    def test_payment_reserves_stay_at_zero(self):
+        model = self.curves.RateModel(self.official, None, "forward", TODAY)
+        g = val.Context(TODAY, val.Cash(0.03, "Hub", True, model), model, 2.4, guarantee=True)
+        self.assertAlmostEqual(val.call_money(CM, 1000, TODAY, date(2028, 1, 1), g, "s").end_value, 1000)
+
+    def test_bund_carry_forward_on_a_flat_curve_keeps_the_yield(self):
+        flat = self.curves.fit_curve([(t, 3.1) for t in range(1, 6)], short_rate=3.1 * 360 / 365)
+        model = self.curves.RateModel(flat, None, "forward", TODAY)
+        ctx = val.Context(TODAY, val.Cash(0.03, "Hub", True, model), model, 2.4)
+        later = date(2027, 10, 28)
+        spot = val.clean_price_from_yield(BUND_28.coupon_pa, BUND_28.maturity, val.add_business_days(TODAY, 2), 3.1)
+        bund = Quote(**{**BUND_28.__dict__, "price": spot})  # priced exactly at 3.1 %
+        self.assertAlmostEqual(val.bund_yield_at(bund, later, ctx), 3.1, delta=0.03)
+
+    def test_bund_forward_tracks_the_curve_forward(self):
+        later = date(2027, 10, 28)
+        ctx = self.ctx("forward")
+        fwd = val.bund_yield_at(BUND_28, later, ctx)
+        rule = BUND_28.yield_pa + ctx.curve.shift(BUND_28.maturity, TODAY, later)  # f(s, M) − z(M): generic shift
+        self.assertAlmostEqual(fwd, rule, delta=0.15)  # coupon effects only
+        self.assertNotEqual(fwd, val.bund_yield_at(BUND_28, later, self.ctx()))
+
+    def test_firm_fixed_rates_are_the_same_in_both_modes(self):
+        g = goal(amount=10000, earliest=date(2029, 6, 1))
+        a = run([g], market(*ALL), Preferences(hurdle=0))
+        b = run([g], market(*ALL), Preferences(hurdle=0, rate_assumption="forward"))
+        firm = lambda l: {(r.quote.id, round(r.option.valuation.yield_used, 6)) for r in l.rungs
+                          if r.firm and r.quote and r.quote.type in (FIXED_DEPOSIT, BUND)}
+        self.assertEqual(firm(a), firm(b))
+        # Floating parts (parked payouts, call money) differ: goals are sized to the target, so the money needed does.
+        needed = lambda l: sum(r.amount for r in l.rungs if r.tranche.kind != "reinvest")
+        self.assertNotAlmostEqual(needed(a), needed(b), places=0)
+
+    def test_risk_measures_from_the_purchase_date(self):
+        ctx = self.ctx("forward")
+        start, sale = date(2027, 4, 28), date(2027, 10, 28)
+        self.assertEqual(ctx.curve.shift(BUND_28.maturity, start, start), 0.0)
+        expected = ctx.curve._rate_at(sale, BUND_28.maturity) - ctx.curve._rate_at(start, BUND_28.maturity)
+        self.assertAlmostEqual(ctx.curve.shift(BUND_28.maturity, start, sale), expected, places=12)
+
+
+class CalendarSourceTests(TestCase):
+    def test_every_investment_names_its_source(self):
+        bonus = engine.Cashflow(date(2027, 3, 1), D(2000), "Bonus", certain=True)
+        ladder = run([goal(amount=12000, earliest=date(2029, 6, 1))], market(CM, FD12, FD24), Preferences(hurdle=0),
+                     capital=3000, monthly=300, cashflows=[bonus])
+        buys = [i for i in ladder.calendar if i.kind == "buy"]
+        self.assertTrue(buys)
+        self.assertTrue(all(i.source for i in buys))
+        sources = {i.source for i in buys}
+        self.assertIn("Money available now", sources)
+        self.assertIn("One-time payment: Bonus", sources)
+        self.assertTrue(any(s.startswith("Monthly savings ") and "20" in s for s in sources))  # names the months
+        self.assertTrue(all(i.source for i in ladder.calendar if i.kind in ("payout", "goal")))
+
+
+class SwapCurveTests(TestCase):
+    """Floating rates follow the €STR swap (OIS) curve if one is loaded (plan §5, sample values)."""
+    OIS = ((0.0833, 2.45), (0.25, 2.59), (0.5, 2.73), (1, 2.94), (2, 3.05), (3, 3.07), (4, 3.07), (5, 3.07), (7, 3.09),
+           (8, 3.11), (10, 3.16))
+
+    def model(self, mode, with_ois=True):
+        from planner import curves
+
+        m = Market((), (), TODAY, 2.4, "demo", CURVE, float_curve=self.OIS if with_ois else ())
+        from planner.optimizer import rate_model
+        return rate_model(m, Preferences(rate_assumption=mode), TODAY)
+
+    def test_money_market_points_convert_exactly(self):
+        from planner import curves
+
+        cc = curves.money_market_to_cc(2.59, 0.25)
+        self.assertAlmostEqual(math.exp(cc * 0.25), 1 + 0.0259 * 0.25 * 365 / 360, places=12)
+
+    def test_forward_mode_uses_the_swap_curve_for_floating_rates(self):
+        with_ois, without = self.model("forward"), self.model("forward", with_ois=False)
+        start, end = date(2028, 10, 28), date(2030, 10, 28)
+        g1 = with_ois.growth(math.log(1.03), start, end)
+        g2 = without.growth(math.log(1.03), start, end)
+        self.assertNotAlmostEqual(g1, g2, places=4)  # the swap curve, not the Bund curve, drives call money
+        # Fixed products still price off the Bund curve.
+        self.assertEqual(with_ois.shift(date(2030, 8, 15), TODAY, start), without.shift(date(2030, 8, 15), TODAY, start))
+
+    def test_constant_mode_is_unaffected(self):
+        g = self.model("constant").growth(math.log(1.03), date(2027, 1, 1), date(2029, 1, 1))
+        self.assertAlmostEqual(g, 1.03 ** (731 / 365), places=9)  # 2028 is a leap year
+
+
+class CallMoneyGuaranteeTests(TestCase):
+    """Offer rates hold for their rate guarantee, then the typical market rate (median of the offers)."""
+    TOP = Quote("top", CALL_MONEY, "Neugeld", "Top Bank", country="DE", rating="AAA", insured=True, yield_pa=3.05,
+                payouts_per_year=1, tax_auto="yes", target_customer="new_money")
+    LOW = Quote("low", CALL_MONEY, "Tagesgeld", "Low Bank", country="DE", rating="AAA", insured=True, yield_pa=1.5,
+                payouts_per_year=1, tax_auto="yes")
+    MID = Quote("mid", CALL_MONEY, "Tagesgeld", "Mid Bank", country="DE", rating="AAA", insured=True, yield_pa=1.8,
+                payouts_per_year=1, tax_auto="yes")
+
+    def ctx(self):
+        return val.Context(TODAY, val.Cash(0.0, "x", True), val.Curve(()), 2.4, call_money_market=1.8)
+
+    def test_offer_rate_then_market_rate(self):
+        end = date(2028, 10, 28)
+        v = val.call_money(self.TOP, 10000, TODAY, end, self.ctx(), "s")
+        step = val.add_months(TODAY, 6)
+        expected = 10000 * 1.0305 ** ((step - TODAY).days / 365) * 1.018 ** ((end - step).days / 365)
+        self.assertAlmostEqual(v.end_value, expected, places=2)
+        self.assertTrue(v.notes and "typical call-money rate" in v.notes[0])
+
+    def test_below_market_offers_keep_their_rate_and_parking_has_no_guarantee(self):
+        end = date(2028, 10, 28)
+        low = val.call_money(self.LOW, 10000, TODAY, end, self.ctx(), "s")
+        self.assertAlmostEqual(low.end_value, 10000 * 1.015 ** ((end - TODAY).days / 365), places=2)
+        parked = val.call_money(self.TOP, 10000, TODAY, end, self.ctx(), "s", guarantee_months=0)
+        self.assertAlmostEqual(parked.end_value, 10000 * 1.018 ** ((end - TODAY).days / 365), places=2)
+
+    def test_top_call_money_no_longer_beats_fixed_deposits_for_years(self):
+        # The case of the Fiat goal: a 3.05 % new-money offer vs fixed deposits for a goal four years out.
+        fd = Quote("fd36", FIXED_DEPOSIT, "Festgeld 36M", "German Bank", country="DE", rating="AAA", insured=True,
+                   insurance_limit=100000, yield_pa=2.9, term_months=36, tax_auto="yes")
+        for mode in ("constant", "forward"):
+            ladder = run([goal(amount=8000, earliest=date(2030, 12, 1))], market(self.TOP, self.LOW, self.MID, fd,
+                         brokers=()), Preferences(hurdle=0, rate_assumption=mode), capital=8000)
+            first = ladder.goals[0].rungs[0]
+            self.assertEqual(first.quote.id, "fd36", mode)

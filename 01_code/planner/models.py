@@ -7,8 +7,10 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from planner import engine, tax
+from planner import clock
 
 MONEY = dict(max_digits=12, decimal_places=2)
 MAX_GOAL = Decimal("1000000")
@@ -26,34 +28,35 @@ class GoalBrief(models.Model):
 
 class Goal(models.Model):
     class Liquidity(models.TextChoices):
-        LIQUID = engine.LIQUID, "Liquid – I need access within a few days at any time"
-        SEMI_LIQUID = engine.SEMI_LIQUID, "Semi-liquid – I might need it before the earliest date"
-        LOCKED = engine.LOCKED, "Locked – I won't touch it before the earliest date"
+        LIQUID = engine.LIQUID, _("Liquid – I need access within a few days at any time")
+        SEMI_LIQUID = engine.SEMI_LIQUID, _("Semi-liquid – I might need it before the earliest date")
+        LOCKED = engine.LOCKED, _("Locked – I won't touch it before the earliest date")
 
     class Priority(models.IntegerChoices):
-        ESSENTIAL = 1, "Essential"
-        IMPORTANT = 2, "Important"
-        NICE = 3, "Nice to have"
+        ESSENTIAL = 1, _("Essential")
+        IMPORTANT = 2, _("Important")
+        NICE = 3, _("Nice to have")
 
     class Source(models.TextChoices):
-        MANUAL = "manual", "Manual"
-        AI = "ai", "AI proposal"
-        SUGGESTED = "suggested", "Suggested from bank export"
+        MANUAL = "manual", _("Manual")
+        AI = "ai", _("AI proposal")
+        SUGGESTED = "suggested", _("Suggested from bank export")
 
     class Status(models.TextChoices):
-        PROPOSED = "proposed", "Proposed"
-        ACTIVE = "active", "Active"
+        PROPOSED = "proposed", _("Proposed")
+        ACTIVE = "active", _("Active")
+        DONE = "done", _("Achieved")  # the money was used (confirmed on "This month")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="goals")
     name = models.CharField(max_length=120)
     amount = models.DecimalField(
-        "amount (€)", **MONEY, validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(MAX_GOAL)]
+        _("amount (€)"), **MONEY, validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(MAX_GOAL)]
     )
     earliest_date = models.DateField(
-        null=True, blank=True, help_text="Could you need the money earlier? Leave empty if not."
+        null=True, blank=True, help_text=_("Could you need the money earlier? Leave empty if not.")
     )
     target_date = models.DateField(
-        null=True, blank=True, help_text="When do you need it at the latest? Optional only for liquid goals."
+        null=True, blank=True, help_text=_("When do you need it at the latest? Optional only for liquid goals.")
     )
     liquidity = models.CharField(max_length=20, choices=Liquidity.choices, default=Liquidity.LOCKED)
     priority = models.PositiveSmallIntegerField(choices=Priority.choices, default=Priority.IMPORTANT)
@@ -70,21 +73,21 @@ class Goal(models.Model):
 
     def clean(self):
         super().clean()
-        today = timezone.localdate()
+        today = clock.today()
         errors = {}
         if self.target_date is None:
             if self.liquidity != self.Liquidity.LIQUID:
-                errors["target_date"] = "Only liquid goals (like an emergency buffer) can do without a date."
+                errors["target_date"] = _("Only liquid goals (like an emergency buffer) can do without a date.")
             self.earliest_date = None
         else:
             if self.earliest_date is None:
                 self.earliest_date = self.target_date
             if self.target_date < today:
-                errors["target_date"] = "The date must not be in the past."
+                errors["target_date"] = _("The date must not be in the past.")
             if self.earliest_date < today:
-                errors["earliest_date"] = "The date must not be in the past."
+                errors["earliest_date"] = _("The date must not be in the past.")
             elif self.earliest_date > self.target_date:
-                errors["earliest_date"] = "The earliest date must not be after the target date."
+                errors["earliest_date"] = _("The earliest date must not be after the target date.")
         if errors:
             raise ValidationError(errors)
 
@@ -101,8 +104,9 @@ class Goal(models.Model):
         return self.get_liquidity_display().split(" – ")[0]
 
     def warnings(self):
-        if self.target_date and self.target_date > timezone.localdate() + timedelta(days=365 * WARN_AFTER_YEARS):
-            return [f"“{self.name}” is more than {WARN_AFTER_YEARS} years away. Zinstreppe is built for 1–5 year goals."]
+        if self.target_date and self.target_date > clock.today() + timedelta(days=365 * WARN_AFTER_YEARS):
+            return [_("“%(name)s” is more than %(years)s years away. Zinstreppe is built for 1–5 year goals.")
+                    % {"name": self.name, "years": WARN_AFTER_YEARS}]
         return []
 
     def to_engine(self):
@@ -126,7 +130,7 @@ def suggest_emergency_buffer(user, monthly_fixed_costs):
     ).exists():
         return None
     amount = math.ceil(monthly_fixed_costs * BUFFER_MONTHS / 50) * 50
-    goal, _ = Goal.objects.update_or_create(
+    goal, _created = Goal.objects.update_or_create(
         user=user, status=Goal.Status.PROPOSED, source=Goal.Source.SUGGESTED,
         defaults={"name": "Emergency buffer", "amount": Decimal(amount), "liquidity": Goal.Liquidity.LIQUID,
                   "priority": Goal.Priority.ESSENTIAL, "target_date": None, "earliest_date": None},
@@ -136,40 +140,53 @@ def suggest_emergency_buffer(user, monthly_fixed_costs):
 
 class Budget(models.Model):
     class Method(models.TextChoices):
-        MANUAL = "manual", "Entered manually"
-        ESTIMATED = "estimated", "Estimated from bank export"
+        MANUAL = "manual", _("Entered manually")
+        ESTIMATED = "estimated", _("Estimated from bank export")
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="budget")
     monthly_savings = models.DecimalField(
-        "monthly savings (€)", **MONEY, validators=[MinValueValidator(Decimal("0"))],
-        help_text="How much you can put aside each month.",
+        _("monthly savings (€)"), **MONEY, validators=[MinValueValidator(Decimal("0"))],
+        help_text=_("How much you can put aside each month."),
     )
     starting_capital = models.DecimalField(
-        "starting capital (€)", **MONEY, default=0, validators=[MinValueValidator(Decimal("0"))],
-        help_text="Savings you already have and want to use for your goals.",
+        _("money available now (€)"), **MONEY, default=0, validators=[MinValueValidator(Decimal("0"))],
+        help_text=_("Savings in your current account or call money that you want to use for your goals (not money "
+                    "already in fixed deposits, Bunds or ETFs)."),
     )
+    # When starting_capital was last entered. The cash balance is starting_capital plus every confirmed cash event
+    # since then (planner.tracking); monthly check-ins count from this date.
+    cash_set_at = models.DateTimeField(default=clock.now)
     method = models.CharField(max_length=10, choices=Method.choices, default=Method.MANUAL)
     estimated_fcf = models.DecimalField(**MONEY, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    def to_engine(self):
-        return engine.Budget(monthly_savings=self.monthly_savings, starting_capital=self.starting_capital)
+    def to_engine(self, cash=None, today=None):
+        """`cash`: the tracked balance (planner.tracking.cash_available); defaults to the entered amount."""
+        return engine.Budget(monthly_savings=self.monthly_savings,
+                             starting_capital=self.starting_capital if cash is None else cash,
+                             savings_anchor=self.cash_set_at.date() if today is not None else None)
 
 
 class PlannedCashflow(models.Model):
     class Direction(models.TextChoices):
-        INFLOW = "in", "Money in (e.g. bonus, tax refund)"
-        OUTFLOW = "out", "Money out (e.g. holiday, deposit)"
+        INFLOW = "in", _("Money in (e.g. bonus, tax refund)")
+        OUTFLOW = "out", _("Money out (e.g. holiday, deposit)")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="planned_cashflows")
     date = models.DateField()
     direction = models.CharField(max_length=3, choices=Direction.choices)
-    amount = models.DecimalField("amount (€)", **MONEY, validators=[MinValueValidator(Decimal("0.01"))])
+    amount = models.DecimalField(_("amount (€)"), **MONEY, validators=[MinValueValidator(Decimal("0.01"))])
     label = models.CharField(max_length=120)
+    class Status(models.TextChoices):
+        PLANNED = "planned", _("Planned")
+        DONE = "done", _("Happened")
+        SKIPPED = "skipped", _("Didn't happen")
+
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PLANNED)
     certain = models.BooleanField(
-        "certain", default=True,
-        help_text="Untick if this might not happen (e.g. a bonus that isn't promised). Essential goals and planned "
-                  "payments never rely on uncertain income.",
+        _("certain"), default=True,
+        help_text=_("Untick if this might not happen (e.g. a bonus that isn't promised). Essential goals and planned "
+                    "payments never rely on uncertain income."),
     )
 
     class Meta:
@@ -177,15 +194,16 @@ class PlannedCashflow(models.Model):
 
     def clean(self):
         super().clean()
-        if self.date and self.date < timezone.localdate():
-            raise ValidationError({"date": "Planned payments lie in the future."})
+        if self.date and self.date < clock.today():
+            raise ValidationError({"date": _("Planned payments lie in the future.")})
 
     @property
     def signed_amount(self):
         return self.amount if self.direction == self.Direction.INFLOW else -self.amount
 
     def to_engine(self):
-        return engine.Cashflow(date=self.date, amount=self.signed_amount, label=self.label, certain=self.certain)
+        return engine.Cashflow(date=self.date, amount=self.signed_amount, label=self.label, certain=self.certain,
+                               id=self.pk)
 
 
 class ImportSession(models.Model):
@@ -225,7 +243,7 @@ class StatementSummary(models.Model):
     """What we keep long-term from a bank export: monthly aggregates only."""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="statement_summary")
-    months = models.JSONField(help_text="[{month, income, fixed, variable, savings, fcf, by_category}]")
+    months = models.JSONField(help_text=_("[{month, income, fixed, variable, savings, fcf, by_category}]"))
     median = models.DecimalField(**MONEY)
     low = models.DecimalField(**MONEY)
     high = models.DecimalField(**MONEY)
@@ -243,66 +261,90 @@ class LadderSettings(models.Model):
     """The user's optimizer settings (plan §3). Defaults as decided with the user."""
 
     class ShareClass(models.TextChoices):
-        ANY = "any", "No preference (cheapest wins)"
-        ACC = "acc", "Accumulating"
-        DIST = "dist", "Distributing"
+        ANY = "any", _("No preference (cheapest wins)")
+        ACC = "acc", _("Accumulating")
+        DIST = "dist", _("Distributing")
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ladder_settings")
     min_rating = models.CharField(
-        "minimum country rating", max_length=4, choices=RATING_CHOICES, default="A-",
-        help_text="Deposits only in countries rated at least this (S&P). ETFs: average rating.",
+        _("minimum country rating"), max_length=4, choices=RATING_CHOICES, default="A-",
+        help_text=_("Deposits only in countries rated at least this (S&P). ETFs: average rating."),
     )
     min_rung = models.DecimalField(
-        "minimum rung (€)", **MONEY, default=Decimal("250"),
+        _("minimum rung (€)"), **MONEY, default=Decimal("250"),
         validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100000"))],
-        help_text="Smaller amounts stay in call money.",
+        help_text=_("Smaller amounts stay in call money."),
     )
     max_accounts = models.PositiveSmallIntegerField(
-        "maximum number of accounts", null=True, blank=True, validators=[MinValueValidator(1)],
-        help_text="Your existing brokers plus new accounts the plan opens. Empty = no limit.",
+        _("maximum number of accounts"), null=True, blank=True, validators=[MinValueValidator(1)],
+        help_text=_("Your existing brokers plus new accounts the plan opens. Empty = no limit."),
     )
     new_account_hurdle = models.DecimalField(
-        "new-account hurdle (€)", **MONEY, default=Decimal("25"), validators=[MinValueValidator(Decimal("0"))],
-        help_text="Propose a new account only if it earns at least this much more over the rung's life.",
+        _("new-account hurdle (€)"), **MONEY, default=Decimal("25"), validators=[MinValueValidator(Decimal("0"))],
+        help_text=_("Propose a new account only if it earns at least this much more over the rung's life."),
     )
-    share_class = models.CharField("ETF share class", max_length=4, choices=ShareClass.choices, default=ShareClass.ANY)
+    share_class = models.CharField(_("ETF share class"), max_length=4, choices=ShareClass.choices, default=ShareClass.ANY)
+    # Investment universe (plan §4): stored as exclusions, so new asset types or countries are included.
+    excluded_asset_types = models.JSONField(default=list, blank=True)
+    excluded_countries = models.JSONField(default=list, blank=True)
+    tax_auto_only = models.BooleanField(
+        _("only products where the tax is deducted automatically"), default=False,
+        help_text=_("Leaves out deposits at banks that don't withhold German tax. You'd otherwise declare that interest "
+                    "in your tax return (Anlage KAP)."),
+    )
+    universe_saved_at = models.DateTimeField(null=True, blank=True)
+
+    class RateAssumption(models.TextChoices):
+        CONSTANT = "constant", _("Rates stay as today")
+        FORWARD = "forward", _("Rates implied by today's market")
+
+    # Rates for future investments (plan §5).
+    rate_assumption = models.CharField(
+        _("rates for future investments"), max_length=8, choices=RateAssumption.choices, default=RateAssumption.CONSTANT,
+    )
+    curve_code = models.CharField(_("yield curve"), max_length=20, default="DE-GOV")
+    custom_curve = models.JSONField(
+        null=True, blank=True, help_text='The user\'s edited curve: {"short_rate": %, "points": [[years, %], ...], '
+                                         '"base": {...official curve it was edited from}}. Empty = official data.',
+    )
+    custom_curve_base_as_of = models.DateField(null=True, blank=True)
 
 
 class TaxProfile(models.Model):
     """German capital-income tax inputs (plan §3b). Used for calculations only, not tax advice."""
 
     class Mode(models.TextChoices):
-        STANDARD = tax.STANDARD, "Flat tax (Abgeltungsteuer)"
-        NV = tax.NV_CERTIFICATE, "Income below the basic allowance (NV certificate): no tax"
-        PERSONAL = tax.PERSONAL_RATE, "Lower personal rate (Günstigerprüfung in the tax return)"
+        STANDARD = tax.STANDARD, _("Flat tax (Abgeltungsteuer)")
+        NV = tax.NV_CERTIFICATE, _("Income below the basic allowance (NV certificate): no tax")
+        PERSONAL = tax.PERSONAL_RATE, _("Lower personal rate (Günstigerprüfung in the tax return)")
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tax_profile")
     allowance = models.DecimalField(
-        "saver's allowance (€ per year)", **MONEY, default=Decimal("1000"),
-        choices=[(Decimal("1000.00"), "€1,000 – single"), (Decimal("2000.00"), "€2,000 – married, joint assessment")],
+        _("saver's allowance (€ per year)"), **MONEY, default=Decimal("1000"),
+        choices=[(Decimal("1000.00"), _("€1,000 – single")), (Decimal("2000.00"), _("€2,000 – married, joint assessment"))],
     )
     used_elsewhere = models.DecimalField(
-        "allowance already used elsewhere (€ per year)", **MONEY, default=Decimal("0"),
+        _("allowance already used elsewhere (€ per year)"), **MONEY, default=Decimal("0"),
         validators=[MinValueValidator(Decimal("0"))],
-        help_text="e.g. interest or dividends from accounts outside this plan.",
+        help_text=_("e.g. interest or dividends from accounts outside this plan."),
     )
     church_tax = models.PositiveSmallIntegerField(
-        "church tax", default=0, choices=[(0, "None"), (8, "8 % (Bavaria, Baden-Württemberg)"), (9, "9 % (other states)")],
+        _("church tax"), default=0, choices=[(0, _("None")), (8, _("8 % (Bavaria, Baden-Württemberg)")), (9, _("9 % (other states)"))],
     )
-    mode = models.CharField("how your capital income is taxed", max_length=14, choices=Mode.choices, default=Mode.STANDARD)
+    mode = models.CharField(_("how your capital income is taxed"), max_length=14, choices=Mode.choices, default=Mode.STANDARD)
     personal_rate = models.DecimalField(
-        "estimated personal tax rate (%)", max_digits=5, decimal_places=2, null=True, blank=True,
+        _("estimated personal tax rate (%)"), max_digits=5, decimal_places=2, null=True, blank=True,
         validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("26.375"))],
     )
-    files_tax_return = models.BooleanField("I file a tax return", default=False)
+    files_tax_return = models.BooleanField(_("I file a tax return"), default=False)
 
     def clean(self):
         super().clean()
         errors = {}
         if self.mode == self.Mode.PERSONAL and self.personal_rate is None:
-            errors["personal_rate"] = "Enter your estimated personal rate for this option."
+            errors["personal_rate"] = _("Enter your estimated personal rate for this option.")
         if self.used_elsewhere is not None and self.allowance is not None and self.used_elsewhere > self.allowance:
-            errors["used_elsewhere"] = "This can't be more than your allowance."
+            errors["used_elsewhere"] = _("This can't be more than your allowance.")
         if errors:
             raise ValidationError(errors)
 
@@ -312,3 +354,75 @@ class TaxProfile(models.Model):
             mode=self.mode, personal_rate=float(self.personal_rate) if self.personal_rate is not None else None,
             files_return=self.files_tax_return,
         )
+
+
+# --- tracking: what actually happened (plan → do → track) --------------------------------------------
+
+class Holding(models.Model):
+    """A fixed-term investment the user actually made (fixed deposit, Bund, target-maturity ETF). The optimizer
+    treats it as fixed: its payout at maturity flows back into the plan. Call money counts as cash, not here."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Open")
+        CLOSED = "closed", _("Paid out")
+
+    TYPES = [("fixed_deposit", "Fixed deposit"), ("bund", "Bund"), ("tm_etf", "Target-maturity ETF")]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="holdings")
+    goal = models.ForeignKey(Goal, null=True, blank=True, on_delete=models.SET_NULL, related_name="holdings")
+    cashflow = models.ForeignKey(PlannedCashflow, null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="holdings", help_text=_("A planned payment this money is set aside for"))
+    type = models.CharField(max_length=20, choices=TYPES)
+    product_id = models.CharField(max_length=60, blank=True)
+    name = models.CharField(_("product"), max_length=250)
+    issuer = models.CharField(max_length=200)
+    account = models.CharField(_("bought via"), max_length=200, help_text=_("Bank, platform (e.g. Raisin) or broker"))
+    amount = models.DecimalField(_("amount invested (€)"), **MONEY, validators=[MinValueValidator(Decimal("0.01"))])
+    rate_pa = models.DecimalField(_("rate / yield (% p.a.)"), max_digits=6, decimal_places=3)
+    start = models.DateField(_("bought on"))
+    maturity = models.DateField(_("matures on"))
+    payout = models.DecimalField(_("expected payout at maturity (€)"), **MONEY,
+                                 help_text=_("Principal plus interest you get back at maturity, before tax."))
+    tax_auto = models.BooleanField(_("tax deducted automatically"), default=True)
+    status = models.CharField(max_length=6, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["maturity", "pk"]
+
+    def __str__(self):
+        return f"{self.name} ({self.issuer})"
+
+    def clean(self):
+        super().clean()
+        if self.start and self.maturity and self.maturity <= self.start:
+            raise ValidationError({"maturity": _("The maturity must be after the purchase date.")})
+        if self.payout is not None and self.amount is not None and self.payout < self.amount * Decimal("0.5"):
+            raise ValidationError({"payout": _("That's less than half the amount invested: please check.")})
+
+
+class CashEvent(models.Model):
+    """A confirmed change of the user's cash (current account + call money). The balance is
+    Budget.starting_capital plus every event created after Budget.cash_set_at."""
+
+    class Kind(models.TextChoices):
+        CHECKIN = "checkin", _("Monthly saving")
+        INCOME = "income", _("Money in")
+        PAYMENT = "payment", _("Payment")
+        PURCHASE = "purchase", _("Investment bought")
+        MATURITY = "maturity", _("Investment paid out")
+        GOAL = "goal", _("Goal: money used")
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cash_events")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    date = models.DateField(help_text=_("When it happened"))
+    amount = models.DecimalField(**MONEY, help_text=_("Signed: money in > 0, money out < 0"))
+    label = models.CharField(max_length=200)
+    period = models.DateField(null=True, blank=True, help_text=_("Check-ins: the saving date this confirms"))
+    cashflow = models.ForeignKey(PlannedCashflow, null=True, blank=True, on_delete=models.SET_NULL)
+    holding = models.ForeignKey(Holding, null=True, blank=True, on_delete=models.SET_NULL)
+    goal = models.ForeignKey(Goal, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(default=clock.now)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

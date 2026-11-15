@@ -1,43 +1,40 @@
 {% extends "base.html" %}
-{% load static ads_tags planner_tags %}
-{% block title %}My ladder · Zinstreppe{% endblock %}
+{% load static ads_tags planner_tags i18n %}
+{% block title %}{% translate "Investment plan" %} · Zinstreppe{% endblock %}
 {% block content %}
 {% include "planner/_disclaimer.html" %}
 <div class="wrap wide page ladder-page">
-  {% include "planner/_stepper.html" %}
+  {% include "strategy/_subnav.html" %}
   <div class="page-head ladder-head">
-    <h1 class="page-title">Your bond ladder</h1>
-    <div class="head-actions">
-      <a class="btn btn-ghost btn-sm" href="{% url 'planner:settings' %}">Settings &amp; taxes</a>
-      <a class="btn btn-ghost btn-sm" href="{% url 'planner:how_we_rank' %}">How we rank</a>
-    </div>
+    <h1 class="page-title">{% translate "Your bond ladder" %}</h1>
   </div>
 
   {% if not ladder %}
   <div class="layout">
     <div class="card">
-      <h3>No product data loaded</h3>
-      <p class="muted">The optimizer needs a product snapshot. Restart the app with the launcher, or run
-        <code>manage.py load_products</code>.</p>
+      <h3>{% translate "No product data loaded" %}</h3>
+      <p class="muted">{% translate "The optimizer needs a product snapshot. Restart the app with the launcher, or run" %} <code>manage.py load_products</code>.</p>
     </div>
     <aside>{% sponsored_slot "ladder_results_sidebar" %}</aside>
   </div>
   {% else %}
-  <p class="advice-note">Comparison and analysis, <strong>not investment or tax advice</strong>. Base case: <strong>if
-    today's rates stay unchanged</strong> (rates as of {{ ladder.as_of|date:"d M Y" }}), which is not a forecast. Goal
-    amounts are nominal euros on the goal date (no inflation adjustment).</p>
+  <p class="advice-note">{% translate "Comparison and analysis, <strong>not investment or tax advice</strong>." %}
+    {% if ladder.rate_assumption == "forward" %}{% blocktranslate with d=ladder.as_of|date:"d M Y" %}Future investments use <strong>rates implied by today's market</strong> (forward rates; rates as of {{ d }}). They include a term premium and are not a forecast.{% endblocktranslate %}{% if ladder.curve_custom %} {% translate "Based on your edited yield curve." %}{% endif %}
+    {% else %}{% blocktranslate with d=ladder.as_of|date:"d M Y" %}Base case: <strong>if today's rates stay unchanged</strong> (rates as of {{ d }}), which is not a forecast.{% endblocktranslate %}{% if ladder.curve_custom %} {% translate "Based on your edited yield curve." %}{% endif %}{% endif %}
+    {% translate "Goal amounts are nominal euros on the goal date (no inflation adjustment)." %}
+    <span class="universe-line">{% translate "Investment universe" %}: {{ universe }} · <a href="{% url 'strategy:universe' %}">{% translate "Change" %}</a></span></p>
 
   <div class="ladder-top">
     <div class="grid g4">
-      <div class="card stat"><span>Goals on track</span><strong class="num">{{ ladder.on_track_count }} / {{ ladder.goals|length }}</strong>
-        {% if ladder.monthly_needed_all %}<small class="muted">≈ €{{ ladder.monthly_needed_all|floatformat:"0g" }} more per month for all</small>{% endif %}</div>
-      <div class="card stat"><span>New accounts needed</span><strong class="num">{{ ladder.accounts_new|length }}</strong>
+      <div class="card stat"><span>{% translate "Goals on track" %}</span><strong class="num">{{ ladder.on_track_count }} / {{ ladder.goals|length }}</strong>
+        {% if ladder.monthly_needed_all %}<small class="muted">{% blocktranslate with x=ladder.monthly_needed_all|floatformat:"0g" %}≈ €{{ x }} more per month for all{% endblocktranslate %}</small>{% endif %}</div>
+      <div class="card stat"><span>{% translate "New accounts needed" %}</span><strong class="num">{{ ladder.accounts_new|length }}</strong>
         {% if ladder.accounts_new %}<small class="muted">{{ ladder.accounts_new|join:", " }}</small>{% endif %}</div>
       <a class="card stat stat-button" href="#tax" data-toggle="tax" role="button" aria-controls="tax">
-        <span>Tax over the plan</span><strong class="num">€{{ ladder.tax.total_tax|floatformat:"0g" }}</strong>
-        <small class="muted">on €{{ ladder.tax.total_income|floatformat:"0g" }} interest · <u>show details</u></small></a>
-      <div class="card stat"><span>Not needed for goals</span><strong class="num">€{{ ladder.free_total|floatformat:"0g" }}</strong>
-        <small class="muted">free money, see below</small></div>
+        <span>{% translate "Tax over the plan" %}</span><strong class="num">€{{ ladder.tax.total_tax|floatformat:"0g" }}</strong>
+        <small class="muted">{% blocktranslate with x=ladder.tax.total_income|floatformat:"0g" %}on €{{ x }} interest{% endblocktranslate %} · <u>{% translate "show details" %}</u></small></a>
+      <div class="card stat stat-highlight"><span>{% translate "Interest you earn" %}</span><strong class="num">€{{ ladder.interest_total|floatformat:"0g" }}</strong>
+        <small class="muted">{% blocktranslate with x=ladder.invested_total|floatformat:"0g" %}after fees and tax, on €{{ x }} set aside for your goals{% endblocktranslate %}</small></div>
     </div>
     <aside>{% sponsored_slot "ladder_results_sidebar" %}</aside>
   </div>
@@ -45,57 +42,55 @@
   <section id="tax" class="tax-section">{% include "planner/_tax_panel.html" %}</section>
 
   {% for w in ladder.warnings %}<p class="msg warning">{{ w }}</p>{% endfor %}
-  {% if snapshot.kind == "demo" %}<p class="msg">Running on the committed demo subset of the product data (a small
-    sample). The full local snapshot isn't present on this machine.</p>{% endif %}
+  {% if snapshot.kind == "demo" %}<p class="msg">{% translate "Running on the committed demo subset of the product data (a small sample). The full local snapshot isn't present on this machine." %}</p>{% endif %}
 
   {% for plan, flow, flow_id in flows %}
   <div class="card goal-plan{% if plan.is_reserve %} reserve{% endif %}" data-flow="{{ flow_id }}">
     {{ flow|json_script:flow_id }}
     <div class="goal-head">
       <div>
-        <span class="eyebrow">{% if plan.is_reserve %}Planned payment{% else %}Goal · {{ plan.goal.liquidity|liquidity_label }}{% endif %}</span>
+        <span class="eyebrow">{% if plan.is_reserve %}{% translate "Planned payment" %}{% else %}{% translate "Goal" %} · {{ plan.goal.liquidity|liquidity_label }}{% endif %}</span>
         <h3>{{ plan.goal.name }}</h3>
+        <p class="goal-line">€{{ plan.goal.amount|floatformat:"0g" }}
+          {% if plan.goal.earliest_date %}{% blocktranslate with d=plan.goal.earliest_date|date:"d M Y" %}on {{ d }}{% endblocktranslate %}{% else %}{% translate "any time" %}{% endif %}
+          {% if plan.is_reserve %}<span class="sep">·</span> {% blocktranslate with x=plan.guaranteed|floatformat:"0g" %}guaranteed <strong>€{{ x }}</strong>{% endblocktranslate %}
+          {% else %}<span class="sep">·</span> {% blocktranslate with x=plan.after_tax|floatformat:"0g" %}expected <strong>€{{ x }}</strong> after tax{% endblocktranslate %}{% endif %}</p>
       </div>
-      {% if plan.on_track %}<span class="chip ok">{% if plan.is_reserve %}Guaranteed{% else %}On track{% endif %}</span>
-      {% else %}<span class="chip bad">Short €{{ plan.shortfall|floatformat:"0g" }}</span>{% endif %}
+      {% if plan.on_track %}<span class="chip ok">{% if plan.is_reserve %}{% translate "Guaranteed" %}{% else %}{% translate "On track" %}{% endif %}</span>
+      {% else %}<span class="chip bad">{% blocktranslate with x=plan.shortfall|floatformat:"0g" %}Short €{{ x }}{% endblocktranslate %}</span>{% endif %}
     </div>
-    <dl class="goal-facts">
-      <div><dt>{% if plan.is_reserve %}Payment{% else %}Goal{% endif %}</dt><dd>€{{ plan.goal.amount|floatformat:"0g" }}
-        {% if plan.goal.earliest_date %}on {{ plan.goal.earliest_date|date:"d M Y" }}{% else %}any time{% endif %}</dd></div>
-      {% if plan.is_reserve %}
-      <div><dt>Guaranteed</dt><dd>€{{ plan.guaranteed|floatformat:"0g" }} <small class="muted">(floating interest at 0 %, ready {{ plan.due|date:"d M" }})</small></dd></div>
-      <div><dt>Expected</dt><dd>€{{ plan.expected|floatformat:"0g" }} <small class="muted">if rates stay unchanged</small></dd></div>
-      {% else %}
-      <div><dt>Expected value</dt><dd>€{{ plan.value|floatformat:"0g" }} <small class="muted">(€{{ plan.after_tax|floatformat:"0g" }} after tax)</small></dd></div>
-      {% if plan.locked %}<div><dt>Locked in today</dt><dd>€{{ plan.locked|floatformat:"0g" }}</dd></div>{% endif %}
-      {% if plan.floating_risk %}<div><dt>If call-money rates fall 1 pp</dt><dd>{{ plan.floating_risk|eur }}</dd></div>{% endif %}
-      {% endif %}
-      {% with src=plan.sources %}<div><dt>Funded by</dt><dd>{% for label, amount in src.items %}{{ label|capfirst }} €{{ amount|floatformat:"0g" }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</dd></div>{% endwith %}
-    </dl>
+    <p class="goal-meta">
+      {% if plan.is_reserve %}{% blocktranslate with d=plan.due|date:"d M Y" x=plan.expected|floatformat:"0g" %}Ready {{ d }}, floating interest counted at 0 % (expected €{{ x }}).{% endblocktranslate %}
+      {% else %}{% if plan.locked %}{% blocktranslate with x=plan.locked|floatformat:"0g" %}Locked in today €{{ x }}{% endblocktranslate %}{% endif %}
+        {% if plan.floating_risk %}{% if plan.locked %}<span class="sep">·</span>{% endif %}{% translate "If call-money rates fall 1 pp:" %}
+          {{ plan.floating_risk|eur }}{% endif %}{% endif %}
+      {% with src=plan.sources %}{% if src %}<span class="sep">·</span>{% translate "Funded by" %} {% for label, amount in src.items %}{{ label|source_label }}
+        €{{ amount|floatformat:"0g" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}
+    </p>
     {% if not plan.on_track and not plan.is_reserve %}
-    <p class="msg error">Short by €{{ plan.shortfall|floatformat:"0g" }}. About <strong>€{{ plan.monthly_needed|floatformat:"0g" }}
-      more per month</strong> earmarked for this goal{% if plan.goal.earliest_date %} until {{ plan.goal.earliest_date|date:"M Y" }}{% endif %}
-      would close it (parked in call money), or move the date later.</p>
+    <p class="msg error compact">{% if plan.goal.earliest_date %}{% blocktranslate with x=plan.monthly_needed|floatformat:"0g" d=plan.goal.earliest_date|date:"M Y" %}About <strong>€{{ x }} more per month</strong> for this goal until {{ d }} would close the gap, or move the date later.{% endblocktranslate %}{% else %}{% blocktranslate with x=plan.monthly_needed|floatformat:"0g" %}About <strong>€{{ x }} more per month</strong> would close the gap.{% endblocktranslate %}{% endif %}</p>
     {% endif %}
-    {% if plan.full_by %}<p class="muted">Buffer complete by {{ plan.full_by|date:"M Y" }}.</p>{% endif %}
+    {% if plan.full_by %}<p class="muted">{% blocktranslate with d=plan.full_by|date:"M Y" %}Buffer complete by {{ d }}.{% endblocktranslate %}</p>{% endif %}
 
     <div class="flow-legend" aria-hidden="true"></div>
     <div class="flow-chart"></div>
     <div class="flow-detail card-inner" hidden aria-live="polite"></div>
 
-    <details class="table-view"{% if not plan.rungs %} open{% endif %}><summary>Table view ({{ plan.rungs|length }} rung{{ plan.rungs|length|pluralize }})</summary>
+    <details class="table-view"{% if not plan.rungs %} open{% endif %}><summary>{% blocktranslate with n=plan.rungs|length %}Table view ({{ n }} rungs){% endblocktranslate %}</summary>
       <div class="tbl flat"><table class="rungs">
-        <thead><tr><th>When</th><th>Product</th><th>From</th><th class="num">Invest</th><th>Until</th><th class="num">Rate p.a.</th><th class="num">Value</th></tr></thead>
+        <thead><tr><th>{% translate "When" %}</th><th>{% translate "Product" %}</th><th>{% translate "From" %}</th><th class="num">{% translate "Invest" %}</th><th>{% translate "Until" %}</th><th class="num">{% translate "Rate p.a." %}</th><th class="num">{% translate "Value" %}</th></tr></thead>
         <tbody>{% for rung in plan.rungs %}
           <tr class="{{ rung.status }}"><td>{{ rung.start|date:"d M Y" }}<br><small class="muted">{{ rung.status }}</small></td>
             <td><span class="chip">{{ rung.quote|product_type }}</span> <strong>{{ rung.option.provider }}</strong>
               {% if rung.quote %}<span class="muted product-name">{{ rung.quote.name }}</span>{% endif %}
               <div class="badges">{% for kind, text in rung.badges %}<span class="chip {{ kind|badge_class }}">{{ text }}</span>{% endfor %}</div>
-              {% with link=links|get:rung.key %}{% if link %}<a class="aff" href="{{ link.url }}" rel="sponsored noopener noreferrer" target="_blank">To the provider ↗</a>
-                <span class="aff-note">Affiliate link</span>{% endif %}{% endwith %}</td>
+              {% if rung.status == "firm" and rung.quote.type in "fixed_deposit bund tm_etf" and rung.tranche.kind != "reinvest" %}
+                <a class="done-link" href="{% url 'track:holding_new' %}?rung={{ rung.key }}">{% translate "I did this →" %}</a>{% endif %}
+              {% with link=links|get:rung.key %}{% if link %}<a class="aff" href="{{ link.url }}" rel="sponsored noopener noreferrer" target="_blank">{% translate "To the provider ↗" %}</a>
+                <span class="aff-note">{% translate "Affiliate link" %}</span>{% endif %}{% endwith %}</td>
             <td>{{ rung.tranche.label }}</td>
             <td class="num">€{{ rung.amount|floatformat:"2g" }}</td>
-            <td>{% if rung.reinvested_into %}{{ rung.end|date:"d M Y" }} → re-invested{% elif rung.maturity %}{{ rung.maturity|date:"d M Y" }}{% else %}daily access{% endif %}</td>
+            <td>{% if rung.reinvested_into %}{{ rung.end|date:"d M Y" }} → {% if rung.parked_after %}{% translate "call money" %}{% else %}{% translate "re-invested" %}{% endif %}{% elif rung.maturity %}{{ rung.maturity|date:"d M Y" }}{% else %}{% translate "daily access" %}{% endif %}</td>
             <td class="num">{{ rung.rate_pa|floatformat:2 }} %</td>
             <td class="num">€{{ rung.end_value|floatformat:"2g" }}</td></tr>
         {% endfor %}</tbody>
@@ -104,43 +99,9 @@
   </div>
   {% endfor %}
 
-  {% if ladder.free %}
-  <div class="card">
-    <h3>Free money: €{{ ladder.free_total|floatformat:"0g" }} not needed for your goals</h3>
-    <p class="muted">These amounts stay with you. Add a goal, or keep them as extra savings.</p>
-    <ul class="free-list">{% for d, label, amount in ladder.free %}<li>{{ d|date:"M Y" }} · {{ label }}: €{{ amount|floatformat:"0g" }}</li>{% endfor %}</ul>
-  </div>
-  {% endif %}
 
-  <div class="grid g2" style="align-items:start">
-    <div class="card">
-      <h3>Cash-flow calendar</h3>
-      <div class="tbl flat scroll"><table class="calendar">
-        <thead><tr><th>Date</th><th>What happens</th><th class="num">Amount</th></tr></thead>
-        <tbody>{% for item in ladder.calendar %}
-          <tr class="cal-{{ item.kind }}"><td>{{ item.date|date:"d M Y" }}</td><td>{{ item.label }}</td>
-            <td class="num">{% if item.amount is not None %}€{{ item.amount|floatformat:"2g" }}{% endif %}</td></tr>
-        {% endfor %}</tbody>
-      </table></div>
-    </div>
-    <div class="card">
-      <h3>Current account ledger</h3>
-      <p class="muted">Money in and out of your current account. It must never go below zero{% if ladder.ledger_ok %}:
-        <span class="chip ok">checked</span>{% else %}: <span class="chip bad">it does, see warnings</span>{% endif %}</p>
-      <div class="tbl flat scroll"><table>
-        <thead><tr><th>Date</th><th>Entry</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead>
-        <tbody>{% for d, label, amount, balance in ladder.ledger %}{% if amount %}
-          <tr><td>{{ d|date:"d M Y" }}</td><td>{{ label }}</td><td class="num">€{{ amount|floatformat:"2g" }}</td>
-            <td class="num">€{{ balance|floatformat:"2g" }}</td></tr>{% endif %}
-        {% endfor %}</tbody>
-      </table></div>
-    </div>
-  </div>
-
-  <p class="muted small-print">Some provider links are affiliate links: we may earn a commission if you open an account.
-    Links are added after the ranking and never change it. The method is greedy and makes no optimality claim; the order
-    of goals can matter. See <a href="{% url 'planner:how_we_rank' %}">How we rank</a>.</p>
-  <a href="{% url 'planner:overview' %}">← Back to your plan</a>
+  <p class="muted small-print">{% translate "Some provider links are affiliate links: we may earn a commission if you open an account. Links are added after the ranking and never change it. The method is greedy and makes no optimality claim; the order of goals can matter." %} <a href="{% url 'strategy:how_we_rank' %}">{% translate "How we rank" %}</a>.</p>
+  <a href="{% url 'planner:overview' %}">{% translate "← Back to your goals" %}</a>
   {% endif %}
 </div>
 <script src="{% static 'js/ladder_flow.js' %}"></script>

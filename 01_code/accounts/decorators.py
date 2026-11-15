@@ -16,3 +16,16 @@ def advertiser_required(view):
 
     return wrapper
 
+
+
+def superuser_required(view):
+    """Login required, and the user must be a superuser (platform admin). Others get 403."""
+
+    @wraps(view)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapper

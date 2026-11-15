@@ -1,5 +1,5 @@
-<ol class="stepper">
-  <li class="{% if step == 1 %}current{% elif step > 1 %}done{% endif %}"><a href="{% url 'planner:goals' %}"><span>1</span>Goals</a></li>
-  <li class="{% if step == 2 %}current{% elif step > 2 %}done{% endif %}"><a href="{% url 'planner:budget' %}"><span>2</span>Budget</a></li>
-  <li class="{% if step == 3 %}current{% endif %}"><a href="{% url 'planner:overview' %}"><span>3</span>Summary</a></li>
+{% load i18n %}<ol class="stepper">
+  <li class="{% if step == 1 %}current{% elif step > 1 %}done{% endif %}"><a href="{% url 'planner:goals' %}"><span>1</span>{% translate "Goals" %}</a></li>
+  <li class="{% if step == 2 %}current{% elif step > 2 %}done{% endif %}"><a href="{% url 'planner:budget' %}"><span>2</span>{% translate "Budget" %}</a></li>
+  <li class="{% if step == 3 %}current{% endif %}"><a href="{% url 'planner:overview' %}"><span>3</span>{% translate "Summary" %}</a></li>
 </ol>

@@ -1,0 +1,19 @@
+{% extends "backoffice/form.html" %}
+{% block aside %}
+<aside class="card bo-aside">
+  <h3>Account</h3>
+  <p>{% if obj.is_superuser %}<span class="chip ok">Admin</span> {% endif %}{% if is_demo %}<span class="chip">Demo account</span> {% endif %}{% if not obj.is_active %}<span class="chip bad">Inactive</span>{% endif %}</p>
+  <dl class="kv">
+    <dt>Joined</dt><dd>{{ obj.date_joined|date:"d.m.Y" }}</dd>
+    <dt>Last login</dt><dd>{{ obj.last_login|date:"d.m.Y H:i"|default:"never" }}</dd>
+  </dl>
+  <h3 style="margin-top:20px">Personal data</h3>
+  <p class="muted" style="font-size:14px">Counts only: the content is private to the user.</p>
+  <dl class="kv">{% for label, n in counts %}<dt>{{ label|capfirst }}</dt><dd>{{ n }}</dd>{% endfor %}</dl>
+  {% if obj.is_superuser %}<p class="muted" style="font-size:14px;margin-top:16px">Admin rights can't be changed in the panel.</p>{% endif %}
+  <div class="bo-aside-actions">
+    <a class="btn btn-sm btn-secondary" href="{% url 'backoffice:user_password' obj.pk %}">Set password</a>
+    {% if obj.pk != user.pk and not obj.is_superuser %}<a class="danger" href="{% url 'backoffice:user_delete' obj.pk %}">Delete user…</a>{% endif %}
+  </div>
+</aside>
+{% endblock %}

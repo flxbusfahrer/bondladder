@@ -24,13 +24,42 @@ class Snapshot(models.Model):
     loaded_at = models.DateTimeField(auto_now_add=True)
     estr = models.DecimalField("€STR (%)", **RATE)
     estr_date = models.DateField(null=True, blank=True)
-    curve = models.JSONField(default=list, blank=True, help_text="[[years, par yield %], ...] Bundesbank, listed Bunds")
 
     class Meta:
         ordering = ["-loaded_at"]
 
     def __str__(self):
         return f"{self.as_of} ({self.kind}{', active' if self.is_active else ''})"
+
+
+class YieldCurve(models.Model):
+    """A government yield curve of one snapshot (plan §5.4). DE-GOV now; other countries (e.g. US Treasuries,
+    semi-annual coupons, SOFR as short rate) are one CSV and one loader entry more."""
+
+    class QuoteType(models.TextChoices):
+        PAR = "par", "Par yields"
+        ZERO = "zero", "Zero-coupon yields"
+        OIS = "ois", "€STR swap rates (money market < 1 year, annual-fixed swaps ≥ 1 year)"
+
+    snapshot = models.ForeignKey(Snapshot, on_delete=models.CASCADE, related_name="curves")
+    code = models.CharField(max_length=20)
+    country = models.CharField(max_length=2)
+    currency = models.CharField(max_length=3)
+    name = models.CharField(max_length=120)
+    source = models.CharField(max_length=300, blank=True)
+    as_of = models.DateField()
+    quote_type = models.CharField(max_length=4, choices=QuoteType.choices, default=QuoteType.PAR)
+    coupon_frequency = models.PositiveSmallIntegerField(default=1, help_text="Coupons per year of the par yields")
+    short_rate = models.DecimalField(**RATE, help_text="Overnight rate (%, ACT/360), the curve's short end")
+    short_rate_name = models.CharField(max_length=20, blank=True)
+    points = models.JSONField(default=list, help_text="[[years, yield %], ...]")
+
+    class Meta:
+        ordering = ["code"]
+        constraints = [models.UniqueConstraint(fields=["snapshot", "code"], name="unique_curve_per_snapshot")]
+
+    def __str__(self):
+        return f"{self.name} ({self.as_of})"
 
 
 class Product(models.Model):
@@ -107,6 +136,7 @@ class Broker(models.Model):
     verified = models.BooleanField(default=False)
     sample_fields = models.CharField(max_length=300, blank=True, help_text="Fields filled with sample values")
     notes = models.CharField(max_length=300, blank=True)
+    locked = models.BooleanField(default=False, help_text="Edited in the admin panel: the CSV import leaves it alone")
 
     class Meta:
         ordering = ["name"]

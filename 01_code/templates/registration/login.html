@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Log in · Zinstreppe{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Log in" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page"><div class="auth">
-  <h1 style="font-size:36px">Welcome back</h1>
-  <p class="muted">Log in to see your goals or your advertiser portal.</p>
+  <h1 style="font-size:36px">{% translate "Welcome back" %}</h1>
+  <p class="muted">{% translate "Log in to see your goals or your advertiser portal." %}</p>
   <form method="post" class="card form">{% csrf_token %}
     {{ form.as_div }}
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Log in</button>
+    <button type="submit">{% translate "Log in" %}</button>
   </form>
-  <p class="muted" style="margin-top:16px">No account yet? <a href="{% url 'signup' %}">Sign up</a></p>
+  <p class="muted" style="margin-top:16px">{% translate "No account yet?" %} <a href="{% url 'signup' %}">{% translate "Sign up" %}</a></p>
 </div></div>
 {% endblock %}

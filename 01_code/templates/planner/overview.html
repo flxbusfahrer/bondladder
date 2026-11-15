@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load ads_tags %}
-{% block title %}My plan · Zinstreppe{% endblock %}
+{% load ads_tags i18n %}
+{% block title %}{% translate "My goals" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page">
   {% include "planner/_stepper.html" %}
-  <h1 class="page-title">Your plan</h1>
+  <h1 class="page-title">{% translate "Your goals at a glance" %}</h1>
   <div class="grid g3">
-    <div class="card stat"><span>Goals</span><strong>{{ goals|length }}</strong></div>
-    <div class="card stat"><span>Monthly savings</span><strong class="num">€{{ budget.monthly_savings|floatformat:"0g" }}</strong></div>
-    <div class="card stat"><span>Starting capital</span><strong class="num">€{{ budget.starting_capital|floatformat:"0g" }}</strong></div>
+    <div class="card stat"><span>{% translate "Goals" %}</span><strong>{{ goals|length }}</strong></div>
+    <div class="card stat"><span>{% translate "Monthly savings" %}</span><strong class="num">€{{ budget.monthly_savings|floatformat:"0g" }}</strong></div>
+    <div class="card stat"><span>{% translate "Money available now" %}</span><strong class="num">€{{ cash|floatformat:"0g" }}</strong></div>
   </div>
   {% include "planner/_feasibility.html" %}
   {% sponsored_slot "offers_list_top" %}
   <div class="continue">
-    <a class="btn btn-ghost" href="{% url 'planner:budget' %}">← Back to budget</a>
+    <a class="btn btn-ghost" href="{% url 'planner:budget' %}">{% translate "← Back to budget" %}</a>
   </div>
 </div>
 {% endblock %}

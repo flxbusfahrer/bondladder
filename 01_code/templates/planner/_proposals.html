@@ -1,18 +1,17 @@
-{% for p in proposals %}
+{% load i18n %}{% for p in proposals %}
 <div class="card proposal">
   <div>
-    <span class="eyebrow">Suggested for you</span>
+    <span class="eyebrow">{% translate "Suggested for you" %}</span>
     <h3>{{ p.name }} · <span class="num">€{{ p.amount|floatformat:"0g" }}</span></h3>
-    <p class="muted">{% if p.source == "suggested" %}About two months of your fixed costs, kept in call money so you can reach it any time.
-      It protects your other goals: an unexpected bill won't force you to sell early.{% else %}{{ p.get_source_display }}.{% endif %}
-      Liquid · {{ p.get_priority_display }}.</p>
+    <p class="muted">{% if p.source == "suggested" %}{% translate "About two months of your fixed costs, kept in call money so you can reach it any time. It protects your other goals: an unexpected bill won't force you to sell early." %}{% else %}{{ p.get_source_display }}.{% endif %}
+      {% translate "Liquid" %} · {{ p.get_priority_display }}.</p>
   </div>
   <div class="proposal-actions">
     <form method="post" action="{% url 'planner:proposal_accept' p.pk %}" class="inline">{% csrf_token %}
-      <input type="hidden" name="next" value="{{ next_page }}"><button type="submit">Add to my goals</button></form>
-    <a href="{% url 'planner:goal_edit' p.pk %}" class="btn btn-ghost">Adjust</a>
+      <input type="hidden" name="next" value="{{ next_page }}"><button type="submit">{% translate "Add to my goals" %}</button></form>
+    <a href="{% url 'planner:goal_edit' p.pk %}" class="btn btn-ghost">{% translate "Adjust" %}</a>
     <form method="post" action="{% url 'planner:proposal_dismiss' p.pk %}" class="inline">{% csrf_token %}
-      <input type="hidden" name="next" value="{{ next_page }}"><button type="submit" class="link">No thanks</button></form>
+      <input type="hidden" name="next" value="{{ next_page }}"><button type="submit" class="link">{% translate "No thanks" %}</button></form>
   </div>
 </div>
 {% endfor %}

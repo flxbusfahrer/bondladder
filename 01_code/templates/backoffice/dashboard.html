@@ -1,0 +1,25 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<h1 class="page-title">Dashboard</h1>
+<div class="grid g4">
+  {% for label, n in counts.items %}<div class="card stat"><span>{{ label }}</span><strong>{{ n }}</strong></div>{% endfor %}
+</div>
+
+<div class="page-head"><h2>Product data</h2><a class="btn btn-sm btn-secondary" href="{% url 'backoffice:data' %}">Manage data</a></div>
+<div class="card">
+  {% if snapshot %}
+    <p style="margin:0">Active snapshot as of <strong>{{ snapshot.as_of|date:"d.m.Y" }}</strong> ({{ snapshot.kind }}),
+      {{ snapshot.row_count }} products, {{ skipped }} row{{ skipped|pluralize }} skipped. Loaded {{ snapshot.loaded_at|date:"d.m.Y H:i" }}.</p>
+  {% else %}<p style="margin:0" class="muted">No product data loaded yet.</p>{% endif %}
+</div>
+
+<div class="page-head"><h2>Recent changes</h2><a href="{% url 'admin:index' %}" class="muted">Django admin (fallback) →</a></div>
+<div class="tbl"><table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+  {% for e in recent %}
+  <tr><td>{{ e.action_time|date:"d.m.Y H:i" }}</td><td>{{ e.user.username }}</td>
+      <td><span class="chip{% if e.is_addition %} ok{% elif e.is_deletion %} bad{% endif %}">{% if e.is_addition %}Added{% elif e.is_deletion %}Deleted{% else %}Changed{% endif %}</span></td>
+      <td>{{ e.content_type.name|capfirst }} “{{ e.object_repr }}”</td><td class="muted">{{ e.get_change_message|truncatechars:120 }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No changes yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

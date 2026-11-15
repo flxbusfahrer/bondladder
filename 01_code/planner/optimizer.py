@@ -4,25 +4,28 @@ Base case: "if today's rates stay unchanged – not a forecast" (static curve, s
 
 Money arrives in tranches: starting capital today, monthly savings collected and invested quarterly
 (plus before each goal date), every planned income on its exact date, and maturities that come back
-more than 90 days before a goal date (re-invested). Tranches are processed in date order:
+before a goal date: re-invested if more than 90 days are left, otherwise parked in a visible call-money
+rung (at the parking account, see _Planner.update_parking) if at least 30 days are left. Tranches are processed in date order:
 1. Allocation (plan §1.4): each tranche goes to the goal with the earliest deadline first (EDF), but a
    lower-priority goal only gets what higher-priority goals can spare: their remaining need must stay
    covered by certain future tranches ("room" logic of engine.check_feasibility). Planned payments
    are priority 0. Uncertain income never funds essential goals or planned payments.
 2. Product choice (plan §1.5): every eligible product is valued at the goal's earliest date after fees
    and after the extra tax it causes; a new account only if it beats existing accounts by the hurdle.
-   Tranches below the minimum rung or within 90 days of the goal date go to call money.
+   Tranches below the minimum rung or within 90 days of the goal date go to call money. Payouts that come
+   back shortly before the goal date (under 30 days) wait in call money implicitly (dashed in the chart).
 3. Sizing: a rung gets just enough money to reach the goal; goals are sized after tax (iterated).
 Planned payments are funded on a guarantee basis: floating interest at 0 %, no ETFs, money back at
 least 7 days before the payment. The method is greedy and makes no optimality claim; the order of
 goals can matter.
 """
 import heapq
+import math
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
-from planner import tax, valuation as val
+from planner import curves, tax, valuation as val
 from planner.engine import (
     ALLOWED_INSTRUMENTS, BUND, CALL_MONEY, FIXED_DEPOSIT, LIQUID, LOCKED, MM_ETF, TM_ETF, Goal, months_of_saving,
 )
@@ -30,6 +33,7 @@ from planner.engine import (
 UNDATED_HORIZON_DAYS = 365  # valuation window for goals without a date (e.g. the emergency buffer)
 PARK_DAYS = 90  # tranches closer than this to the goal date stay in call money
 REINVEST_GAP_DAYS = 90  # maturities earlier than this before the goal date are re-invested
+VISIBLE_PARKING_MIN_DAYS = 30  # payouts released at least this long before the goal get their own call-money rung
 RESERVE_LEAD_DAYS = 7  # money for a planned payment is back ≥ 5 business days before it
 PRACTICALLY_EQUAL_PP = 0.05
 SWEEP_MONTHS = 3
@@ -142,17 +146,128 @@ class Market:
     as_of: date
     estr: float = 0.0
     kind: str = "demo"
-    curve: tuple = ()  # ((years, par yield %), ...)
+    curve: tuple = ()  # official curve: ((years, yield %), ...)
+    curve_type: str = "par"  # par (Bundesbank Federal securities) or zero
+    curve_freq: int = 1  # coupon frequency of par yields (US Treasuries would be 2)
+    float_curve: tuple = ()  # €STR swap (OIS) curve for floating rates: ((years, rate %), ...); () = none
+
+
+@dataclass(frozen=True)
+class Holding:
+    """A fixed-term investment the user already made (planner.models.Holding). Treated as fixed: it pays
+    `payout` on `maturity` (expected at purchase, before tax) for its goal or planned payment."""
+    id: int
+    type: str
+    name: str
+    issuer: str
+    account: str
+    amount: float
+    rate: float
+    start: date
+    maturity: date
+    payout: float
+    tax_auto: bool = True
+    goal_id: int | None = None
+    cashflow_id: int | None = None
+    product_id: str = ""
+
+
+def saving_dates(today, until, anchor=None):
+    """Dates of the future monthly savings up to the month of `until`: one month apart from `anchor` (the day the
+    user last entered their cash; check-ins confirm the past ones) or, without an anchor, from today."""
+    limit = val.add_months(today, months_of_saving(today, until))
+    if anchor is None:
+        return val.month_dates(today, months_of_saving(today, until))
+    out, k = [], 1
+    while True:
+        d = val.add_months(anchor, k)
+        if d > limit:
+            return out
+        if d > today:
+            out.append(d)
+        k += 1
 
 
 @dataclass(frozen=True)
 class Preferences:
+    # Sorted tuples (not sets): str(prefs) is part of the ladder cache key and must not depend on hash order.
     min_rating: str = "A-"
     min_rung: float = 250.0
-    my_brokers: frozenset = frozenset()
+    my_brokers: tuple = ()
     max_accounts: int | None = None
     hurdle: float = 25.0
     share_class: str = "any"  # any, acc, dist
+    # Investment universe (plan §4). Exclusions, so new types/countries in later data are included.
+    excluded_asset_types: tuple = ()  # call money can't be excluded (parking, short periods, small amounts)
+    excluded_countries: tuple = ()  # bank deposits only (ISO codes)
+    tax_auto_only: bool = False  # only deposits/cash where the tax is deducted automatically
+    # Rates for future investments (plan §5): "constant" (today's curve stays) or "forward" (implied forwards).
+    rate_assumption: str = "constant"
+    custom_curve: tuple = ()  # the user's edited curve (same convention as Market.curve); () = official
+    custom_short_rate: float | None = None  # the user's overnight rate (%), None = official
+
+
+def rate_model(market, prefs, today):
+    """The rate assumption for one optimizer run: official curve Z (+ the user's curve Ẑ), mode, today."""
+    official = curves.fit_curve(market.curve, market.curve_type, market.curve_freq, market.estr if market.curve else None)
+    user = None
+    if prefs.custom_curve:
+        short = prefs.custom_short_rate if prefs.custom_short_rate is not None else market.estr
+        user = curves.fit_curve(prefs.custom_curve, market.curve_type, market.curve_freq, short)
+    floating = curves.fit_curve(market.float_curve, "ois", 1, market.estr) if market.float_curve else None
+    return curves.RateModel(official, user, prefs.rate_assumption, today, floating=floating)
+
+
+def is_broker_cash(q):
+    return q.type == CALL_MONEY and q.platform == "Broker"
+
+
+def universe_allows(q, prefs):
+    """The investment universe filter, shared by the optimizer and the universe page's counts.
+
+    - asset types: any except call money can be excluded;
+    - deposits (fixed deposits, call money at banks): deposit-insured, country rating at least the minimum,
+      country not excluded, and (optionally) tax deducted automatically;
+    - interest on broker cash: only the tax filter (its country is the broker's, always DE in our data);
+    - target-maturity ETFs: average rating at least the minimum. Bunds are DE/AAA and taxed by the broker.
+    """
+    if not q.eligible:
+        return False
+    if q.type != CALL_MONEY and q.type in prefs.excluded_asset_types:
+        return False
+    if is_broker_cash(q):
+        return not prefs.tax_auto_only or q.tax_auto == "yes"
+    if q.type in (FIXED_DEPOSIT, CALL_MONEY):
+        return (q.insured and notch(q.rating) <= notch(prefs.min_rating) and q.country not in prefs.excluded_countries
+                and (not prefs.tax_auto_only or q.tax_auto == "yes"))
+    if q.type == TM_ETF:
+        return notch(q.avg_rating) <= notch(prefs.min_rating)
+    return True
+
+
+def share_class_filter(quotes, pref):
+    """IDs allowed by the ETF share-class preference: within a fund, keep the preferred class if it exists."""
+    allowed = {q.id for q in quotes}
+    if pref == "any":
+        return allowed
+    groups = defaultdict(list)
+    for q in quotes:
+        if q.type in (TM_ETF, MM_ETF) and q.fund_id:
+            groups[q.fund_id].append(q)
+    want_acc = pref == "acc"
+    for members in groups.values():
+        matching = [q for q in members if q.accumulating == want_acc]
+        if matching:
+            allowed -= {q.id for q in members if q not in matching}
+    return allowed
+
+
+def universe_quotes(market, prefs):
+    """(bank and securities quotes, broker cash quotes) inside the user's universe."""
+    allowed_ids = share_class_filter(market.quotes, prefs.share_class)
+    products = [q for q in market.quotes if q.id in allowed_ids and universe_allows(q, prefs)]
+    broker_cash = [c for c in (b.cash_quote() for b in market.brokers if b.cash_rate > 0) if universe_allows(c, prefs)]
+    return products, broker_cash
 
 
 # --- outputs -----------------------------------------------------------------------------------
@@ -241,6 +356,7 @@ class Rung:
     risk: dict = field(default_factory=dict)
     tax: float = 0.0
     reinvested_into: str | None = None
+    parked_after: bool = False  # the payout goes into a visible call-money rung (not a re-investment)
     guaranteed_value: float | None = None
 
     @property
@@ -265,7 +381,12 @@ class Rung:
 
     @property
     def firm(self):
-        return self.status == "firm"
+        """Terms are fixed: bought today, or already held."""
+        return self.status in ("firm", "held")
+
+    @property
+    def held(self):
+        return self.status == "held"
 
     @property
     def rate_pa(self):
@@ -273,7 +394,8 @@ class Rung:
 
     @property
     def break_even(self):
-        """Call money must average at least this (% p.a.) until the goal date to beat this rung."""
+        """Call money must average at least this (% p.a.) until the rung's end to beat it (the goal date, or the
+        release date if the payout is re-invested or parked in its own call-money rung)."""
         if self.quote is None or self.quote.type == CALL_MONEY:
             return None
         return self.rate_pa
@@ -311,12 +433,23 @@ class GoalPlan:
     def final_rungs(self):
         return [r for r in self.rungs if r.reinvested_into is None]
 
+    @property
+    def invested(self):
+        """Money put in from outside (capital, savings, income, earlier purchases); re-investments excluded."""
+        return sum(r.amount for r in self.rungs if r.tranche.kind != "reinvest")
+
+    @property
+    def interest_after_tax(self):
+        """Interest and gains this plan earns, after fees and tax: until the goal date, or for goals without a
+        date (buffer) over the valuation window UNDATED_HORIZON_DAYS. (Their `value` is the principal only.)"""
+        return sum(r.end_value for r in self.final_rungs) - self.invested - self.tax
+
     def sources(self):
         """Money in by source (only external tranches; re-investments are internal)."""
         out = defaultdict(float)
         for r in self.rungs:
             if r.tranche.kind != "reinvest":
-                out[r.tranche.label if r.tranche.kind == "income" else r.tranche.kind] += r.amount
+                out[r.tranche.label if r.tranche.kind in ("income", "held") else r.tranche.kind] += r.amount
         return dict(out)
 
 
@@ -326,6 +459,7 @@ class CalendarItem:
     label: str
     amount: float | None = None
     kind: str = "info"  # buy, payout, goal, payment, tax, income
+    source: str = ""  # where the money comes from (starting capital, which months' savings, a one-time payment, …)
 
 
 @dataclass
@@ -343,6 +477,8 @@ class Ladder:
     free: list  # [(date, label, amount)] money not needed for any goal
     monthly_needed_all: float = 0.0
     considered: int = 0
+    rate_assumption: str = "constant"  # rates for future investments: constant or forward
+    curve_custom: bool = False  # an edited yield curve was used
 
     @property
     def all_on_track(self):
@@ -361,6 +497,15 @@ class Ladder:
         return sum(a for _, _, a in self.free)
 
     @property
+    def interest_total(self):
+        """Interest earned for all goals and planned payments, after fees and tax (vs. 0 % in the current account)."""
+        return sum(p.interest_after_tax for p in self.goals + self.reserves)
+
+    @property
+    def invested_total(self):
+        return sum(p.invested for p in self.goals + self.reserves)
+
+    @property
     def call_money(self):
         for r in self.rungs:
             if r.quote and r.quote.type == CALL_MONEY:
@@ -373,23 +518,28 @@ class Ladder:
 class _Planner:
     def __init__(self, market, prefs, profile, today, cash_rate_hint=0.0):
         self.market, self.prefs, self.profile, self.today = market, prefs, profile, today
-        self.curve = val.Curve(market.curve)
+        self.curve = rate_model(market, prefs, today)
         self.opened = []
+        self.held_accounts = set()  # accounts of investments the user already holds
         self.balances = defaultdict(list)  # insurance/cap key -> [(start, end, amount)]
         self.income_by_year = defaultdict(float)  # committed taxable income (for after-tax ranking)
         self.events = []
-        allowed_ids = self._share_class_filter(market.quotes)
-        bank_cash = [q for q in market.quotes if q.id in allowed_ids and self._static_ok(q)]
-        broker_cash = [b.cash_quote() for b in market.brokers if b.cash_rate > 0]
-        self.quotes = self._prune(bank_cash) + broker_cash
+        products, broker_cash = universe_quotes(market, prefs)
+        self.quotes = self._prune(products) + broker_cash
+        # Typical call-money rate: the median of all bank call-money offers in the data. Offer rates fall back to
+        # it after their rate guarantee (valuation.call_money_cash); parked payouts earn it from the start.
+        cm_rates = sorted(q.yield_pa for q in market.quotes if q.type == CALL_MONEY and not is_broker_cash(q))
+        self.cm_market = (cm_rates[len(cm_rates) // 2] if len(cm_rates) % 2
+                          else (cm_rates[len(cm_rates) // 2 - 1] + cm_rates[len(cm_rates) // 2]) / 2) if cm_rates else None
         self.considered = len(self.quotes)
         self.cash = val.Cash(0.0, "Call money", True)
+        self.parking_quote = None
         self.update_parking()
 
     # accounts
     @property
     def existing(self):
-        return set(self.prefs.my_brokers) | set(self.opened) | {CURRENT_ACCOUNT}
+        return set(self.prefs.my_brokers) | set(self.opened) | self.held_accounts | {CURRENT_ACCOUNT}
 
     def can_open(self):
         cap = self.prefs.max_accounts
@@ -407,36 +557,14 @@ class _Planner:
         usable = [q for q in cms if q.account in self.existing]
         pool = usable or (cms if self.can_open() else [])
         best = max(pool, key=lambda q: (val.effective(q.yield_pa, q.payouts_per_year), q.id), default=None)
+        self.parking_quote = best
         if best:
-            self.cash = val.Cash(val.effective(best.yield_pa, best.payouts_per_year), best.tax_institution,
-                                 best.tax_auto == "yes")
+            # Payouts go into an account the user already has: no new-customer rate, the typical rate at most.
+            rate = min(best.yield_pa, self.cm_market) if self.cm_market is not None else best.yield_pa
+            self.cash = val.Cash(val.effective(rate, best.payouts_per_year), best.tax_institution,
+                                 best.tax_auto == "yes", self.curve)
 
     # filters
-    def _share_class_filter(self, quotes):
-        pref = self.prefs.share_class
-        allowed = {q.id for q in quotes}
-        if pref == "any":
-            return allowed
-        groups = defaultdict(list)
-        for q in quotes:
-            if q.type in (TM_ETF, MM_ETF) and q.fund_id:
-                groups[q.fund_id].append(q)
-        want_acc = pref == "acc"
-        for members in groups.values():
-            matching = [q for q in members if q.accumulating == want_acc]
-            if matching:
-                allowed -= {q.id for q in members if q not in matching}
-        return allowed
-
-    def _static_ok(self, q):
-        if not q.eligible:
-            return False
-        if q.type in (FIXED_DEPOSIT, CALL_MONEY):
-            return q.insured and notch(q.rating) <= notch(self.prefs.min_rating)
-        if q.type == TM_ETF:
-            return notch(q.avg_rating) <= notch(self.prefs.min_rating)
-        return True
-
     @staticmethod
     def _prune(quotes):
         """Keep what can matter: per deposit term and for call money the best offers by rate (overall,
@@ -493,7 +621,8 @@ class _Planner:
 
     # valuation
     def ctx(self, guarantee=False):
-        return val.Context(self.today, self.cash, self.curve, self.market.estr, guarantee)
+        return val.Context(self.today, self.cash, self.curve, self.market.estr, guarantee,
+                           call_money_market=self.cm_market)
 
     def value(self, q, amount, start, end, broker, source, firm=True, guarantee=False):
         ctx = self.ctx(guarantee)
@@ -511,30 +640,35 @@ class _Planner:
     def quick_value(self, q, amount, start, end, broker, guarantee=False):
         """Closed-form pre-screen (no tax events): close to the exact value, used to shortlist."""
         t_end = val.years(start, end)
+        ctx = self.ctx(guarantee)
 
-        def cash_growth(t):
-            return 1.0 if guarantee else (1 + self.cash.rate_eff) ** max(0.0, t)
+        def cash_growth(when):  # parked from `when` until the horizon
+            return 1.0 if guarantee or when >= end else self.cash.growth(when, end)
 
         fee = val.order_fee(broker, amount) if broker else 0.0
         if q.type == CALL_MONEY:
-            rate = 0.0 if guarantee else q.yield_pa
-            return amount * (1 + val.effective(rate, q.payouts_per_year)) ** t_end
+            if guarantee:
+                return amount
+            return amount * val.call_money_cash(q, start, ctx).growth(start, end)
         if q.type == FIXED_DEPOSIT:
-            t = val.years(start, val.add_months(start, q.term_months))
-            g = (1 + q.yield_pa / 100 * t) if q.term_months < 12 else (1 + val.effective(q.yield_pa, q.payouts_per_year)) ** t
-            return amount * g * cash_growth(t_end - t)
+            maturity = val.add_months(start, q.term_months)
+            t = val.years(start, maturity)
+            rate = val.deposit_rate_at(q, start, ctx)
+            g = (1 + rate / 100 * t) if q.term_months < 12 else (1 + val.effective(rate, q.payouts_per_year)) ** t
+            return amount * g * cash_growth(maturity)
         if q.type == BUND:
             t = val.years(start, q.maturity)
-            y = val.bund_yield_at(q, start, self.ctx(guarantee))
+            y = val.bund_yield_at(q, start, ctx)
             hs = val.HALF_SPREAD["bund"] * q.price / 100 / max(t, 0.1)
-            return (amount - fee) * (1 + y / 100 - hs) ** t * cash_growth(t_end - t)
+            return (amount - fee) * (1 + y / 100 - hs) ** t * cash_growth(q.maturity)
         if q.type == TM_ETF:
             t = val.years(start, q.maturity)
-            y = q.yield_pa + self.curve.shift(q.maturity, self.today, start)
+            y = val.tm_etf_yield_at(q, start, ctx)
             return (amount - fee) / (1 + val.HALF_SPREAD["tm_etf"]) * (1 + y / 100 - q.ter_pa / 100) ** t \
-                * cash_growth(t_end - t)
+                * cash_growth(q.maturity)
         y = (self.market.estr - q.ter_pa) / 100
-        return (amount - 2 * fee) * (1 + y) ** t_end * (1 - 2 * val.HALF_SPREAD["mm_etf"])
+        g = self.curve.growth(math.log(1 + y), start, end, floor=False) if self.curve.active else (1 + y) ** t_end
+        return (amount - 2 * fee) * g * (1 - 2 * val.HALF_SPREAD["mm_etf"])
 
     def _brokers_for(self, q, amount):
         """Cheapest existing and cheapest new broker for this order (all brokers trade every product)."""
@@ -602,6 +736,17 @@ class _Planner:
             chosen = best_new
         return chosen, ranked, best_existing, best_new, considered
 
+    def park(self, start, end, amount, source):
+        """A payout parked until the goal date at the parking account (the same call-money offer the valuation
+        assumes for payouts, so the plan's value doesn't change). None if that account can't take it."""
+        q = self.parking_quote
+        if q is None or not self.quote_ok(q, start, end, amount):
+            return None
+        v = val.call_money(q, amount, start, end, self.ctx(), source, True, guarantee_months=0)
+        o = Option(q, None, amount, start, end, v, q.account, q.account not in self.existing)
+        o.tax = tax.incremental_by_year(self.income_by_year, o.valuation.events, self.profile)
+        return o
+
     def commit(self, option, end, firm=True):
         if option.quote is None:
             return
@@ -653,20 +798,28 @@ def _alternatives(chosen, ranked, best_existing, best_new, prefs, can_open):
         needed = chosen.amount * chosen.end_value / o.end_value if o.end_value > 0 else 0.0
         out.append(Alternative(o.label, TYPE_LABELS[o.type], o.provider, o.rate_pa(), o.end_value, o.after_tax, diff,
                                needed, reason, equal, o.new_account))
+    # At most MAX_ALTERNATIVES. If the best ones are all of the chosen product's type, the last slot goes
+    # to the best offer of another type, so the user still sees one cross-type comparison.
     top = out[:MAX_ALTERNATIVES]
-    types_shown = {a.type for a in top} | {TYPE_LABELS[chosen.type]}
-    for a in out[MAX_ALTERNATIVES:]:
-        if a.type not in types_shown:
-            top.append(replace(a, best_of_type=True))
-            types_shown.add(a.type)
+    chosen_type = TYPE_LABELS[chosen.type]
+    if top and all(a.type == chosen_type for a in top):
+        other = next((a for a in out[MAX_ALTERNATIVES:] if a.type != chosen_type), None)
+        if other is not None:
+            top[-1] = replace(other, best_of_type=True)
     return top
 
 
-def _badges(rung, goal):
+def planned_basis(mode):
+    return "at forward rates" if mode == "forward" else "at today's rates"
+
+
+def _badges(rung, goal, mode="constant"):
     o, q = rung.option, rung.option.quote
     badges = []
+    if rung.held:
+        badges.append(("info", f"You hold this since {rung.start:%d %b %Y}"))
     if rung.status == "planned":
-        badges.append(("planned", f"Planned for {rung.start:%b %Y} at today's rates (not locked)"))
+        badges.append(("planned", f"Planned for {rung.start:%b %Y} {planned_basis(mode)} (not locked)"))
     if o.new_account:
         badges.append(("new", f"New account: {o.account}"))
     if q is None:
@@ -676,7 +829,8 @@ def _badges(rung, goal):
             badges.append(("tax", "Tax return needed" if q.tax_auto == "no" else "Tax deduction unknown: tax return likely"))
         badges.append(("info", q.insurance_note or f"Deposit insurance {q.country or '?'} up to €{int(q.insurance_limit or 100000):,}"))
     if q.type == CALL_MONEY:
-        badges.append(("info", "Rate assumed constant (variable in reality)"))
+        badges.append(("info", "Variable rate: offer rate for its guarantee period, then the typical market rate"
+                       + (", following the forward curve" if mode == "forward" else "")))
         if q.sample:
             badges.append(("warn", "Sample conditions, not verified"))
         if q.target_customer != "all":
@@ -719,10 +873,9 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
     """Capital today; monthly savings invested quarterly and before each goal date; incomes on their date."""
     out = []
     if float(budget.starting_capital) > 0:
-        out.append(Tranche("capital", today, float(budget.starting_capital), "capital", "Starting capital"))
+        out.append(Tranche("capital", today, float(budget.starting_capital), "capital", "Money available now"))
     last_due = max([d for d in goals_due if d] + [today + timedelta(days=UNDATED_HORIZON_DAYS)])
-    horizon = months_of_saving(today, last_due)
-    dates = val.month_dates(today, horizon)
+    dates = saving_dates(today, last_due, getattr(budget, "savings_anchor", None))
     flush = {k for k, d in enumerate(dates) for due in goals_due if due and d <= due
              and (k + 1 >= len(dates) or dates[k + 1] > due)}
     monthly = float(budget.monthly_savings) + extra_monthly
@@ -731,8 +884,14 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
         pot += monthly
         first = first or d
         if pot > 0.005 and ((k + 1) % SWEEP_MONTHS == 0 or k in flush or k == len(dates) - 1):
-            label = "Monthly savings" if first == d else "Monthly savings"
-            out.append(Tranche(f"sav-{d.isoformat()}", d, pot, "savings", label))
+            # Name the months whose savings this tranche collects, e.g. "Monthly savings Nov 2026 – Jan 2027".
+            if first == d:
+                months = f"{d:%b %Y}"
+            elif first.year == d.year:
+                months = f"{first:%b} – {d:%b %Y}"
+            else:
+                months = f"{first:%b %Y} – {d:%b %Y}"
+            out.append(Tranche(f"sav-{d.isoformat()}", d, pot, "savings", f"Monthly savings {months}"))
             pot, first = 0.0, None
     for i, c in enumerate(cashflows):
         if c.amount > 0:
@@ -744,10 +903,11 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
 
 # --- simulation --------------------------------------------------------------------------------
 
-def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, extra_monthly=0.0, fast=False):
+def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, extra_monthly=0.0, fast=False,
+              holdings=()):
     planner = _Planner(market, prefs, profile, today)
     reserves = [Goal(name=c.label or "Planned payment", amount=-c.amount, earliest_date=c.date, target_date=c.date,
-                     liquidity=LIQUID, priority=0, id=None) for c in cashflows if c.amount < 0]
+                     liquidity=LIQUID, priority=0, id=getattr(c, "id", None)) for c in cashflows if c.amount < 0]
     plans = []
     for i, g in enumerate(reserves):
         due = max(today, g.earliest_date - timedelta(days=RESERVE_LEAD_DAYS))
@@ -832,8 +992,11 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
         goal = plan.goal
         status = "firm" if tranche.date <= today else "planned"
         maturity = chosen.valuation.maturity
-        reinvest = (goal.earliest_date is not None and not plan.is_reserve and maturity is not None
-                    and (plan.due - maturity).days > REINVEST_GAP_DAYS)
+        release = val.add_business_days(maturity, 2) if maturity is not None else None
+        reinvest = (goal.earliest_date is not None and not plan.is_reserve and release is not None
+                    and (plan.due - release).days >= VISIBLE_PARKING_MIN_DAYS)
+        # Short gaps (< PARK_DAYS) only allow call money: the payout is parked, not re-invested.
+        parked = reinvest and (plan.due - release).days < PARK_DAYS
         rung_end = end
         why, alternatives = "", []
         if not fast:
@@ -848,21 +1011,22 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
                        considered)
             alternatives = _alternatives(reference, ranked, None, None, prefs, planner.can_open())
         if reinvest:
-            rung_end = val.add_business_days(maturity, 2)
+            rung_end = release
             v = planner.value(chosen.quote, chosen.amount, chosen.start, rung_end, chosen.broker, source, True,
                               plan.is_reserve)
             # Conservative placeholder until the payout is re-invested: parked in call money from the release date.
             parking_estimate = v.end_value * planner.cash.growth(rung_end, plan.due)
             chosen = replace(chosen, end=rung_end, valuation=v)
         rung = Rung(source, plan.key, chosen, status, tranche, rung_end, considered=considered, why=why,
-                    alternatives=alternatives)
+                    alternatives=alternatives, parked_after=parked)
         planner.commit(chosen, rung_end)
         rung_no[plan.key] += 1
         plan.rungs.append(rung)
         if reinvest:
             nonlocal counter
+            label = "Parked in call money from " if parked else "Re-invested from "
             child = Tranche(f"re-{source}", rung_end, chosen.end_value, "reinvest",
-                            f"Re-invested from {TYPE_LABELS[chosen.type]}", True, plan.key, source)
+                            label + TYPE_LABELS[chosen.type], True, plan.key, source)
             heapq.heappush(queue, (child.date, counter, child))
             counter += 1
             pending[source] = parking_estimate
@@ -873,6 +1037,64 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
             covered[plan.key] += chosen.end_value
         return rung
 
+    def commit_held(plan, h):
+        """An investment the user already holds: a fixed rung for its goal; its payout comes back on maturity."""
+        nonlocal counter
+        broker = None if h.type == FIXED_DEPOSIT else BrokerQuote(h.account, verified=True)
+        q = Quote(id=h.product_id or f"held-{h.id}", type=h.type, name=h.name, issuer=h.issuer,
+                  platform=h.account if h.type == FIXED_DEPOSIT else "exchange", yield_pa=h.rate, maturity=h.maturity,
+                  tax_auto="yes" if h.tax_auto else "no", insured=h.type == FIXED_DEPOSIT,
+                  insurance_note="Deposit insurance as when you bought it" if h.type == FIXED_DEPOSIT else "")
+        source = f"{plan.key}-r{rung_no[plan.key]}"
+        inst = q.tax_institution if broker is None else h.account
+        events = [tax.IncomeEvent(h.maturity, h.payout - h.amount, inst, h.tax_auto, source,
+                                  "interest" if h.type == FIXED_DEPOSIT else "gain", True)]
+        dated = plan.goal.earliest_date is not None
+        due = plan.due if dated else today + timedelta(days=UNDATED_HORIZON_DAYS)
+        release = val.add_business_days(h.maturity, 2)
+        reinvest = dated and not plan.is_reserve and (due - release).days >= VISIBLE_PARKING_MIN_DAYS
+        parked = reinvest and (due - release).days < PARK_DAYS
+        if reinvest:
+            rung_end, end_value = release, h.payout
+        elif h.maturity < due:
+            rung_end, end_value = due, h.payout * planner.cash.growth(h.maturity, due)
+        else:  # matures after the goal date: shown as is (the goal then waits for the payout)
+            rung_end, end_value = h.maturity, h.payout
+        v = val.Valuation(end_value, h.amount, 0.0, h.maturity, h.payout, events,
+                          [(h.maturity, f"{TYPE_LABELS[h.type]} matures", h.payout)], yield_used=h.rate)
+        option = Option(q, broker, h.amount, h.start, rung_end, v, h.account, False)
+        tranche = Tranche(f"held-{h.id}", h.start, h.amount, "held", "Already invested")
+        rung = Rung(source, plan.key, option, "held", tranche, rung_end,
+                    why=f"You bought this on {h.start:%d %b %Y}; payout as expected at purchase.", parked_after=parked)
+        planner.held_accounts.add(h.account)
+        if h.type == FIXED_DEPOSIT:
+            planner.balances[f"ins:{q.issuer}"].append((today, h.maturity, h.amount))
+        for e in events:
+            planner.income_by_year[e.date.year] += e.amount
+        planner.events += events
+        rung_no[plan.key] += 1
+        plan.rungs.append(rung)
+        if reinvest:
+            child = Tranche(f"re-{source}", release, h.payout, "reinvest",
+                            ("Parked in call money from " if parked else "Re-invested from ") + TYPE_LABELS[h.type],
+                            True, plan.key, source)
+            heapq.heappush(queue, (child.date, counter, child))
+            counter += 1
+            pending[source] = h.payout * planner.cash.growth(release, due)
+            covered[plan.key] += pending[source]
+        else:
+            covered[plan.key] += end_value if dated else h.amount
+
+    reserve_keys = {c.id: f"p{i}" for i, c in enumerate(c for c in cashflows if c.amount < 0) if c.id is not None}
+    for h in holdings:
+        key = f"g{h.goal_id}" if h.goal_id is not None else reserve_keys.get(h.cashflow_id)
+        if key in by_key:
+            commit_held(by_key[key], h)
+        else:  # its goal is done or gone: the payout is free money on maturity
+            t = Tranche(f"held-{h.id}", max(h.maturity, today), h.payout, "income", f"Payout: {h.name}")
+            heapq.heappush(queue, (t.date, counter, t))
+            counter += 1
+
     while queue:
         _, _, tranche = heapq.heappop(queue)
         if tranche.goal_key:  # a maturity coming back: re-invest it for the same goal
@@ -882,8 +1104,12 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
             if tranche.amount < prefs.min_rung:
                 types = frozenset({CALL_MONEY})
             source = f"{plan.key}-r{rung_no[plan.key]}"
-            chosen, ranked, be, bn, considered = planner.choose(plan.goal, tranche.date, plan.due, tranche.amount,
-                                                                source, types)
+            chosen = planner.park(tranche.date, plan.due, tranche.amount, source) if parent.parked_after else None
+            if chosen is not None:
+                ranked, be, bn, considered = [chosen], None, None, 1
+            else:  # re-investment, or the parking account can't take it (cap, insurance limit)
+                chosen, ranked, be, bn, considered = planner.choose(plan.goal, tranche.date, plan.due, tranche.amount,
+                                                                    source, types)
             # The parent's parking estimate is replaced by the re-investment's real value.
             covered[plan.key] -= pending.pop(parent.key, 0.0)
             rung = commit(plan, tranche, chosen, ranked, be, bn, considered, source, plan.due, types)
@@ -935,7 +1161,9 @@ def _finish(plans, planner, free, market, prefs, profile, today, fast=False):
         return report
     for plan in plans:
         for rung in plan.rungs:
-            rung.badges = _badges(rung, plan.goal)
+            rung.badges = _badges(rung, plan.goal, planner.curve.mode)
+            if rung.held:
+                continue  # already bought: no price risk model or broker comparison from its stored terms
             rung.risk = _risk(planner, rung, plan.goal, plan.due)
             if rung.quote and rung.quote.is_security:
                 rung.broker_costs = _broker_costs(planner, rung, plan)
@@ -947,12 +1175,16 @@ def _finish(plans, planner, free, market, prefs, profile, today, fast=False):
             elif r.maturity:
                 exposure += r.option.valuation.value_at_maturity * val.years(r.maturity, plan.due)
         plan.floating_risk = -exposure * 0.01
-        plan.locked = sum(r.end_value for r in plan.final_rungs if r.firm and r.quote and r.quote.type != CALL_MONEY)
+        # Firm fixed-rate rungs; a parked payout counts with its parking rung's value on the goal date.
+        by_key = {r.key: r for r in plan.rungs}
+        plan.locked = sum(by_key[r.reinvested_into].end_value if r.parked_after else r.end_value
+                          for r in plan.rungs if r.firm and r.quote and r.quote.type != CALL_MONEY
+                          and (r.reinvested_into is None or r.parked_after))
         if plan.is_reserve:
             plan.guaranteed = plan.value
             plan.expected = sum(
                 planner.value(r.quote, r.amount, r.start, r.end, r.option.broker, "exp", True).end_value
-                if r.quote else r.amount for r in plan.final_rungs)
+                if r.quote and not r.held else r.end_value if r.held else r.amount for r in plan.final_rungs)
     return report
 
 
@@ -973,9 +1205,9 @@ def _ledger(plans, budget, cashflows, report, events, today, extra_monthly=0.0):
     goal and planned payments, January Vorabpauschale tax). Invariant: balance ≥ 0 (plan §1.7)."""
     entries = []
     if float(budget.starting_capital):
-        entries.append((today, "Starting capital", float(budget.starting_capital)))
+        entries.append((today, "Money available now", float(budget.starting_capital)))
     last = max([p.due for p in plans] + [today + timedelta(days=UNDATED_HORIZON_DAYS)])
-    for d in val.month_dates(today, months_of_saving(today, last)):
+    for d in saving_dates(today, last, getattr(budget, "savings_anchor", None)):
         entries.append((d, "Monthly savings", float(budget.monthly_savings) + extra_monthly))
     for c in cashflows:
         if c.amount > 0:
@@ -985,7 +1217,7 @@ def _ledger(plans, budget, cashflows, report, events, today, extra_monthly=0.0):
     vap_share, vap_events = _vap_taxes(events, report)
     for plan in plans:
         for r in plan.rungs:
-            if r.tranche.kind != "reinvest" and r.quote is not None:
+            if r.tranche.kind not in ("reinvest", "held") and r.quote is not None:
                 entries.append((r.start, f"Invest: {r.option.label}", -r.amount))
         if not plan.goal.earliest_date:
             continue  # the buffer stays invested
@@ -1023,42 +1255,66 @@ def _vap_taxes(events, report):
     return dict(by_source), per_event
 
 
+def _calendar_source(tranche, parent):
+    """Where the money of an investment comes from, for the cash-flow calendar."""
+    if tranche.kind == "capital":
+        return "Money available now"
+    if tranche.kind == "savings":
+        return tranche.label  # "Monthly savings Nov 2026 – Jan 2027"
+    if tranche.kind == "income":
+        return f"One-time payment: {tranche.label}" + ("" if tranche.certain else " (uncertain)")
+    if parent is not None:
+        return f"Payout of {parent.option.label}"
+    return "Payout of an earlier investment"
+
+
 def _calendar(plans, report, events, today):
     items = []
     for p in plans:
+        by_key = {r.key: r for r in p.rungs}
         for r in p.rungs:
             if r.quote is None:
                 continue
-            verb = "Invest" if r.tranche.kind != "reinvest" else "Re-invest"
+            if r.held:  # bought earlier: only its payout is ahead
+                for d, label, amount in r.option.valuation.payments:
+                    items.append(CalendarItem(d, f"{label} ({p.goal.name})", amount, "payout", f"From {r.option.label}"))
+                continue
+            parent = by_key.get(r.tranche.parent)
+            verb = "Invest" if r.tranche.kind != "reinvest" else \
+                "Park in call money" if parent and parent.parked_after else "Re-invest"
             items.append(CalendarItem(r.start, f"{verb} for “{p.goal.name}”: {r.option.label}"
-                                      + (" (planned)" if not r.firm else ""), r.amount, "buy"))
+                                      + (" (planned)" if not r.firm else ""), r.amount, "buy",
+                                      _calendar_source(r.tranche, parent)))
             for d, label, amount in r.option.valuation.payments:
-                items.append(CalendarItem(d, f"{label} ({p.goal.name})", amount, "payout"))
+                items.append(CalendarItem(d, f"{label} ({p.goal.name})", amount, "payout", f"From {r.option.label}"))
         if p.goal.earliest_date:
             if p.is_reserve:
-                items.append(CalendarItem(p.goal.earliest_date, f"Pay: {p.goal.name}", float(p.goal.amount), "payment"))
+                items.append(CalendarItem(p.goal.earliest_date, f"Pay: {p.goal.name}", float(p.goal.amount), "payment",
+                                          "Planned payment (one-time)"))
             else:
-                items.append(CalendarItem(p.goal.earliest_date, f"Goal: {p.goal.name}", float(p.goal.amount), "goal"))
+                items.append(CalendarItem(p.goal.earliest_date, f"Goal: {p.goal.name}", float(p.goal.amount), "goal",
+                                          "Your goal"))
     for (d, inst, amount), tax_due in _vap_taxes(events, report)[1]:
-        items.append(CalendarItem(d, f"Vorabpauschale at {inst}: keep cash in the clearing account", amount, "tax"))
+        items.append(CalendarItem(d, f"Vorabpauschale at {inst}: keep cash in the clearing account", amount, "tax",
+                                  "Tax on fund holdings"))
     for y in sorted({y.year for y in report.years if y.year > today.year}):
         items.append(CalendarItem(date(y, 1, 1), f"Check your exemption orders (Freistellungsaufträge) for {y}",
-                                  None, "tax"))
+                                  None, "tax", "Yearly reminder"))
     return sorted(items, key=lambda i: (i.date, i.kind, i.label))
 
 
-def build_ladder(goals, budget, cashflows, market, prefs, profile, today):
+def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdings=()):
     targets = {}
     # Size after tax: add each goal's attributed tax to its target and re-run (plan §1.5).
     for _ in range(TAX_ITERATIONS):
-        plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, fast=True)
+        plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, fast=True, holdings=holdings)
         report = _finish(plans, planner, free, market, prefs, profile, today, fast=True)
         new_targets = {p.key: p.tax for p in plans if not p.is_reserve}
         if all(abs(new_targets.get(k, 0) - targets.get(k, 0)) < 1.0 for k in new_targets):
             targets = new_targets
             break
         targets = new_targets
-    plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets)
+    plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, holdings=holdings)
     report = _finish(plans, planner, free, market, prefs, profile, today)
 
     goal_plans = [p for p in plans if not p.is_reserve]
@@ -1076,7 +1332,7 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today):
         for _ in range(8):
             mid = (lo + hi) / 2
             sim, sim_planner, sim_free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets,
-                                                   extra_monthly=mid, fast=True)
+                                                   extra_monthly=mid, fast=True, holdings=holdings)
             _finish(sim, sim_planner, sim_free, market, prefs, profile, today, fast=True)
             if all(p.on_track for p in sim if not p.is_reserve and p.goal.earliest_date):
                 hi = mid
@@ -1103,5 +1359,5 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today):
         accounts_existing=sorted(prefs.my_brokers), accounts_new=[a for a in planner.opened if a not in prefs.my_brokers],
         tax=report, calendar=_calendar(plans, report, planner.events, today), ledger=ledger, ledger_ok=ledger_ok,
         warnings=warnings, as_of=market.as_of, free=free, monthly_needed_all=monthly_all,
-        considered=planner.considered,
+        considered=planner.considered, rate_assumption=prefs.rate_assumption, curve_custom=bool(prefs.custom_curve),
     )

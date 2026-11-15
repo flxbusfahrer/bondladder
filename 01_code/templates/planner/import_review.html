@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load l10n %}
 {% block title %}Review · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page">
@@ -21,7 +22,7 @@
     <p class="muted">We suggest a cautious amount (lower end of your typical months), so a weak month doesn't break the plan.</p>
     <div class="form-row">
       <div><label for="monthly_savings">Monthly savings (€)</label>
-        <input type="number" id="monthly_savings" name="monthly_savings" min="0" step="10" value="{{ estimate.suggested|floatformat:0 }}"></div>
+        <input type="number" id="monthly_savings" name="monthly_savings" min="0" step="10" value="{{ estimate.suggested|floatformat:0|unlocalize }}"></div>
       <div class="form-actions" style="align-self:end"><button type="submit">Use this amount</button></div>
     </div>
   </form>

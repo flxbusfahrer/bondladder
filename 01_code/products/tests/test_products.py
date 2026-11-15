@@ -80,7 +80,7 @@ class LoaderTests(TestCase):
         self.folder = self.base / SNAPSHOT.name
         self.folder.mkdir()
         for name in ("demo_fixed_deposits.csv", "demo_call_money.csv", "bunds.csv", "etfs.csv", "brokers.csv", "estr_ecb.csv",
-                     "yield_curve_bundesbank.csv"):
+                     "yield_curve_bundesbank.csv", "swap_curve_estr_sample.csv"):
             shutil.copy(SNAPSHOT / name, self.folder / name)
 
     def tearDown(self):
@@ -96,7 +96,11 @@ class LoaderTests(TestCase):
         tr = Broker.objects.get(name="Trade Republic")
         self.assertGreater(tr.cash_rate, 0)  # every broker offers interest on cash (sample conditions flagged)
         self.assertIn("cash_rate_pct", tr.sample_fields)
-        self.assertEqual(len(snapshot.curve), 10)
+        ois = snapshot.curves.get(code="EUR-OIS")  # sample €STR swap curve (optional file)
+        self.assertEqual((ois.quote_type, len(ois.points)), ("ois", 11))
+        curve = snapshot.curves.get(code="DE-GOV")
+        self.assertEqual((len(curve.points), curve.quote_type, curve.coupon_frequency), (10, "par", 1))
+        self.assertEqual(curve.short_rate, snapshot.estr)
         again, created = loader.load(self.base)
         self.assertFalse(created)
         self.assertEqual(again.pk, snapshot.pk)
@@ -125,3 +129,15 @@ class LoaderTests(TestCase):
         self.assertIn("blocked", second.report)
         self.assertFalse(second.is_active)
         self.assertTrue(Snapshot.objects.get(pk=first.pk).is_active)
+        # Loading the same (blocked) files again, e.g. at the next app start, must not activate them.
+        again, created = loader.load(self.base)
+        self.assertFalse(created)
+        self.assertEqual(again.pk, second.pk)
+        self.assertFalse(Snapshot.objects.get(pk=second.pk).is_active)
+        self.assertTrue(Snapshot.objects.get(pk=first.pk).is_active)
+
+    def test_locked_brokers_are_not_overwritten(self):
+        loader.load(self.base)
+        Broker.objects.filter(name="Trade Republic").update(cash_rate=9, locked=True)
+        loader.load(self.base)
+        self.assertEqual(Broker.objects.get(name="Trade Republic").cash_rate, 9)

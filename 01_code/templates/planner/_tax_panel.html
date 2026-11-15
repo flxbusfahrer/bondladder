@@ -1,4 +1,5 @@
 <div class="card tax-panel">
+  <button type="button" class="btn btn-ghost btn-sm tax-panel-close" data-close="tax" aria-label="Close the tax details">Close ✕</button>
   <span class="eyebrow">Taxes</span>
   <h3>Your saver's allowance, year by year</h3>
   <p class="muted">
@@ -10,7 +11,7 @@
     {% else %}Interest above the allowance is taxed at {{ rate_pct }} % (25 % flat tax + solidarity surcharge{% if profile.church_tax %} + {{ profile.church_tax }} % church tax{% endif %}).
     {% endif %}
     Allowance for this plan: €{{ ladder.tax.profile.available_allowance|floatformat:"0g" }} per year.
-    <a href="{% url 'planner:settings' %}">Change</a></p>
+    <a href="{% url 'strategy:settings' %}">Change</a></p>
 
   <div class="tbl flat"><table class="tax-years">
     <thead><tr><th>Year</th><th class="num">Interest &amp; gains</th><th>Allowance used</th><th class="num">Tax</th></tr></thead>
@@ -47,7 +48,7 @@
 
   {% if ladder.tax.vorabpauschale %}
   <p class="muted"><strong>Vorabpauschale:</strong> accumulating funds are taxed a little each January (advance lump
-    sum). Keep a few euros in your broker's clearing account then. The dates are in the calendar below.</p>
+    sum). Keep a few euros in your broker's clearing account then. The dates are in the cash-flow calendar (Cash flows tab).</p>
   {% endif %}
   {% if ladder.tax.profile.mode == "standard" %}
   <p class="muted small-print">Low income (below about €12,348 a year in 2026)? Then your interest may be tax-free:

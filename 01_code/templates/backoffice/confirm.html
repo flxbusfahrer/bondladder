@@ -1,0 +1,13 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<div class="card bo-confirm">
+  <h1 style="font-size:28px">{{ title }}</h1>
+  {% if impact %}<p>This also affects:</p><ul>{% for line in impact %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No other records are affected.</p>{% endif %}
+  {% for note in notes %}<div class="msg warning">{{ note }}</div>{% endfor %}
+  <form method="post" class="form-actions once" style="margin-top:24px">{% csrf_token %}
+    <button type="submit"{% if danger %} class="btn-danger"{% endif %}>{{ action }}</button>
+    <a href="{{ cancel }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

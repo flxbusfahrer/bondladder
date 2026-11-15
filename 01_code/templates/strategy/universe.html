@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static planner_tags i18n l10n %}
+{% block title %}{% translate "Investment universe" %} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page universe-page">
+  {% include "strategy/_subnav.html" %}
+  <h1 class="page-title">{% translate "Investment universe" %}</h1>
+  <p class="lede">{% translate "Choose what the optimizer may invest in. Offers outside your universe are never proposed." %}</p>
+  {% if not data %}
+  <div class="card"><h3>{% translate "No product data loaded" %}</h3><p class="muted">{% translate "Restart the app with the launcher, or run" %} <code>manage.py load_products</code>.</p></div>
+  {% else %}
+  {% if data.no_call_money %}<p class="msg error">{% translate "No call-money offer is left in your universe. Money waiting for a goal date would then sit in your current account at 0 %. Allow more countries, a lower rating or deposits without automatic tax deduction." %}</p>{% endif %}
+  <form method="post" class="form universe-form">{% csrf_token %}
+    {# Enter in any field means "save" (the browser uses the first submit button), never "reset the curve". #}
+    <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{% translate "Save and recalculate" %}</button>
+    {{ form.non_field_errors }}
+
+    <div class="grid g2 uni-top">
+      <fieldset class="card">
+        <legend><h3>{% translate "Asset types" %}</h3></legend>
+        <ul class="choice-list">
+          {% for box in form.asset_types %}
+          <li class="{% if box.data.attrs.disabled %}locked{% endif %}">
+            <label>{{ box.tag }} <span class="choice-label">{{ box.choice_label }}</span>
+              <span class="count">{% blocktranslate with n=data.counts|get:box.data.value %}{{ n }} offers{% endblocktranslate %}</span></label>
+            <small class="muted">{{ asset_help|get:box.data.value }}</small>
+          </li>
+          {% endfor %}
+        </ul>
+        {{ form.asset_types.errors }}
+      </fieldset>
+      <fieldset class="card">
+        <legend><h3>{% translate "Safety & tax" %}</h3></legend>
+        <div>{{ form.min_rating.label_tag }}{{ form.min_rating }}<span class="helptext">{{ form.min_rating.help_text }}</span>{{ form.min_rating.errors }}</div>
+        <div class="check-row"><label>{{ form.tax_auto_only }} {{ form.tax_auto_only.label|capfirst }}</label>
+          <span class="helptext">{{ form.tax_auto_only.help_text }}</span></div>
+        <div>{{ form.share_class.label_tag }}{{ form.share_class }}</div>
+        <details class="fold">
+          <summary>{% translate "What your goals can use" %}</summary>
+          <ul class="plain">{% for g in data.goals %}
+            <li><strong>{{ g.goal.name }}</strong> <small class="muted">({{ g.goal.liquidity_label|lower }})</small>:
+              {% if g.types %}{{ g.types|join:", " }}{% else %}<span class="chip bad">{% translate "nothing" %}</span>{% endif %}</li>
+          {% endfor %}</ul>
+        </details>
+      </fieldset>
+    </div>
+
+    <details class="card fold-card countries" data-check-group="countries">
+      <summary><span class="fold-title">{% translate "Countries for bank deposits" %}</span>
+        <span class="fold-meta">{% blocktranslate with a=countries_included b=countries_eligible %}{{ a }} of {{ b }} eligible countries included{% endblocktranslate %}</span></summary>
+      <p class="muted">{% translate "The bank's country decides the deposit insurance. Interest on cash at your broker always counts (all brokers in our data are German). Countries below your minimum rating are left out anyway." %}</p>
+      <p class="check-tools"><button type="button" class="btn btn-ghost btn-sm" data-check="all">{% translate "Select all" %}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-check="none">{% translate "Select none" %}</button></p>
+      {% for label, items in data.bands %}
+      <div class="band">
+        <h4>{{ label }}</h4>
+        <ul class="country-list">{% for c in items %}
+          {% if c.below_min %}
+          <li class="below-min">{% if c.code in selected_countries %}<input type="hidden" name="u-countries" value="{{ c.code }}">{% endif %}
+            <span>{{ c.name }}</span> <small class="muted">{{ c.rating }} · {% translate "below your minimum rating" %}</small></li>
+          {% else %}
+          <li><label><input type="checkbox" name="u-countries" value="{{ c.code }}"{% if c.code in selected_countries %} checked{% endif %}>
+            <span>{{ c.name }}</span> <small class="muted">{{ c.rating }} · {{ c.count }}</small></label></li>
+          {% endif %}
+        {% endfor %}</ul>
+      </div>
+      {% endfor %}
+      {{ form.countries.errors }}
+    </details>
+
+    <fieldset class="card rates" id="rates">
+      <legend><h3>{% translate "Rates for future investments" %}</h3></legend>
+      <p class="muted">{% translate "Money you invest later needs an assumption about future rates. Today's offers always keep their quoted rates." %}</p>
+      <div class="rate-options">
+        {% for radio in form.rate_assumption %}
+        <label class="rate-option">{{ radio.tag }}
+          <span><strong>{{ radio.choice_label }}</strong>
+          <small class="muted">{% if radio.data.value == "constant" %}{% translate "Each maturity keeps today's yield. A cautious, common benchmark." %}{% else %}{% translate "Forward rates implied by today's yield curve. Include a term premium, so they tend to overstate future rates." %}{% endif %}</small></span>
+          {% if comparison %}{% with c=comparison|get:radio.data.value %}
+          <span class="rate-result"><span class="num">€{{ c.after_tax|floatformat:"0g" }}</span>
+            <small class="muted">{% blocktranslate with a=c.on_track b=c.goals %}expected after tax · {{ a }}/{{ b }} on track{% endblocktranslate %}{% if c.shortfall >= 1 %} ·
+              {% blocktranslate with x=c.shortfall|floatformat:"0g" %}short €{{ x }}{% endblocktranslate %}{% endif %}</small></span>
+          {% endwith %}{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <details class="fold method">
+        <summary>{% translate "What's the difference?" %}</summary>
+        <p>{% translate "A forward rate is the rate for a future period that today's yield curve implies." %}{% if panel %}
+          {% blocktranslate with z2=panel.example.z2|floatformat:2 z1=panel.example.z1|floatformat:2 f=panel.example.f12|floatformat:2 %}On your curve the 2-year rate is {{ z2 }} % and the 1-year rate {{ z1 }} % (zero rates). Investing for 1 year and then again for 1 year earns the same as investing for 2 years only if the second year pays {{ f }} %: the 1-year rate in one year implied by today's prices (no-arbitrage).{% endblocktranslate %}{% endif %}
+          {% translate "Under the expectations hypothesis it would equal the expected future rate; research finds that forwards also contain a term premium, extra pay for tying money up longer (Fama & Bliss 1987; Campbell & Shiller 1991; Cochrane & Piazzesi 2005). “Rates stay as today” is the random-walk benchmark, hard to beat at short horizons (Diebold & Li 2006 beat it only at 6–12 months)." %}</p>
+        <p>{% translate "Every product keeps its spread: a deposit paying 0.4 pp above the Bund curve today is assumed to do so later as well. Goals are funded with just enough money, so a better assumption mostly shows up as a smaller shortfall or money not needed for goals." %} <a href="{% url 'strategy:how_we_rank' %}#rates">{% translate "Details on How we rank" %}</a>.</p>
+      </details>
+    </fieldset>
+
+    {% if panel %}
+    <details class="card fold-card curve-card" id="curve"{% if panel.custom or panel.stale or curve_form.errors %} open{% endif %}>
+      <summary><span class="fold-title">{% translate "Yield curve" %}</span>
+        <span class="fold-meta">{% if panel.custom %}<span class="chip warn">{% translate "Edited by you" %}</span>{% else %}{% translate "Official data" %},
+          {{ panel.official.as_of|date:"d M Y" }}{% endif %} · {% translate "advanced" %}</span></summary>
+      <p class="muted">{{ panel.official.name }}. {% translate "Future rates in your plan are derived from this curve. Your changes only affect rates from tomorrow on: today's offers keep their quoted rates." %}</p>
+      {% if panel.ois %}<p class="muted small-print">{% blocktranslate with d=panel.ois.as_of|date:"d M Y" %}Call money, parked payouts and money-market ETFs earn the overnight rate €STR, so with “Rates implied by today's market” their path follows the €STR swap curve (dashed): sample values as of {{ d }}, indicative quotes from a public website, not licensed market data. Your edits to the curve above shift it by the same amount.{% endblocktranslate %}</p>{% endif %}
+    {% if panel.stale %}<p class="msg warning">{% blocktranslate with d=panel.official.as_of|date:"d M Y" %}The official data is newer ({{ d }}) than the data you edited. Apply your changes to the new data, or reset.{% endblocktranslate %}</p>{% endif %}
+      {{ panel.script|json_script:"curve-data" }}
+      {% with c=panel.chart %}
+      <figure class="curve-chart" data-curve-chart>
+        {% localize off %}<svg class="curve-static" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-labelledby="curve-cap">
+          {% for v, y in c.ticks_y %}<line class="grid" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ y|floatformat:1 }}" y2="{{ y|floatformat:1 }}"/>
+            <text class="axis" x="{{ c.left|add:-6 }}" y="{{ y|floatformat:1 }}" dy="4" text-anchor="end">{{ v|floatformat:2 }} %</text>{% endfor %}
+          {% for t, x in c.ticks_x %}<text class="axis" x="{{ x|floatformat:1 }}" y="{{ c.bottom|add:18 }}" text-anchor="middle">{{ t }} y</text>{% endfor %}
+          <line class="baseline" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ c.bottom }}" y2="{{ c.bottom }}"/>
+          {% if c.official %}<polyline class="s-official" fill="none" points="{{ c.official }}"/>{% endif %}
+        {% if c.floating %}<polyline class="s-floating" fill="none" points="{{ c.floating }}"/>{% endif %}
+          <polyline class="s-spot" fill="none" points="{{ c.spot }}"/>
+          {% for d in c.dots %}<circle class="s-dot" cx="{{ d.x|floatformat:1 }}" cy="{{ d.y|floatformat:1 }}" r="4.5"><title>{{ d.label }}: {{ d.value|floatformat:2 }} %</title></circle>{% endfor %}
+        </svg>{% endlocalize %}
+        <figcaption id="curve-cap" class="legend">
+          <span class="legend-item"><i class="swatch sw-spot"></i>{% translate "Spot rate (fitted, Nelson-Siegel)" %}</span>
+          <span class="legend-item"><i class="swatch sw-dot"></i>{% translate "Entered yields" %}</span>
+          <span class="legend-item" data-official-legend{% if not c.official %} hidden{% endif %}><i class="swatch sw-official"></i>{% translate "Official curve" %}</span>
+          {% if c.floating %}<span class="legend-item"><i class="swatch sw-floating"></i>{% translate "€STR swap curve (reference)" %}</span>{% endif %}
+          <span class="legend-hint" data-js-only hidden>{% translate "Drag a point up or down, or type a value below. Then save." %}</span>
+        </figcaption>
+      </figure>
+      {% endwith %}
+      <div class="curve-form">
+      {% if curve_form.errors %}<p class="msg error">{% translate "The yield curve has errors:" %} {% for name, errs in curve_form.errors.items %}{% for e in errs %}{{ e }} {% endfor %}{% endfor %}</p>{% endif %}
+        <div class="tbl flat curve-scroll"><table class="curve-table">
+          <thead><tr><th scope="col">{% translate "Maturity" %}</th>{% for r, field in curve_form.bound_rows %}
+            <th scope="col" class="num">{% if r.key == "short" %}O/N{% else %}{{ r.label|cut:" years"|cut:" year" }} y{% endif %}</th>{% endfor %}</tr></thead>
+          <tbody>
+            <tr><th scope="row">Bundesbank / {{ panel.official.short_name }}</th>{% for r, field in curve_form.bound_rows %}
+              <td class="num">{% if r.official is not None %}{{ r.official|floatformat:2 }}{% else %}–{% endif %}</td>{% endfor %}</tr>
+            <tr class="your-row"><th scope="row">{% translate "Your value (%)" %}</th>{% for r, field in curve_form.bound_rows %}
+              <td class="num"><label class="sr-only" for="{{ field.id_for_label }}">{{ r.label }}</label>{{ field }}</td>{% endfor %}</tr>
+            <tr><th scope="row">{% translate "Fitted" %}</th>{% for r, field in curve_form.bound_rows %}
+              <td class="num" data-fitted="{{ r.key }}">{{ r.fitted|floatformat:2 }}</td>{% endfor %}</tr>
+            <tr><th scope="row">{% translate "Difference (bp)" %}</th>{% for r, field in curve_form.bound_rows %}
+              <td class="num{% if r.diff_bp > 10 or r.diff_bp < -10 %} warn-text{% endif %}" data-diff="{{ r.key }}">{{ r.diff_bp|floatformat:0 }}</td>{% endfor %}</tr>
+          </tbody>
+        </table></div>
+        <p class="muted small-print">{% blocktranslate with s=panel.official.short_name %}O/N = overnight ({{ s }}, ACT/360); other columns: par yields of Federal securities with annual coupons, in years. The fitted curve is smooth (Nelson-Siegel), so it misses single points slightly:{% endblocktranslate %} {% translate "fit error" %} <span data-rmse>{{ panel.rmse_bp|floatformat:1 }}</span> bp (RMSE).{% if panel.rmse_bp > 10 %}
+          <strong>{% translate "That's a rough fit: check your values." %}</strong>{% endif %}</p>
+        {{ curve_form.shift_bp.label_tag }}
+        <div class="curve-actions">
+          {{ curve_form.shift_bp }}<button type="button" class="btn-ghost btn-sm" data-shift-apply data-js-only hidden>{% translate "Apply" %}</button>
+          <span class="muted small-print shift-note" data-shift-note aria-live="polite"></span>
+          {% if panel.stale or panel.custom %}<span class="curve-reset">{% endif %}
+          {% if panel.stale %}<button type="submit" name="action" value="rebase" class="btn-ghost btn-sm" formaction="{% url 'strategy:curve' %}" formnovalidate>{% translate "Apply my changes to the new data" %}</button>{% endif %}
+          {% if panel.custom %}<button type="submit" name="action" value="reset" class="btn-ghost btn-sm" formaction="{% url 'strategy:curve' %}" formnovalidate>{% translate "Reset to official data" %}</button>{% endif %}
+          {% if panel.stale or panel.custom %}</span>{% endif %}
+        </div>
+        <p class="muted small-print">{{ curve_form.shift_bp.help_text }} <span data-js-only hidden>{% translate "“Apply” shows the shifted curve in the chart and the table first." %}</span> {% translate "Your values are saved with “Save and recalculate” below." %}</p>
+      </div>
+    </details>
+    <div class="form-actions sticky-actions"><button type="submit">{% translate "Save and recalculate" %}</button>
+      <a href="{% url 'strategy:plan' %}">{% translate "Cancel" %}</a></div>
+  </form>
+
+  {% endif %}
+  {% endif %}
+</div>
+<script src="{% static 'js/universe.js' %}"></script>
+<script src="{% static 'js/yield_curve.js' %}"></script>
+{% endblock %}

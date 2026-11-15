@@ -4,7 +4,7 @@ from planner.models import Goal
 
 register = template.Library()
 
-LIQUIDITY = {value: label.split(" – ")[0] for value, label in Goal.Liquidity.choices}
+
 TYPE_LABELS = {
     "call_money": "Call money", "fixed_deposit": "Fixed deposit", "bund": "Bund",
     "tm_etf": "Target-maturity ETF", "mm_etf": "Money-market ETF", None: "Current account",
@@ -14,7 +14,9 @@ BADGE_CLASS = {"new": "warn", "tax": "warn", "warn": "warn", "risk": "bad", "inf
 
 @register.filter
 def liquidity_label(value):
-    return LIQUIDITY.get(value, value)
+    """Short liquidity name ("Locked"), translated at render time (the choice labels are lazy)."""
+    labels = {v: str(label).split(" – ")[0] for v, label in Goal.Liquidity.choices}
+    return labels.get(value, value)
 
 
 @register.filter
@@ -41,3 +43,20 @@ def eur(value, digits=0):
         return value
     text = f"€{abs(x):,.{int(digits)}f}"
     return ("−" if x < -0.005 else "") + text
+
+
+@register.filter
+def abs_value(value):
+    try:
+        return abs(value)
+    except TypeError:
+        return value
+
+
+@register.filter
+def source_label(key):
+    """Name of a money source in the plan (engine keys capital/savings/held, or a planned payment's label)."""
+    from django.utils.translation import gettext as _
+
+    names = {"capital": _("money available now"), "savings": _("monthly savings"), "Already invested": _("already invested")}
+    return names.get(key, key)

@@ -5,11 +5,13 @@ The engine never sees affiliate links. They are looked up here only after the la
 """
 import hashlib
 import json
+from dataclasses import replace
 
 from django.core.cache import cache
 from django.utils import timezone
 
 from planner import engine, optimizer
+from planner import clock
 from planner.models import Budget, Goal, LadderSettings, TaxProfile
 from products.loader import active_snapshot
 from products.models import AffiliateLink, Broker, UserBroker
@@ -19,7 +21,16 @@ def f(value, default=None):
     return float(value) if value is not None else default
 
 
-def market_from_snapshot(snapshot):
+DEFAULT_CURVE = "DE-GOV"
+OIS_CURVE = "EUR-OIS"  # €STR swap curve: the market path of floating rates (sample values, see SOURCES.md)
+
+
+def curve_for(snapshot, code=DEFAULT_CURVE):
+    """The snapshot's yield curve with this code (falls back to the government curve), or None."""
+    return snapshot.curves.filter(code=code).first() or snapshot.curves.exclude(code=OIS_CURVE).first()
+
+
+def market_from_snapshot(snapshot, curve_code=DEFAULT_CURVE):
     quotes = []
     for p in snapshot.products.all().order_by("product_id"):
         quotes.append(optimizer.Quote(
@@ -42,8 +53,14 @@ def market_from_snapshot(snapshot):
             verified=b.verified, sample_fields=tuple(x for x in b.sample_fields.split(";") if x),
         ) for b in Broker.objects.all()
     )
-    curve = tuple(tuple(point) for point in snapshot.curve or ())
-    return optimizer.Market(tuple(quotes), brokers, snapshot.as_of, f(snapshot.estr, 0.0), snapshot.kind, curve)
+    yc = curve_for(snapshot, curve_code)
+    points = tuple(tuple(point) for point in (yc.points if yc else ()))
+    # €STR has one source in the engine: the curve's short rate (the snapshot keeps the raw value).
+    short = f(yc.short_rate) if yc and yc.short_rate is not None else f(snapshot.estr, 0.0)
+    ois = snapshot.curves.filter(code=OIS_CURVE).first()
+    float_curve = tuple(tuple(point) for point in ois.points) if ois else ()
+    return optimizer.Market(tuple(quotes), brokers, snapshot.as_of, short, snapshot.kind, points,
+                            yc.quote_type if yc else "par", yc.coupon_frequency if yc else 1, float_curve)
 
 
 def settings_for(user):
@@ -60,33 +77,51 @@ def preferences_for(user):
     s = settings_for(user)
     return optimizer.Preferences(
         min_rating=s.min_rating, min_rung=float(s.min_rung),
-        my_brokers=frozenset(UserBroker.objects.filter(user=user).values_list("broker__name", flat=True)),
+        my_brokers=tuple(sorted(UserBroker.objects.filter(user=user).values_list("broker__name", flat=True))),
         max_accounts=s.max_accounts, hurdle=float(s.new_account_hurdle), share_class=s.share_class,
+        excluded_asset_types=tuple(sorted(t for t in s.excluded_asset_types if t != engine.CALL_MONEY)),
+        excluded_countries=tuple(sorted(s.excluded_countries)), tax_auto_only=s.tax_auto_only,
+        rate_assumption=s.rate_assumption, **custom_curve_prefs(s),
     )
 
 
-def build_for(user, today=None, use_cache=True):
+def custom_curve_prefs(s):
+    """The user's edited curve as engine inputs ({} = official data)."""
+    c = s.custom_curve or {}
+    if not c.get("points"):
+        return {}
+    return {"custom_curve": tuple((float(t), float(y)) for t, y in c["points"]),
+            "custom_short_rate": float(c["short_rate"]) if c.get("short_rate") is not None else None}
+
+
+def build_for(user, today=None, use_cache=True, rate_assumption=None):
     """Returns the ladder, or None if the user has no goals/budget or no snapshot is loaded.
 
-    The result is cached under a hash of every input (snapshot, brokers, goals, budget, payments,
-    settings, tax profile, date), so a page reload doesn't re-run the optimizer.
+    The result is cached under a hash of every input (snapshot, curve, brokers, goals, budget, payments,
+    settings incl. the rate assumption and an edited curve, tax profile, date), so a page reload doesn't
+    re-run the optimizer. `rate_assumption` overrides the user's choice (the universe page compares both).
     """
+    from planner import tracking
+
     snapshot = active_snapshot()
-    budget = Budget.objects.filter(user=user).first()
-    goals = [g.to_engine() for g in Goal.objects.filter(user=user, status=Goal.Status.ACTIVE)]
+    today = today or clock.today()
+    # The tracked position: cash balance, investments held, only planned payments still ahead (planner.tracking).
+    goals, budget, cashflows, holdings = tracking.engine_inputs(user, today)
     if snapshot is None or budget is None or not goals:
         return None
-    today = today or timezone.localdate()
-    cashflows = [c.to_engine() for c in user.planned_cashflows.all()]
     prefs, profile = preferences_for(user), tax_profile_for(user).to_engine()
+    if rate_assumption:
+        prefs = replace(prefs, rate_assumption=rate_assumption)
+    curve_code = settings_for(user).curve_code
     brokers = list(Broker.objects.values_list("name", "order_fee_fixed", "order_fee_pct", "cash_rate", "cash_rate_cap",
                                               "min_bond_order", "verified"))
     key = "ladder:" + hashlib.sha256(json.dumps(
-        [snapshot.content_hash, str(brokers), str(goals), str(budget.to_engine()), str(cashflows), str(prefs),
-         str(profile), today.isoformat()], default=str).encode()).hexdigest()
+        [snapshot.content_hash, curve_code, str(brokers), str(goals), str(budget), str(cashflows), str(holdings),
+         str(prefs), str(profile), today.isoformat()], default=str).encode()).hexdigest()
     if use_cache and (hit := cache.get(key)) is not None:
         return hit
-    result = engine.build_ladder(goals, budget.to_engine(), cashflows, market_from_snapshot(snapshot), prefs, profile, today)
+    result = engine.build_ladder(goals, budget, cashflows, market_from_snapshot(snapshot, curve_code), prefs,
+                                 profile, today, holdings)
     cache.set(key, result, 3600)
     return result
 

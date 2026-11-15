@@ -3,10 +3,13 @@
 Pure Python. Money math uses floats internally (fractional compounding); the engine rounds to cents
 at its boundary. Yields are percent p.a.
 
-Base case "if today's rates stay unchanged – not a forecast" (static curve, plan v2 §1.3):
-- call money keeps its current rate; deposits keep today's rate for their term;
-- a Bund or ETF bought later is priced at today's yield shifted by the change of the Bund zero
-  curve between its remaining terms: y(s) = y(today) + z(M − s) − z(M − today) (roll-down).
+Rates that apply after today follow the user's rate assumption (planner.curves.RateModel, plan §5):
+- "constant" (default, "if today's rates stay unchanged – not a forecast"): call money keeps its rate;
+  deposits keep today's rate for their term; a Bund or ETF bought later is priced at today's yield
+  shifted along the curve: y(s) = y(today) + z(M − s) − z(M − today) (roll-down);
+- "forward": rates implied by today's curve. Deposits: today's rate + [f(s, s+T) − z(T)]; floating
+  rates: + [f(t, t+1m) − z(1m)]; Bunds: no-arbitrage carry forward of today's price; ETFs: the shift at
+  the bonds' average maturity. Every product keeps its spread over the official curve.
 Guarantee mode (planned payments): floating interest counts at 0 %, ETFs are excluded.
 
 Every valuation also returns the taxable income events (planner.tax.IncomeEvent) of the position.
@@ -20,12 +23,12 @@ Assumptions (shown in "How we rank"):
   money-market rates (€STR − TER) afterwards. Without a published WAM, WAM ≈ duration × (1 + y),
   which is the Macaulay duration and at most the true WAM (conservative: more time in cash).
 """
-import bisect
 import calendar
+import math
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from planner import tax
+from planner import curves, tax
 
 HALF_SPREAD = {"bund": 0.0010, "tm_etf": 0.0010, "mm_etf": 0.0002}
 SETTLEMENT_DAYS = 2
@@ -57,45 +60,12 @@ def effective(rate_pct, payouts_per_year=1):
     return (1 + r / n) ** n - 1
 
 
-class Curve:
-    """Bund curve from Bundesbank par yields (annual coupons) for 1..N years, bootstrapped to zero rates.
-
-    zero(t) interpolates linearly (flat outside the range). Used only for the static-curve shift.
-    """
-
-    def __init__(self, par_points):
-        points = sorted((float(t), float(y) / 100) for t, y in par_points)
-        self.tenors, zeros, discount = [], [], []
-        for t, par in points:
-            n = int(round(t))
-            if n < 1 or n != t or n != len(zeros) + 1:
-                continue  # needs consecutive annual tenors
-            df = (1 - par * sum(discount)) / (1 + par)
-            discount.append(df)
-            zeros.append(df ** (-1 / n) - 1)
-            self.tenors.append(n)
-        self.zeros = zeros
-
-    def zero(self, t):
-        if not self.zeros:
-            return 0.0
-        if t <= self.tenors[0]:
-            return self.zeros[0] * 100
-        if t >= self.tenors[-1]:
-            return self.zeros[-1] * 100
-        i = bisect.bisect_left(self.tenors, t)
-        t0, t1 = self.tenors[i - 1], self.tenors[i]
-        z = self.zeros[i - 1] + (self.zeros[i] - self.zeros[i - 1]) * (t - t0) / (t1 - t0)
-        return z * 100
-
-    def shift(self, maturity, today, start):
-        """Percentage points to add to today's yield for a purchase at `start` (static curve)."""
-        if start <= today:
-            return 0.0
-        return self.zero(years(start, maturity)) - self.zero(years(today, maturity))
+def Curve(par_points):
+    """Constant official curve without a rate assumption (kept for single valuations and tests)."""
+    return curves.legacy(par_points)
 
 
-FLAT = Curve([])
+FLAT = curves.RateModel()
 
 
 @dataclass(frozen=True)
@@ -105,9 +75,25 @@ class Cash:
     rate_eff: float
     institution: str
     auto_tax: bool
+    rates: "curves.RateModel | None" = None  # floating path (rate assumption); None = constant rate
+    # Call-money offers: the offer rate holds until `step_date` (its rate guarantee), then `rate_after_eff`
+    # (the typical market rate). None = the rate holds throughout.
+    step_date: date | None = None
+    rate_after_eff: float | None = None
+
+    def _growth(self, rate_eff, start, end):
+        if end <= start:
+            return 1.0
+        if self.rates is None or not self.rates.active:
+            return (1 + rate_eff) ** years(start, end)
+        return self.rates.growth(math.log(1 + rate_eff), start, end, floor=True)
 
     def growth(self, start, end):
-        return (1 + self.rate_eff) ** years(start, end)
+        if self.step_date is None or self.rate_after_eff is None or end <= self.step_date:
+            return self._growth(self.rate_eff, start, end)
+        if start >= self.step_date:
+            return self._growth(self.rate_after_eff, start, end)
+        return self._growth(self.rate_eff, start, self.step_date) * self._growth(self.rate_after_eff, self.step_date, end)
 
     def accrue(self, amount, start, end, source, firm=True):
         """Grow `amount` from start to end; one income event per calendar year (credited at year end)."""
@@ -128,9 +114,10 @@ class Cash:
 class Context:
     today: date
     cash: Cash
-    curve: Curve = FLAT
+    curve: curves.RateModel = FLAT  # the rate assumption (official + user curve, mode)
     estr: float = 0.0
     guarantee: bool = False  # floating interest at 0 % (planned payments)
+    call_money_market: float | None = None  # typical call-money rate (% p.a., median of the offers); None = no fade
 
     @property
     def parking(self):
@@ -176,17 +163,48 @@ def _to_horizon(ctx, amount, when, end, source, firm, valuation):
     return value
 
 
-def call_money(quote, amount, start, end, ctx, source, firm=True):
+DEFAULT_RATE_GUARANTEE_MONTHS = 6
+
+
+def call_money_cash(quote, start, ctx, guarantee_months=None):
+    """The call-money account as a Cash: the offer rate holds for its rate guarantee (the promo period in the data,
+    else DEFAULT_RATE_GUARANTEE_MONTHS), then the typical market rate (median of the call-money offers, never
+    above the offer itself); both move with €STR under the rate assumption. `guarantee_months=0`: money moved
+    into an account the user already has (no new-customer rate)."""
+    if ctx.guarantee:
+        return Cash(0.0, quote.tax_institution, quote.tax_auto == "yes")
+    rate = quote.yield_pa
+    step = after = None
+    if ctx.call_money_market is not None and ctx.call_money_market < rate:
+        months = guarantee_months if guarantee_months is not None else (quote.promo_months or DEFAULT_RATE_GUARANTEE_MONTHS)
+        step = add_months(start, months)
+        after = effective(ctx.call_money_market, quote.payouts_per_year)
+    return Cash(effective(rate, quote.payouts_per_year), quote.tax_institution, quote.tax_auto == "yes", ctx.curve,
+                step, after)
+
+
+def call_money(quote, amount, start, end, ctx, source, firm=True, guarantee_months=None):
     rate = 0.0 if ctx.guarantee else quote.yield_pa
-    own = Cash(effective(rate, quote.payouts_per_year), quote.tax_institution, quote.tax_auto == "yes")
+    own = call_money_cash(quote, start, ctx, guarantee_months)
     value, events = own.accrue(amount, start, end, source, firm)
     v = Valuation(value, amount, 0.0, None, value, events, yield_used=rate)
+    if own.step_date is not None and own.step_date < end:
+        v.notes.append(f"{rate:.2f} % until {own.step_date:%d %b %Y}, then the typical call-money rate "
+                       f"({ctx.call_money_market:.2f} % today)" + (" moving with €STR" if ctx.curve.active else ""))
     return v
 
 
-def _nominal_rate(quote):
+def deposit_rate_at(quote, start, ctx):
+    """Rate (% p.a.) of a deposit opened at `start`: today's rate, plus the curve change for its term if it
+    is opened later (rate assumption). Retail deposit rates are floored at 0 %."""
+    if start <= ctx.today or not quote.term_months:
+        return quote.yield_pa
+    return max(0.0, quote.yield_pa + ctx.curve.deposit_shift(start, quote.term_months / 12))
+
+
+def _nominal_rate(quote, rate_pct=None):
     """Quoted deposit rate as a nominal rate p.a. (converts an effective quote)."""
-    r = quote.yield_pa / 100
+    r = (quote.yield_pa if rate_pct is None else rate_pct) / 100
     n = max(1, quote.payouts_per_year)
     if quote.rate_basis == "effective":
         return n * ((1 + r) ** (1 / n) - 1)
@@ -197,10 +215,11 @@ def fixed_deposit(quote, amount, start, end, ctx, source, firm=True):
     """Terms under a year: simple interest at maturity. Longer terms: interest per payout period
     (n per year). Accumulating deposits compound; distributing ones pay out to call money."""
     maturity = add_months(start, quote.term_months)
-    v = Valuation(0.0, amount, 0.0, maturity, 0.0, yield_used=quote.yield_pa)
+    rate = deposit_rate_at(quote, start, ctx)
+    v = Valuation(0.0, amount, 0.0, maturity, 0.0, yield_used=rate)
     auto = quote.tax_auto == "yes"
     inst = quote.tax_institution
-    r = _nominal_rate(quote)
+    r = _nominal_rate(quote, rate)
     basis = 360 if quote.day_count == "ACT/360" else 365
     if quote.term_months < 12:
         interest = amount * r * (maturity - start).days / basis
@@ -272,7 +291,96 @@ def clean_price_from_yield(coupon_pa, maturity, settle, yield_pct):
 
 
 def bund_yield_at(quote, start, ctx):
-    return quote.yield_pa + ctx.curve.shift(quote.maturity, ctx.today, start)
+    """Yield (% p.a.) for a purchase at `start`: today's quote, the roll-down along the curve ("constant"), or
+    the no-arbitrage forward yield ("forward")."""
+    if start <= ctx.today:
+        return quote.yield_pa
+    rates = ctx.curve
+    if rates.mode == curves.FORWARD and rates.today is not None and quote.price:
+        return bund_forward_yield(quote, start, ctx) + rates.user_forward_premium(start, quote.maturity)
+    return quote.yield_pa + rates.shift(quote.maturity, ctx.today, start)
+
+
+_FORWARD_CACHE = {}  # (official curve, bond, start, today) -> forward yield; shared by the optimizer's runs
+
+
+def _bund_cashflows(quote, after):
+    """[(date, amount per 100 nominal)] after `after`: annual coupons and the redemption."""
+    flows = [(d, quote.coupon_pa) for d in coupon_dates(quote.maturity, after, quote.maturity)]
+    if not flows:
+        return [(quote.maturity, 100.0)]
+    return flows[:-1] + [(quote.maturity, flows[-1][1] + 100.0)]
+
+
+def _newton(f, x0, lo, hi, iterations=40):
+    """Root of a smooth monotone f (numerical derivative), kept inside [lo, hi]."""
+    x = x0
+    for _ in range(iterations):
+        fx = f(x)
+        h = 1e-6
+        d = (f(x + h) - fx) / h
+        if d == 0:
+            break
+        step = fx / d
+        x = min(hi, max(lo, x - step))
+        if abs(step) < 1e-12:
+            break
+    return x
+
+
+def bund_forward_yield(quote, start, ctx):
+    """No-arbitrage forward yield of a Bund bought at `start` (cost of carry, e.g. Hull, Options, Futures and
+    Other Derivatives): F = (B_dirty(t0) − PV of coupons until the forward settlement) / D(settlement), at the
+    forward settlement date (T+2). Discount factors are the official curve plus the bond's own z-spread, so
+    the bond keeps its spread; the forward clean price is converted back to a yield (ACT/ACT ICMA)."""
+    official, t0 = ctx.curve.official, ctx.today
+    key = (official.beta, quote.id, quote.price, quote.coupon_pa, quote.maturity, start, t0)
+    if key in _FORWARD_CACHE:
+        return _FORWARD_CACHE[key]
+    settle0, settle = add_business_days(t0, SETTLEMENT_DAYS), add_business_days(start, SETTLEMENT_DAYS)
+    if settle >= quote.maturity:
+        return quote.yield_pa
+    dirty0 = quote.price + accrued_interest(quote.coupon_pa, quote.maturity, settle0)
+    a = curves.years_between(t0, settle0)
+    za = official.zero(a)
+    # (cash flow, years from today, official zero rate) once; the z-spread solve then only needs exp().
+    flows = [(cf, b, official.zero(b)) for d, cf in _bund_cashflows(quote, settle0)
+             for b in [curves.years_between(t0, d)]]
+
+    def disc(b, zb, spread):  # discount factor from settle0 to b
+        return math.exp(-(zb + spread) * b + (za + spread) * a)
+
+    spread = _newton(lambda z: sum(cf * disc(b, zb, z) for cf, b, zb in flows) - dirty0, 0.0, -0.2, 0.2)
+    bs = curves.years_between(t0, settle)
+    carried = sum(cf * disc(b, zb, spread) for cf, b, zb in flows if b <= bs + 1e-12)
+    forward_dirty = (dirty0 - carried) / disc(bs, official.zero(bs), spread)
+    forward_clean = forward_dirty - accrued_interest(quote.coupon_pa, quote.maturity, settle)
+    # Price as a function of the yield at the forward settlement (same convention as clean_price_from_yield).
+    prev = last_coupon(quote.maturity, settle)
+    first = (add_months(prev, 12) - settle).days / max(1, (add_months(prev, 12) - prev).days)
+    n = len(coupon_dates(quote.maturity, settle, quote.maturity))
+    accrued = accrued_interest(quote.coupon_pa, quote.maturity, settle)
+
+    def clean(y_pct):
+        y = y_pct / 100
+        dirty = sum(quote.coupon_pa / (1 + y) ** (first + i) for i in range(n)) + 100 / (1 + y) ** (first + n - 1)
+        return dirty - accrued
+
+    result = _newton(lambda y: clean(y) - forward_clean, quote.yield_pa, -5.0, 25.0)
+    if len(_FORWARD_CACHE) > 50000:
+        _FORWARD_CACHE.clear()
+    _FORWARD_CACHE[key] = result
+    return result
+
+
+def tm_etf_yield_at(quote, start, ctx):
+    """Fund yield (% p.a.) for a purchase at `start`, shifted at the bonds' average maturity (WAM) rather than
+    the fund's final date (portfolio approximation)."""
+    if start <= ctx.today:
+        return quote.yield_pa
+    wam_date = ctx.today + timedelta(days=round(etf_wam(quote, ctx, ctx.today) * 365))
+    anchor = wam_date if wam_date > start + timedelta(days=30) else quote.maturity
+    return quote.yield_pa + ctx.curve.shift(anchor, ctx.today, start)
 
 
 def bund(quote, amount, start, end, ctx, source, broker, custody_months=0, firm=True):
@@ -344,10 +452,11 @@ def tm_etf(quote, amount, start, end, ctx, source, broker, custody_months=0, fir
     fee = order_fee(broker, amount) + custody_months * (broker.custody_month if broker else 0)
     v0 = max(0.0, amount - fee) / (1 + hs)
     ter = (quote.ter_pa or 0) / 100
-    y = quote.yield_pa + ctx.curve.shift(quote.maturity, ctx.today, start)
+    y = tm_etf_yield_at(quote, start, ctx)
     y_net = y / 100 - ter
     mm_net = ctx.estr / 100 - ter
     wam = etf_wam(quote, ctx, start)
+    wam_date = start + timedelta(days=round(wam * 365))
     inst = broker.name if broker else "Broker"
     v = Valuation(0.0, amount, fee + v0 * hs, quote.maturity, 0.0, yield_used=y)
     v.notes.append(f"YTM − TER for {wam:.1f} years, then money-market rate until maturity (fund holds cash)")
@@ -355,7 +464,10 @@ def tm_etf(quote, amount, start, end, ctx, source, broker, custody_months=0, fir
     def accumulated(tau):
         if tau <= wam:
             return (1 + y_net) ** tau
-        return (1 + y_net) ** wam * (1 + mm_net) ** (tau - wam)
+        # The cash the fund holds after its bonds matured earns money-market rates (floating path, no floor).
+        cash_leg = ctx.curve.growth(math.log(1 + mm_net), wam_date, start + timedelta(days=round(tau * 365)),
+                                    floor=False) if ctx.curve.active else (1 + mm_net) ** (tau - wam)
+        return (1 + y_net) ** wam * cash_leg
 
     if quote.accumulating:
         def value_at(d):
@@ -396,6 +508,8 @@ def mm_etf(quote, amount, start, end, ctx, source, broker, custody_months=0, fir
     inst = broker.name if broker else "Broker"
 
     def value_at(d):
+        if ctx.curve.active and d > start:  # €STR follows the rate assumption (no floor: it was negative before)
+            return v0 * ctx.curve.growth(math.log(1 + y), start, d, floor=False)
         return v0 * (1 + y) ** ((d - start).days / 365)
 
     gross = value_at(end)

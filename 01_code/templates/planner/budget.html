@@ -1,60 +1,71 @@
 {% extends "base.html" %}
-{% block title %}Budget · Zinstreppe{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Budget" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page">
   {% include "planner/_stepper.html" %}
-  <h1 class="page-title">How much can you save?</h1>
-  <p class="lede">Enter it yourself, or let us estimate it from a bank export.</p>
+  <h1 class="page-title">{% translate "How much can you save?" %}</h1>
+  <p class="lede">{% translate "Enter it yourself, or let us estimate it from a bank export." %}</p>
   {% include "planner/_proposals.html" with next_page="budget" %}
 
   <div class="grid g2" style="align-items:start">
     <form method="post" class="card form">{% csrf_token %}
-      <h3>Monthly savings &amp; starting capital</h3>
+      <h3>{% translate "Monthly savings & money available now" %}</h3>
       {{ form.as_div }}
-      {% if budget.method == "estimated" %}<p class="muted">Based on your bank export (estimate €{{ budget.estimated_fcf|floatformat:"0g" }}/month).</p>{% endif %}
-      <div class="form-actions"><button type="submit">Save budget</button></div>
+      {% if budget.method == "estimated" %}<p class="muted">{% blocktranslate with x=budget.estimated_fcf|floatformat:"0g" %}Based on your bank export (estimate €{{ x }}/month).{% endblocktranslate %}</p>{% endif %}
+      <div class="form-actions"><button type="submit">{% translate "Save budget" %}</button></div>
     </form>
 
     <div class="card">
-      <h3>Not sure how much?</h3>
-      <p class="muted">Upload a CSV or Excel export of your current account. We categorise your transactions and estimate your
-        free cash flow. You decide how much of it to save.</p>
+      <h3>{% translate "Not sure how much?" %}</h3>
+      <p class="muted">{% translate "Upload a CSV or Excel export of your current account. We categorise your transactions and estimate your free cash flow. You decide how much of it to save." %}</p>
       {% if summary %}
-        <p>Last estimate: <strong class="num">€{{ summary.median|floatformat:"0g" }}/month</strong>
-          <span class="muted">(range €{{ summary.low|floatformat:"0g" }} – €{{ summary.high|floatformat:"0g" }}, {{ summary.month_count }} months)</span></p>
+        <p>{% translate "Last estimate:" %} <strong class="num">€{{ summary.median|floatformat:"0g" }}/{% translate "month" %}</strong>
+          <span class="muted">{% blocktranslate with lo=summary.low|floatformat:"0g" hi=summary.high|floatformat:"0g" n=summary.month_count %}(range €{{ lo }} – €{{ hi }}, {{ n }} months){% endblocktranslate %}</span></p>
       {% endif %}
       <div class="form-actions">
-        <a class="btn btn-secondary" href="{% url 'planner:import_upload' %}">Estimate from bank export</a>
+        <a class="btn btn-secondary" href="{% url 'planner:import_upload' %}">{% translate "Estimate from bank export" %}</a>
         {% if summary %}<form method="post" action="{% url 'planner:bank_data_delete' %}" class="inline">{% csrf_token %}
-          <button type="submit" class="link danger">Delete my bank data</button></form>{% endif %}
+          <button type="submit" class="link danger">{% translate "Delete my bank data" %}</button></form>{% endif %}
       </div>
     </div>
   </div>
 
-  <div class="page-head"><h2>Planned payments</h2></div>
-  <p class="muted">Expected one-off money in or out, e.g. a bonus or a holiday. Add recurring items once per date.</p>
+  <div class="page-head"><h2>{% translate "Planned payments" %}</h2></div>
+  <p class="muted">{% translate "Expected one-off money in or out, e.g. a bonus or a holiday. Add recurring items once per date." %}</p>
   <div class="grid g2" style="align-items:start">
     <div class="tbl"><table>
-      <thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "What" %}</th><th class="num">{% translate "Amount" %}</th><th></th></tr></thead>
       <tbody>{% for c in cashflows %}
-        <tr><td>{{ c.date|date:"d M Y" }}</td><td>{{ c.label }}{% if not c.certain %} <span class="chip warn">uncertain</span>{% endif %}</td>
+        <tr><td>{{ c.date|date:"d M Y" }}</td><td>{{ c.label }}{% if not c.certain %} <span class="chip warn">{% translate "uncertain" %}</span>{% endif %}
+          {% if c.status == "done" %} <span class="chip ok">{% translate "happened" %}</span>{% elif c.status == "skipped" %} <span class="chip">{% translate "didn't happen" %}</span>
+          {% elif c.date < today %} <a class="chip warn" href="{% url 'track:month' %}">{% translate "please confirm" %}</a>{% endif %}</td>
           <td class="num {% if c.direction == 'in' %}pos{% else %}neg{% endif %}">{% if c.direction == 'in' %}+{% else %}−{% endif %}€{{ c.amount|floatformat:"0g" }}</td>
           <td><form method="post" action="{% url 'planner:cashflow_delete' c.pk %}" class="inline">{% csrf_token %}
-            <button type="submit" class="link danger">Delete</button></form></td></tr>
-      {% empty %}<tr><td colspan="4" class="muted">No planned payments yet.</td></tr>{% endfor %}</tbody>
+            <button type="submit" class="link danger">{% translate "Delete" %}</button></form></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">{% translate "No planned payments yet." %}</td></tr>{% endfor %}</tbody>
     </table></div>
     <form method="post" action="{% url 'planner:cashflow_add' %}" class="card form">{% csrf_token %}
-      <h3>Add a planned payment</h3>
-      {{ cashflow_form.as_div }}
-      <button type="submit" class="btn-secondary">Add payment</button>
+      <h3>{% translate "Add a planned payment" %}</h3>
+      {% with f=cashflow_form %}
+      <div class="form-grid">
+        <div class="span-2">{{ f.label.label_tag }}{{ f.label }}{{ f.label.errors }}</div>
+        <div>{{ f.direction.label_tag }}{{ f.direction }}{{ f.direction.errors }}</div>
+        <div>{{ f.amount.label_tag }}{{ f.amount }}{{ f.amount.errors }}</div>
+        <div>{{ f.date.label_tag }}{{ f.date }}{{ f.date.errors }}</div>
+        <div class="check-inline"><label>{{ f.certain }} {% translate "Certain" %}</label>
+          <span class="helptext">{% translate "Untick if it might not happen (e.g. a bonus that isn't promised)." %}</span></div>
+      </div>
+      {% endwith %}
+      <button type="submit" class="btn-secondary">{% translate "Add payment" %}</button>
     </form>
   </div>
 
   {% include "planner/_feasibility.html" %}
 
   <div class="continue">
-    <a class="btn btn-ghost" href="{% url 'planner:goals' %}">← Back to goals</a>
-    {% if budget %}<a class="btn btn-lg" href="{% url 'planner:overview' %}">Continue →</a>{% endif %}
+    <a class="btn btn-ghost" href="{% url 'planner:goals' %}">{% translate "← Back to goals" %}</a>
+    {% if budget %}<a class="btn btn-lg" href="{% url 'planner:overview' %}">{% translate "Continue →" %}</a>{% endif %}
   </div>
 </div>
 {% endblock %}

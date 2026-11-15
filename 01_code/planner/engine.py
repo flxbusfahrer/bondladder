@@ -47,7 +47,8 @@ class Goal:
 @dataclass(frozen=True)
 class Budget:
     monthly_savings: Decimal
-    starting_capital: Decimal  # assumed to be liquid today
+    starting_capital: Decimal  # liquid today: the tracked cash balance (planner.tracking)
+    savings_anchor: date | None = None  # monthly savings fall on this day of the month (None: one month from today)
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,7 @@ class Cashflow:
     amount: Decimal  # signed: inflow > 0, outflow < 0
     label: str = ""
     certain: bool = True  # uncertain income never funds essential goals or planned payments
+    id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -114,8 +116,8 @@ def check_feasibility(goals: list[Goal], budget: Budget, cashflows: list[Cashflo
     return Feasibility(statuses, uncovered)
 
 
-def build_ladder(goals, budget, cashflows, market, prefs, profile, today):
+def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdings=()):
     """The optimizer lives in planner/optimizer.py (imported lazily: it builds on this module)."""
     from planner import optimizer
 
-    return optimizer.build_ladder(goals, budget, cashflows, market, prefs, profile, today)
+    return optimizer.build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdings)

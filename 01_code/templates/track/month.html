@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load planner_tags i18n %}
+{% block title %}{% translate "This month" %} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page track-page">
+  <h1 class="page-title">{% translate "This month" %}</h1>
+  <p class="lede">{% translate "Confirm what happened and do what your plan says now. Your plan always starts from what really happened." %}</p>
+
+  <div class="grid g3 track-stats">
+    <div class="card stat"><span>{% translate "Cash available now" %}</span><strong class="num">€{{ balance|add:pending_payouts|floatformat:"0g" }}</strong>
+      <small class="muted">{% if pending_payouts %}{% blocktranslate with a=balance|floatformat:"0g" b=pending_payouts|floatformat:"0g" %}€{{ a }} confirmed + €{{ b }} payouts to confirm{% endblocktranslate %}{% else %}{% translate "current account and call money" %}{% endif %} ·
+        <a href="{% url 'planner:budget' %}">{% translate "correct" %}</a></small></div>
+    <div class="card stat"><span>{% translate "Invested" %}</span><strong class="num">€{{ invested|floatformat:"0g" }}</strong>
+      <small class="muted">{% blocktranslate with n=holdings|length %}{{ n }} investment(s) you hold{% endblocktranslate %}</small></div>
+    <div class="card stat"><span>{% translate "To confirm" %}</span><strong class="num">{{ to_confirm }}</strong>
+      <small class="muted">{% if to_confirm %}{% translate "see below" %}{% else %}{% translate "all up to date" %}{% endif %}</small></div>
+  </div>
+
+  <section class="track-section">
+    <h2>{% translate "To confirm" %}</h2>
+    {% if not to_confirm %}<p class="muted">{% blocktranslate with x=budget.monthly_savings|floatformat:"0g" %}Nothing to confirm. Come back after your next saving date (€{{ x }} a month).{% endblocktranslate %}</p>{% endif %}
+
+    {% if saving_dates %}
+    <form method="post" action="{% url 'track:checkin' %}" class="card todo form">{% csrf_token %}
+      <div class="todo-head"><span class="todo-kind">{% translate "Monthly check-in" %}</span>
+        <h3>{% translate "Did you put your savings aside?" %}</h3></div>
+      <p class="muted">{% blocktranslate with x=budget.monthly_savings|floatformat:"0g" %}Your plan expects €{{ x }} a month. Enter what you actually moved to savings (0 if nothing); it's added to your cash balance.{% endblocktranslate %}</p>
+      <div class="checkin-rows">{% for d in saving_dates %}
+        <label class="checkin-row"><span>{{ d|date:"F Y" }} <small class="muted">({% blocktranslate with x=d|date:"d M" %}due {{ x }}{% endblocktranslate %})</small></span>
+          <span class="euro-input">€ <input type="number" name="s-{{ d|date:'Y-m-d' }}" value="{{ budget.monthly_savings|stringformat:'s' }}" min="0" step="0.01" inputmode="decimal"></span></label>
+      {% endfor %}</div>
+      <div class="form-actions"><button type="submit">{% translate "Confirm" %}</button></div>
+    </form>
+    {% endif %}
+
+    {% for c in past_cashflows %}
+    <form method="post" action="{% url 'track:settle_payment' c.pk %}" class="card todo form">{% csrf_token %}
+      <div class="todo-head"><span class="todo-kind">{% if c.direction == "in" %}{% translate "Money in" %}{% else %}{% translate "Payment" %}{% endif %} · {% blocktranslate with x=c.date|date:"d M Y" %}planned for {{ x }}{% endblocktranslate %}</span>
+        <h3>{% if c.direction == "in" %}{% blocktranslate with label=c.label %}Did “{{ label }}” arrive?{% endblocktranslate %}{% else %}{% blocktranslate with label=c.label %}Did you pay “{{ label }}”?{% endblocktranslate %}{% endif %}</h3></div>
+      <div class="settle-row">
+        <label>{% translate "Amount" %} <span class="euro-input">€ <input type="number" name="amount" value="{{ c.amount|stringformat:'s' }}" min="0" step="0.01" required></span></label>
+        <label>{% translate "On" %} <input type="date" name="date" value="{{ c.date|date:'Y-m-d' }}" required></label>
+        <button type="submit" name="happened" value="yes">{% if c.direction == "in" %}{% translate "Yes, add to my cash" %}{% else %}{% translate "Yes, take from my cash" %}{% endif %}</button>
+        <button type="submit" name="happened" value="no" class="btn-ghost" formnovalidate>{% translate "It didn't happen" %}</button>
+      </div>
+      <p class="muted small-print">{% translate "Moved to a later date?" %} <a href="{% url 'planner:budget' %}">{% translate "Delete it and add it again" %}</a> {% translate "with the new date." %}</p>
+    </form>
+    {% endfor %}
+
+    {% for h in matured %}
+    <form method="post" action="{% url 'track:holding_payout' h.pk %}" class="card todo form">{% csrf_token %}
+      <div class="todo-head"><span class="todo-kind">{% translate "Matured" %} · {{ h.maturity|date:"d M Y" }}</span>
+        <h3>{% blocktranslate with name=h.name issuer=h.issuer %}Did {{ name }} ({{ issuer }}) pay out?{% endblocktranslate %}</h3></div>
+      <p class="muted">{% blocktranslate with x=h.payout|floatformat:"2g" %}Until you confirm, your plan already counts the expected €{{ x }} as cash.{% endblocktranslate %}</p>
+      <div class="settle-row">
+        <label>{% translate "Amount received" %} <span class="euro-input">€ <input type="number" name="amount" value="{{ h.payout|stringformat:'s' }}" min="0" step="0.01" required></span></label>
+        <label>{% translate "On" %} <input type="date" name="date" value="{{ h.maturity|date:'Y-m-d' }}" required></label>
+        <button type="submit">{% translate "Confirm payout" %}</button>
+      </div>
+    </form>
+    {% endfor %}
+
+    {% for g in due_goals %}
+    <form method="post" action="{% url 'track:goal_done' g.pk %}" class="card todo form">{% csrf_token %}
+      <div class="todo-head"><span class="todo-kind">{% translate "Goal" %} · {% blocktranslate with x=g.earliest_date|date:"d M Y" %}from {{ x }}{% endblocktranslate %}</span>
+        <h3>{% blocktranslate with name=g.name %}Did you use the money for “{{ name }}”?{% endblocktranslate %}</h3></div>
+      <p class="muted">{% translate "Until then your plan keeps the money available." %}</p>
+      <div class="settle-row">
+        <label>{% translate "Amount used" %} <span class="euro-input">€ <input type="number" name="amount" value="{{ g.amount|stringformat:'s' }}" min="0" step="0.01" required></span></label>
+        <label>{% translate "On" %} <input type="date" name="date" value="{{ today|date:'Y-m-d' }}" required></label>
+        <button type="submit">{% translate "Yes, goal done" %}</button>
+        <a class="btn btn-ghost" href="{% url 'planner:goal_edit' g.pk %}">{% translate "Not yet: change the date" %}</a>
+      </div>
+    </form>
+    {% endfor %}
+  </section>
+
+  <section class="track-section">
+    <h2>{% translate "To do now" %}</h2>
+    {% if not buys and not keep %}<p class="muted">{% translate "Nothing to buy today." %} {% if upcoming %}{% translate "See what's coming up below." %}{% endif %}</p>{% endif %}
+    {% if buys %}
+    <div class="tbl flat"><table class="todo-table">
+      <thead><tr><th>{% translate "Buy" %}</th><th>{% translate "For" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">{% translate "Rate" %}</th><th>{% translate "Matures" %}</th><th></th></tr></thead>
+      <tbody>{% for b in buys %}
+        <tr><td><strong>{{ b.rung.option.provider }}</strong><br><small class="muted">{{ b.rung.quote.name }} · {{ b.rung.quote|product_type }}</small></td>
+          <td>{{ b.plan.goal.name }}</td>
+          <td class="num">€{{ b.rung.amount|floatformat:"2g" }}</td>
+          <td class="num">{{ b.rung.rate_pa|floatformat:2 }} %</td>
+          <td>{{ b.rung.maturity|date:"d M Y" }}</td>
+          <td><a class="btn btn-sm" href="{% url 'track:holding_new' %}?rung={{ b.rung.key }}">{% translate "I did this →" %}</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {% if keep %}<p class="muted small-print">{% translate "Keep in call money (no need to confirm, it counts as cash):" %}
+      {% for k in keep %}€{{ k.rung.amount|floatformat:"0g" }} · {{ k.rung.option.provider }} · {{ k.plan.goal.name }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+  </section>
+
+  {% if upcoming %}
+  <section class="track-section">
+    <h2>{% translate "Coming up" %} <small class="muted">{% translate "next 45 days" %}</small></h2>
+    <ul class="upcoming">{% for i in upcoming %}
+      <li><span class="up-date">{{ i.date|date:"d M" }}</span> <span>{{ i.label }}</span>
+        <span class="muted">{% if i.amount is not None %}€{{ i.amount|floatformat:"0g" }}{% endif %}</span></li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <section class="track-section">
+    <div class="section-head"><h2>{% translate "Your investments" %}</h2>
+      <a class="btn btn-ghost btn-sm" href="{% url 'track:holding_new' %}">{% translate "Add an investment you already have" %}</a></div>
+    {% if holdings %}
+    <div class="tbl flat"><table>
+      <thead><tr><th>{% translate "Investment" %}</th><th>{% translate "For" %}</th><th class="num">{% translate "Invested" %}</th><th class="num">{% translate "Rate" %}</th><th>{% translate "Matures" %}</th><th class="num">{% translate "Payout" %}</th></tr></thead>
+      <tbody>{% for h in holdings %}
+        <tr><td><strong>{{ h.issuer }}</strong><br><small class="muted">{{ h.name }} · {{ h.get_type_display }} · {% blocktranslate with a=h.account %}via {{ a }}{% endblocktranslate %}</small></td>
+          <td>{% if h.goal %}{{ h.goal.name }}{% elif h.cashflow %}{{ h.cashflow.label }}{% else %}<span class="muted">{% translate "no goal" %}</span>{% endif %}</td>
+          <td class="num">€{{ h.amount|floatformat:"2g" }}</td><td class="num">{{ h.rate_pa|floatformat:2 }} %</td>
+          <td>{{ h.maturity|date:"d M Y" }}</td><td class="num">€{{ h.payout|floatformat:"2g" }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">{% translate "None yet. When you buy what your plan proposes, click “I did this”: the plan then treats it as fixed." %}</p>{% endif %}
+  </section>
+
+  {% if events %}
+  <details class="card fold-card">
+    <summary><span class="fold-title">{% translate "History" %}</span><span class="fold-meta">{% blocktranslate with n=events|length d=budget.cash_set_at|date:"d M Y" %}{{ n }} confirmation(s) since {{ d }}{% endblocktranslate %}</span></summary>
+    <div class="tbl flat"><table>
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "What" %}</th><th class="num">{% translate "Cash" %}</th><th></th></tr></thead>
+      <tbody>{% for e in events %}
+        <tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.label }} <small class="muted">· {{ e.get_kind_display }}</small></td>
+          <td class="num {% if e.amount > 0 %}pos{% elif e.amount < 0 %}neg{% endif %}">{% if e.amount > 0 %}+{% elif e.amount < 0 %}−{% endif %}€{{ e.amount|abs_value|floatformat:"2g" }}</td>
+          <td><form method="post" action="{% url 'track:undo' e.pk %}" class="inline">{% csrf_token %}
+            <button type="submit" class="link">{% translate "Undo" %}</button></form></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% if older_events %}<p class="muted small-print">{% blocktranslate with d=budget.cash_set_at|date:"d M Y" %}Older confirmations are included in the amount you entered on {{ d }}.{% endblocktranslate %}</p>{% endif %}
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

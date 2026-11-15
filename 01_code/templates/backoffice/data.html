@@ -1,0 +1,57 @@
+{% extends "backoffice/base.html" %}
+{% block panel %}
+<h1 class="page-title">Product data</h1>
+<p class="muted">Products and brokers come from the CSV files in <code>03_input/products/&lt;date&gt;/</code>. The app also checks them at every start.</p>
+<div class="grid g3">
+  <div class="card">
+    <h3>Active snapshot</h3>
+    {% if snapshot %}
+    <dl class="kv">
+      <dt>As of</dt><dd>{{ snapshot.as_of|date:"d.m.Y" }} ({{ snapshot.kind }})</dd>
+      <dt>Products</dt><dd>{{ snapshot.row_count }}</dd>
+      <dt>Rows skipped</dt><dd>{{ skipped|length }}</dd>
+      <dt>Loaded</dt><dd>{{ snapshot.loaded_at|date:"d.m.Y H:i" }}</dd>
+      <dt>Panel edits</dt><dd>{{ edits }} product change{{ edits|pluralize }}</dd>
+    </dl>
+    {% else %}<p class="muted">No data loaded yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Files on disk</h3>
+    {% if disk.error %}<div class="msg error" style="margin:0">{{ disk.error }}</div>
+    {% else %}
+    <dl class="kv"><dt>Folder</dt><dd>{{ disk.folder }} ({{ disk.kind }})</dd><dt>Status</dt><dd>
+      {% if disk.state == "current" %}<span class="chip ok">Up to date</span>
+      {% elif disk.state == "blocked" %}<span class="chip bad">Blocked</span>
+      {% else %}<span class="chip warn">New files available</span>{% endif %}</dd></dl>
+    {% if disk.state == "blocked" %}<p style="font-size:14px">{{ disk.match.report.blocked }}. The previous data keeps serving. Unblocking is a manual developer step.</p>{% endif %}
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Brokers edited in panel</h3>
+    {% if locked %}<p style="font-size:14px">Kept on every import: {{ locked|join:", " }}.</p>{% else %}<p class="muted">None, all brokers follow the CSV.</p>{% endif %}
+  </div>
+</div>
+
+<div class="page-head"><h2>Reload</h2></div>
+<div class="grid g3">
+  <div class="card">
+    <h3>Reload from CSV</h3>
+    <p style="font-size:14px">Loads new files if there are any. If the files are unchanged, only the brokers are re-imported. Your product edits stay.</p>
+    <form method="post" action="{% url 'backoffice:data_reload' %}" class="once">{% csrf_token %}<button type="submit" class="btn-sm">Reload from CSV</button></form>
+  </div>
+  <div class="card">
+    <h3>Discard product edits</h3>
+    <p style="font-size:14px">Rebuilds all products from the CSV files and throws away changes made in the panel. Locked brokers are kept.</p>
+    <a class="btn btn-sm btn-ghost" href="{% url 'backoffice:data_discard' %}">Discard product edits (reload from CSV)…</a>
+  </div>
+</div>
+
+{% if blocked and blocked != disk.match %}<div class="msg warning">Last blocked snapshot: {{ blocked.as_of|date:"d.m.Y" }}, {{ blocked.report.blocked }}.</div>{% endif %}
+{% if jumps %}<div class="msg info">Yield jumps over 1 pp to review: {{ jumps|join:", " }}</div>{% endif %}
+{% if skipped %}
+<details class="bo-details"><summary>Skipped rows ({{ skipped|length }})</summary>
+<div class="tbl"><table><thead><tr><th>Product ID</th><th>Reason</th></tr></thead><tbody>
+  {% for s in skipped %}<tr><td>{{ s.product_id }}</td><td>{{ s.reason }}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+{% endblock %}

@@ -61,6 +61,7 @@ def main():
     call_command("seed")
     call_command("load_products")  # product snapshot from 03_input/products/ (skipped if unchanged)
     call_command("purge_bank_data")  # bank transactions older than 24 h
+    call_command("compile_translations", verbosity=0)  # German texts: locale_src/de.py → locale/
 
     port = next((p for p in PORTS if is_free(p)), None)
     if port is None:

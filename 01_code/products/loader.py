@@ -15,7 +15,7 @@ from django.conf import settings
 from django.db import transaction
 
 from planner import engine
-from products.models import Broker, Product, Snapshot
+from products.models import Broker, Product, Snapshot, YieldCurve
 
 PRODUCTS_DIR = Path(settings.BASE_DIR).parent / "03_input" / "products"
 SNAPSHOT_DIR = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -52,6 +52,9 @@ def source_files(folder):
     missing = [p.name for p in files.values() if not p.exists()]
     if missing:
         raise SnapshotError(f"Missing in {folder.name}: {', '.join(missing)}")
+    # Optional: €STR swap curve (sample values) for the path of floating rates.
+    if (folder / "swap_curve_estr_sample.csv").exists():
+        files["swap"] = folder / "swap_curve_estr_sample.csv"
     return ("full" if full else "demo"), files
 
 
@@ -151,8 +154,24 @@ def validate(fields, as_of, seen):
     return None
 
 
-def load_brokers(path):
+def files_hash(files):
+    """Content hash over all files of a snapshot (identifies an unchanged set of files)."""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        digest.update(name.encode() + files[name].read_bytes())
+    return digest.hexdigest()
+
+
+def folder_hash(folder):
+    return files_hash(source_files(folder)[1])
+
+
+def load_brokers(path, names=None):
+    """Upsert brokers from the CSV. Brokers edited in the admin panel (locked) are left alone."""
+    locked = set(Broker.objects.filter(locked=True).values_list("name", flat=True))
     for row in read_csv(path):
+        if row["broker"] in locked or (names is not None and row["broker"] not in names):
+            continue
         Broker.objects.update_or_create(name=row["broker"], defaults={
             "order_fee_fixed": dec(row["order_fee_fixed_eur"]) or 0, "order_fee_pct": dec(row["order_fee_pct"]) or 0,
             "order_fee_min": dec(row["order_fee_min_eur"]), "order_fee_max": dec(row["order_fee_max_eur"]),
@@ -172,15 +191,13 @@ def load(base=None, force=False):
     """Load the newest snapshot. Returns (snapshot, created)."""
     folder = latest_dir(base)
     kind, files = source_files(folder)
-    digest = hashlib.sha256()
-    for name in sorted(files):
-        digest.update(name.encode() + files[name].read_bytes())
-    content_hash = digest.hexdigest()
+    content_hash = files_hash(files)
 
     existing = Snapshot.objects.filter(content_hash=content_hash).first()
     if existing and not force:
         load_brokers(files["brokers"])
-        if not existing.is_active:
+        # A blocked snapshot stays blocked (row-count guard); the previous one keeps serving.
+        if not existing.is_active and not existing.report.get("blocked"):
             Snapshot.objects.filter(is_active=True).update(is_active=False)
             existing.is_active = True
             existing.save(update_fields=["is_active"])
@@ -194,8 +211,26 @@ def load(base=None, force=False):
              for r in read_csv(files["curve"])]
     snapshot = Snapshot.objects.create(
         as_of=as_of, kind=kind, content_hash=content_hash,
-        estr=dec(estr_rows[-1]["estr_pct"]), estr_date=day(estr_rows[-1]["date"]), curve=curve,
+        estr=dec(estr_rows[-1]["estr_pct"]), estr_date=day(estr_rows[-1]["date"]),
     )
+    # Yield curves (plan §5.4). Another country = another entry here (and its CSV in source_files).
+    YieldCurve.objects.create(
+        snapshot=snapshot, code="DE-GOV", country="DE", currency="EUR", name="German Federal securities (Bundesbank)",
+        source="Deutsche Bundesbank: yields derived from the term structure of interest rates on listed Federal "
+               "securities with annual coupon payments (BBSIS.D.I.ZAR.ZI…)",
+        as_of=as_of, quote_type="par" if "par_yield_pct" in (read_csv(files["curve"]) or [{}])[0] else "zero",
+        coupon_frequency=1, short_rate=snapshot.estr, short_rate_name="€STR", points=curve,
+    )
+    if "swap" in files:
+        rows = read_csv(files["swap"])
+        YieldCurve.objects.create(
+            snapshot=snapshot, code="EUR-OIS", country="EU", currency="EUR", name="€STR swap curve (sample values)",
+            source="Indicative €STR swap (OIS) mids from bluegamma.io, " + (rows[0]["date"] if rows else "") +
+                   "; sample values, not licensed market data",
+            as_of=day(rows[0]["date"]) if rows else as_of, quote_type="ois", coupon_frequency=1,
+            short_rate=snapshot.estr, short_rate_name="€STR",
+            points=[[float(r["maturity_years"]), float(r["rate_pct"])] for r in rows],
+        )
     seen, skipped, products = set(), [], []
     for key, schema in (("deposits", "csv"), ("call_money", "csv"), ("bunds", "csv"), ("etfs", "etf")):
         for row in read_csv(files[key]):

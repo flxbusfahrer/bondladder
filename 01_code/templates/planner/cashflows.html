@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Cash flows" %} · Zinstreppe{% endblock %}
+{% block content %}
+{% include "planner/_disclaimer.html" %}
+<div class="wrap wide page ladder-page">
+  {% include "strategy/_subnav.html" %}
+  <div class="page-head ladder-head">
+    <h1 class="page-title">{% translate "Cash flows" %}</h1>
+  </div>
+
+  {% if not ladder %}
+  <div class="card">
+    <h3>{% translate "No product data loaded" %}</h3>
+    <p class="muted">{% translate "The optimizer needs a product snapshot. Restart the app with the launcher, or run" %} <code>manage.py load_products</code>.</p>
+  </div>
+  {% else %}
+  {% for w in ladder.warnings %}<p class="msg warning">{{ w }}</p>{% endfor %}
+  <section class="card cashflows">
+    {% if ladder.free %}<p><strong>{% blocktranslate with x=ladder.free_total|floatformat:"0g" %}€{{ x }} not needed for your goals{% endblocktranslate %}</strong>
+      <span class="muted">({% for d, label, amount in ladder.free %}{{ d|date:"M Y" }} {{ label|lower }}
+      €{{ amount|floatformat:"0g" }}{% if not forloop.last %}, {% endif %}{% endfor %}). {% translate "It stays with you: add a goal or keep it as extra savings." %}</span></p>{% endif %}
+    <details class="fold" id="calendar" open>
+      <summary>{% translate "Cash-flow calendar" %} <span class="muted">({% blocktranslate with n=ladder.calendar|length %}{{ n }} entries: what to do when{% endblocktranslate %})</span></summary>
+      <div class="tbl flat scroll"><table class="calendar">
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "What happens" %}</th><th>{% translate "Source" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+        <tbody>{% for item in ladder.calendar %}
+          <tr class="cal-{{ item.kind }}"><td>{{ item.date|date:"d M Y" }}</td><td>{{ item.label }}</td>
+            <td class="cal-source">{{ item.source }}</td>
+            <td class="num">{% if item.amount is not None %}€{{ item.amount|floatformat:"2g" }}{% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    </details>
+    <details class="fold" id="ledger">
+      <summary>{% translate "Current account ledger" %} <span class="muted">({% translate "must never go below zero:" %}</span>
+        {% if ladder.ledger_ok %}<span class="chip ok">{% translate "checked" %}</span>{% else %}<span class="chip bad">{% translate "it does, see warnings" %}</span>{% endif %}<span class="muted">)</span></summary>
+      <div class="tbl flat scroll"><table>
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Entry" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+        <tbody>{% for d, label, amount, balance in ladder.ledger %}{% if amount %}
+          <tr><td>{{ d|date:"d M Y" }}</td><td>{{ label }}</td><td class="num">€{{ amount|floatformat:"2g" }}</td>
+            <td class="num">€{{ balance|floatformat:"2g" }}</td></tr>{% endif %}
+        {% endfor %}</tbody>
+      </table></div>
+    </details>
+  </section>
+  <a href="{% url 'strategy:plan' %}">{% translate "← Back to the investment plan" %}</a>
+  {% endif %}
+</div>
+{% endblock %}
