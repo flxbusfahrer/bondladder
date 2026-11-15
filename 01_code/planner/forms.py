@@ -2,7 +2,7 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from planner import engine
+from planner import curves, engine
 from planner import clock
 from planner.models import Budget, Goal, GoalBrief, Holding, LadderSettings, PlannedCashflow, TaxProfile
 
@@ -201,3 +201,93 @@ class SettleForm(forms.Form):
 
     amount = forms.DecimalField(min_value=0, max_digits=12, decimal_places=2)
     date = forms.DateField(widget=DATE)
+
+
+SHAPE_CHOICES = [("policy", _("ECB-style")), ("parallel", _("Parallel (all maturities)"))]
+SCENARIO_EVENTS = 6  # rows for moves (enough for the next ECB meetings); plus one optional curve change
+
+
+class ScenarioForm(forms.Form):
+    """A rate scenario ("Interest rate risk"): up to six moves on absolute dates, one optional change of the whole
+    curve from a date (bp per maturity), and how far bank rates follow (pass-through)."""
+
+    beta_term = forms.DecimalField(
+        label=_("Fixed deposits follow by"), min_value=0, max_value=1, max_digits=3, decimal_places=2,
+        help_text=_("Share of a move that new fixed-deposit offers pass on. Bundesbank data 2022–25: about 0.7–0.9."))
+    beta_call = forms.DecimalField(
+        label=_("Call money follows by"), min_value=0, max_value=1, max_digits=3, decimal_places=2,
+        help_text=_("Assumption: the average bank passed on only about 0.1, the best offers more. No data on best offers."))
+    curve_date = forms.DateField(label=_("Curve change from"), required=False, widget=DATE)
+
+    def __init__(self, *args, tenors=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.today = clock.today()
+        for i in range(SCENARIO_EVENTS):
+            self.fields[f"e{i}_date"] = forms.DateField(label=_("Date"), required=False, widget=DATE)
+            self.fields[f"e{i}_bp"] = forms.IntegerField(
+                label=_("Change (bp)"), required=False, min_value=-500, max_value=500,
+                widget=forms.NumberInput(attrs={"step": "5", "inputmode": "numeric"}))
+            self.fields[f"e{i}_shape"] = forms.ChoiceField(label=_("Shape"), choices=SHAPE_CHOICES, initial="policy",
+                                                           required=False)
+        self.tenors = list(tenors)  # [(key, years, label)]
+        for key, _years, label in self.tenors:
+            self.fields[f"c_{key}"] = forms.IntegerField(
+                label=label, required=False, min_value=-500, max_value=500,
+                widget=forms.NumberInput(attrs={"step": "5", "inputmode": "numeric", "placeholder": "0"}))
+
+    def rows(self):
+        return [(self[f"e{i}_date"], self[f"e{i}_bp"], self[f"e{i}_shape"]) for i in range(SCENARIO_EVENTS)]
+
+    def curve_fields(self):
+        return [(label, self[f"c_{key}"]) for key, _years, label in self.tenors]
+
+    def _check_date(self, d, field):
+        if d <= self.today:
+            self.add_error(field, _("Pick a date after today: moves up to today are in the current data."))
+        elif d > self.today.replace(year=self.today.year + 10):
+            self.add_error(field, _("At most 10 years ahead."))
+
+    def clean(self):
+        data = super().clean()
+        for i in range(SCENARIO_EVENTS):
+            d, bp = data.get(f"e{i}_date"), data.get(f"e{i}_bp")
+            if d and bp is None:
+                self.add_error(f"e{i}_bp", _("Enter the change in basis points."))
+            elif bp and not d:
+                self.add_error(f"e{i}_date", _("Enter the date of this move."))
+            elif d:
+                self._check_date(d, f"e{i}_date")
+        deltas = [data.get(f"c_{key}") for key, _y, _l in self.tenors]
+        if any(deltas) and not data.get("curve_date"):
+            self.add_error("curve_date", _("Enter the date from which the changed curve holds."))
+        elif data.get("curve_date"):
+            self._check_date(data["curve_date"], "curve_date")
+        return data
+
+    def scenario(self):
+        """The JSON stored in LadderSettings.rate_scenario (not applied yet)."""
+        d = self.cleaned_data
+        events = [{"date": d[f"e{i}_date"].isoformat(), "shape": d[f"e{i}_shape"] or "policy", "bp": d[f"e{i}_bp"]}
+                  for i in range(SCENARIO_EVENTS) if d.get(f"e{i}_date") and d.get(f"e{i}_bp")]
+        deltas = [[years, d.get(f"c_{key}") or 0] for key, years, _l in self.tenors]
+        if d.get("curve_date") and any(b for _, b in deltas):
+            events.append({"date": d["curve_date"].isoformat(), "shape": "curve", "deltas": deltas})
+        events.sort(key=lambda e: e["date"])
+        return {"events": events, "beta_term": float(d["beta_term"]), "beta_call": float(d["beta_call"]),
+                "applied": False}
+
+    @staticmethod
+    def initial_from(data, tenors):
+        data = data or {}
+        out = {"beta_term": data.get("beta_term", curves.BETA_TERM_DEFAULT),
+               "beta_call": data.get("beta_call", curves.BETA_CALL_DEFAULT)}
+        moves = [e for e in data.get("events", []) if e.get("shape") != "curve"]
+        for i, e in enumerate(moves[:SCENARIO_EVENTS]):
+            out.update({f"e{i}_date": e["date"], f"e{i}_bp": e.get("bp"), f"e{i}_shape": e.get("shape", "policy")})
+        curve = next((e for e in data.get("events", []) if e.get("shape") == "curve"), None)
+        if curve:
+            out["curve_date"] = curve["date"]
+            by_t = {float(t): b for t, b in curve.get("deltas", [])}
+            for key, years, _l in tenors:
+                out[f"c_{key}"] = by_t.get(float(years)) or None
+        return out

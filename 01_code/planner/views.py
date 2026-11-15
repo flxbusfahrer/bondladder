@@ -266,8 +266,8 @@ def universe(request):
 
 def _rate_comparison(user):
     """Both rate assumptions side by side (each run is cached), so the choice is concrete."""
-    a = ladder_service.build_for(user, rate_assumption="constant")
-    b = ladder_service.build_for(user, rate_assumption="forward")
+    a = ladder_service.build_for(user, rate_assumption="constant", scenario=False)
+    b = ladder_service.build_for(user, rate_assumption="forward", scenario=False)
     if a is None or b is None:
         return None
 
@@ -351,7 +351,7 @@ def ladder(request):
     context = {"tab": "plan", "ladder": result, "universe": _universe_summary(request.user)}
     if result is not None:
         today = clock.today()
-        context["flows"] = [(plan, ladder_view.goal_flow(plan, today, result.rate_assumption), f"flow-{plan.key}")
+        context["flows"] = [(plan, ladder_view.goal_flow(plan, today, result.text_mode), f"flow-{plan.key}")
                             for plan in result.reserves + result.goals]
         my_fsa = dict(UserBroker.objects.filter(user=request.user).values_list("broker__name", "current_fsa"))
         this_year = clock.today().year

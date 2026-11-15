@@ -1,4 +1,4 @@
-"""The "This month" page: confirm what happened, do what the plan says now, see what's coming (planner.tracking)."""
+"""The "Track goals" page: confirm what happened, do what the plan says now, see what's coming (planner.tracking)."""
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
@@ -43,6 +43,7 @@ def month(request):
         "holdings": holdings, "invested": sum((h.amount for h in holdings), Decimal("0")),
         "events": list(tracking.events_since(user, budget)[:30]),
         "older_events": CashEvent.objects.filter(user=user, created_at__lt=budget.cash_set_at).exists(),
+        "scenario": bool(ladder and ladder.scenario),
     }
     context["to_confirm"] = (len(context["saving_dates"]) + len(context["past_cashflows"]) + len(matured)
                              + len(context["due_goals"]))

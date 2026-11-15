@@ -1,7 +1,7 @@
 """Plan → do → track: what actually happened, and what the plan therefore starts from.
 
 The cash balance (current account + call money) is the amount the user last entered on the budget page
-plus every confirmed CashEvent since then. Confirmations come from the "This month" page:
+plus every confirmed CashEvent since then. Confirmations come from the "Track goals" page:
 - monthly check-in: did you put your savings aside? (one per saving date since the amount was entered)
 - planned payments whose date has passed: did they happen, and how much? (they no longer count as planned)
 - investments bought ("I did this" on a proposal, or entered by hand) and paid out at maturity
@@ -56,7 +56,7 @@ def cash_available(user, today, budget=None):
 def engine_inputs(user, today):
     """(goals, budget, cashflows, holdings) for the optimizer, from the tracked position.
 
-    - goals: active ones; a goal whose earliest date has passed is due today (until confirmed on "This month");
+    - goals: active ones; a goal whose earliest date has passed is due today (until confirmed on "Track goals");
     - budget: the available cash, monthly savings from the next saving date after the last cash entry;
     - cashflows: planned payments that are still ahead (past ones are asked about instead of counted again);
     - holdings: open investments that haven't matured yet (matured ones are counted as cash).

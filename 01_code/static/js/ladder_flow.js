@@ -177,16 +177,25 @@
     // Bars last, so they sit on top of the links.
     rungs.forEach(function (r) {
       var color = COLORS[r.type] || COLORS.current;
-      var g = el("g", { class: "bar" + (r.status === "planned" ? " planned" : ""), tabindex: 0, role: "button",
-        "aria-label": r.typeLabel + " at " + r.provider + ", " + eur(r.amount) + ", " + r.start + " to " + r.end
-          + (r.status === "planned" ? " (planned)" : "") }, svg);
+      var held = r.status === "held";
+      var g = el("g", { class: "bar" + (r.status === "planned" ? " planned" : "") + (held ? " held" : ""), tabindex: 0,
+        role: "button", "aria-label": r.typeLabel + " at " + r.provider + ", " + eur(r.amount) + ", " + r.start + " to "
+          + r.end + (r.status === "planned" ? " (planned)" : "") + (held ? " (done: you made this investment)" : "") }, svg);
       el("rect", { x: r._xs, y: r._y, width: r._xe - r._xs, height: BAR_H, rx: 4,
         fill: r.status === "planned" ? "url(#hatch-" + data.key + "-" + (COLORS[r.type] ? r.type : "current") + ")" : color,
         class: "bar-rect" }, g);
       el("title", {}, g).textContent = r.typeLabel + " · " + r.provider + " · " + eur2(r.amount) + " → " + eur2(r.value)
-        + " · " + r.rate + " % p.a." + (r.status === "planned" ? " · planned at today's rates" : "");
+        + " · " + r.rate + " % p.a." + (r.status === "planned" ? " · planned at today's rates" : "")
+        + (held ? " · ✓ done: you made this investment (Track goals)" : "");
+      // A recorded investment gets a green check at the start of its bar; the label moves right to make room.
+      var checkW = 0;
+      if (held) {
+        checkW = 18;
+        el("circle", { cx: r._xs + 10, cy: r._y + BAR_H / 2, r: 8, class: "held-check" }, g);
+        el("path", { d: "M" + (r._xs + 6) + " " + (r._y + BAR_H / 2) + " l3 3 l5 -6", class: "held-tick" }, g);
+      }
       // Labels: the first bar of a row says what it is; follow-up bars only if their name fits inside.
-      var widthPx = r._xe - r._xs, CH = 6.6;
+      var widthPx = r._xe - r._xs - checkW, CH = 6.6;
       var full = eur(r.amount) + " · " + r.typeLabel + " · " + r.provider;
       var short = eur(r.amount) + " · " + r.provider;
       var text = null, inside = true, before = false;
@@ -198,7 +207,7 @@
         text = r.provider;
       }
       if (text) {
-        var t = el("text", { x: inside ? r._xs + 8 : r._xs - 6, y: r._y + 15, "text-anchor": before ? "end" : "start",
+        var t = el("text", { x: inside ? r._xs + 8 + checkW : r._xs - 6, y: r._y + 15, "text-anchor": before ? "end" : "start",
           class: "bar-label" + (inside ? " inside" : "") }, g);
         t.textContent = text;
       }
@@ -233,6 +242,11 @@
       html("i", null, "swatch hatched", item);
       item.appendChild(document.createTextNode(data.rateMode === "forward" ? "Planned (at forward rates)" : "Planned (at today's rates)"));
     }
+    if (rungs.some(function (r) { return r.status === "held"; })) {
+      var done = html("span", null, "legend-item", box);
+      html("i", "✓", "swatch held-swatch", done);
+      done.appendChild(document.createTextNode("Done (recorded under Track goals)"));
+    }
     var hint = html("span", "Click a bar for details and alternatives", "legend-hint", box);
     hint.setAttribute("aria-hidden", "true");
   }
@@ -259,7 +273,7 @@
     panel.hidden = false;
     var head = html("div", null, "detail-head", panel);
     html("h4", r.typeLabel + " · " + r.provider, null, head);
-    if (r.doneUrl) {  // a purchase due now: record it once done (This month → portfolio)
+    if (r.doneUrl) {  // a purchase due now: record it once done (Track goals → portfolio)
       var done = html("a", "I did this →", "btn btn-sm done-link", head);
       done.href = r.doneUrl;
     }

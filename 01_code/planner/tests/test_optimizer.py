@@ -519,9 +519,16 @@ class RateAssumptionTests(TestCase):
         g = goal(amount=10000, earliest=date(2029, 6, 1))
         a = run([g], market(*ALL), Preferences(hurdle=0))
         b = run([g], market(*ALL), Preferences(hurdle=0, rate_assumption="forward"))
-        firm = lambda l: {(r.quote.id, round(r.option.valuation.yield_used, 6)) for r in l.rungs
+        firm = lambda l: {r.quote.id: round(r.option.valuation.yield_used, 6) for r in l.rungs
                           if r.firm and r.quote and r.quote.type in (FIXED_DEPOSIT, BUND)}
-        self.assertEqual(firm(a), firm(b))
+        # Bought today = today's quote in both modes. (Which product is bought today may differ: the two-stage
+        # valuation counts the re-investment of an early payout at the rates each assumption expects.)
+        for ladder in (a, b):
+            for r in ladder.rungs:
+                if r.firm and r.quote and r.quote.type == FIXED_DEPOSIT:
+                    self.assertEqual(r.option.valuation.yield_used, r.quote.yield_pa)
+        for k in firm(a).keys() & firm(b).keys():
+            self.assertEqual(firm(a)[k], firm(b)[k])
         # Floating parts (parked payouts, call money) differ: goals are sized to the target, so the money needed does.
         needed = lambda l: sum(r.amount for r in l.rungs if r.tranche.kind != "reinvest")
         self.assertNotAlmostEqual(needed(a), needed(b), places=0)
@@ -617,3 +624,42 @@ class CallMoneyGuaranteeTests(TestCase):
                          brokers=()), Preferences(hurdle=0, rate_assumption=mode), capital=8000)
             first = ladder.goals[0].rungs[0]
             self.assertEqual(first.quote.id, "fd36", mode)
+
+
+class AccountSetTests(TestCase):
+    """New accounts are decided for the whole plan, not by whichever goal is decided first."""
+
+    def greedy(self, goals, m, prefs, **kw):
+        from planner import optimizer
+        budget = engine.Budget(D(kw.get("monthly", 0)), D(kw.get("capital", 20000)))
+        plans, planner, free = optimizer._simulate(goals, budget, list(kw.get("cashflows", ())), m, prefs,
+                                                   tax.TaxProfile(), TODAY, {}, fast=True)
+        optimizer._finish(plans, planner, free, m, prefs, tax.TaxProfile(), TODAY, fast=True)
+        return optimizer.plan_net(plans, free) - prefs.hurdle * len(optimizer.used_accounts(plans, prefs))
+
+    def final(self, goals, m, prefs, **kw):
+        from planner import optimizer
+        ladder = run(goals, m, prefs, monthly=kw.get("monthly", 0), capital=kw.get("capital", 20000),
+                     cashflows=kw.get("cashflows", ()))
+        plans = ladder.goals + ladder.reserves
+        return optimizer.plan_net(plans, ladder.free) - prefs.hurdle * len(ladder.accounts_new), ladder
+
+    def test_never_worse_than_the_greedy_order(self):
+        cases = [
+            ([goal(liquidity=LIQUID, earliest=None, amount=2000, gid=1), goal("Car", 8000, date(2029, 6, 1),
+                                                                             SEMI_LIQUID, 2, gid=2)], {}),
+            ([goal("Trip", 900, date(2027, 6, 1), gid=1), goal("Flat", 15000, date(2029, 9, 1), gid=2)], {"monthly": 400}),
+            ([goal(liquidity=LIQUID, earliest=None, amount=3000, gid=1), goal("MSc", 9000, date(2028, 9, 1), gid=2)],
+             {"monthly": 300, "capital": 5000}),
+        ]
+        for goals, kw in cases:
+            for prefs in (Preferences(), Preferences(hurdle=60)):
+                score, ladder = self.final(goals, market(*ALL), prefs, **kw)
+                self.assertGreaterEqual(score, self.greedy(goals, market(*ALL), prefs, **kw) - 1.0)
+
+    def test_accounts_used_are_reported_and_respect_the_cap(self):
+        g = [goal(liquidity=LIQUID, earliest=None, amount=2000, gid=1), goal("Car", 8000, date(2029, 6, 1), gid=2)]
+        ladder = run(g, market(*ALL), Preferences(max_accounts=1))
+        self.assertLessEqual(len(ladder.accounts_new), 1)
+        used = {r.option.account for r in ladder.rungs if r.quote is not None}
+        self.assertTrue(set(ladder.accounts_new) <= used)

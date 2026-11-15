@@ -43,7 +43,7 @@ Investment plan and Settings & taxes (`/strategy/…`). The old `/plan/ladder/`,
 `/plan/how-we-rank/` links redirect (GET only). The account button top right opens a small menu with your details,
 the appearance (System / Light / Dark, saved in the browser) and Log out.
 
-Tracking (**This month**, `/this-month/`): the plan starts from what actually happened.
+Tracking (**Track goals**, `/track/`): the plan starts from what actually happened.
 - **Cash balance** = the "money available now" entered on the budget page plus every confirmed event since then
   (entering a new amount there replaces it).
 - **Monthly check-in**: one question per saving date since the amount was entered ("€500 put aside?").

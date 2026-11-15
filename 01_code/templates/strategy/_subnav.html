@@ -3,6 +3,7 @@
     <li><a href="{% url 'strategy:universe' %}"{% if tab == "universe" %} aria-current="page"{% endif %}>{% translate "Investment universe" %}</a></li>
     <li><a href="{% url 'strategy:plan' %}"{% if tab == "plan" %} aria-current="page"{% endif %}>{% translate "Investment plan" %}</a></li>
     <li><a href="{% url 'strategy:cashflows' %}"{% if tab == "cashflows" %} aria-current="page"{% endif %}>{% translate "Cash flows" %}</a></li>
+    <li><a href="{% url 'strategy:rate_risk' %}"{% if tab == "rate_risk" %} aria-current="page"{% endif %}>{% translate "Interest rate risk" %}</a></li>
     <li><a href="{% url 'strategy:settings' %}"{% if tab == "settings" %} aria-current="page"{% endif %}>{% translate "Settings & taxes" %}</a></li>
   </ul>
   <a class="subnav-aside" href="{% url 'strategy:how_we_rank' %}"{% if tab == "how" %} aria-current="page"{% endif %}>{% translate "How we rank" %}</a>

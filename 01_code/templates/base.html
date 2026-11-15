@@ -25,7 +25,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'planner:start' %}" {% if app == "planner" %}class="active" aria-current="page"{% endif %}>{% translate "My goals" %}</a>
         <a href="{% url 'strategy:start' %}" {% if app == "strategy" %}class="active" aria-current="page"{% endif %}>{% translate "Investment strategy" %}</a>
-        <a href="{% url 'track:month' %}" {% if app == "track" %}class="active" aria-current="page"{% endif %}>{% translate "This month" %}{% if todo_count %} <span class="nav-badge" aria-label="{% blocktranslate with n=todo_count %}{{ n }} to confirm{% endblocktranslate %}">{{ todo_count }}</span>{% endif %}</a>
+        <a href="{% url 'track:month' %}" {% if app == "track" %}class="active" aria-current="page"{% endif %}>{% translate "Track goals" %}{% if todo_count %} <span class="nav-badge" aria-label="{% blocktranslate with n=todo_count %}{{ n }} to confirm{% endblocktranslate %}">{{ todo_count }}</span>{% endif %}</a>
         {% if user.is_advertiser %}<a href="{% url 'ads:dashboard' %}" {% if app == "ads" %}class="active"{% endif %}>{% translate "Advertiser portal" %}</a>{% endif %}
         {% if user.is_superuser %}<a href="{% url 'backoffice:dashboard' %}" {% if app == "backoffice" %}class="active"{% endif %}>{% translate "Admin panel" %}</a>
         {% elif user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}

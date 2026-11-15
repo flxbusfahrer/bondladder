@@ -1,0 +1,55 @@
+{% load i18n planner_tags l10n %}{# Building blocks: per goal, the products of today's plan and of the plan for the path, kept / out / in / changed. #}
+<div class="rr-blocks">
+  <div class="rr-blocks-legend">
+    <span class="lg st-out">{% translate "drops out" %}</span>
+    <span class="lg st-in">{% translate "comes in" %}</span>
+    <span class="lg st-changed">{% translate "changes" %}</span>
+    <span class="lg st-kept">{% translate "stays" %}</span>
+    <span class="lg lg-planned">{% translate "planned for later (hatched)" %}</span>
+  </div>
+  <div class="rr-types-legend">
+    <span><i class="ty t-call_money"></i>{% translate "Call money" %}</span>
+    <span><i class="ty t-fixed_deposit"></i>{% translate "Fixed deposit" %}</span>
+    <span><i class="ty t-bund"></i>{% translate "Bund" %}</span>
+    <span><i class="ty t-tm_etf"></i>{% translate "Target-maturity ETF" %}</span>
+    <span><i class="ty t-mm_etf"></i>{% translate "Money-market ETF" %}</span>
+  </div>
+  {% for g in b.goals %}
+  <article class="rr-goal{% if g.same %} same{% endif %}">
+    <header class="rr-goal-head">
+      <h3>{{ g.goal }}</h3>
+      {% if g.same %}<span class="rr-tally muted">{% translate "no change" %}</span>
+      {% else %}<span class="rr-tally">{% if g.changes.out %}<b class="t-out">−{{ g.changes.out }}</b> {% translate "out" %}{% endif %}
+        {% if g.changes.in %}<b class="t-in">+{{ g.changes.in }}</b> {% translate "in" %}{% endif %}
+        {% if g.changes.changed %}<b class="t-changed">~{{ g.changes.changed }}</b> {% translate "changed" %}{% endif %}</span>{% endif %}
+    </header>
+    {% if not g.same %}
+    {% localize off %}
+    {% for lane in g.lanes %}
+    <div class="rr-lane">
+      <span class="rr-lane-label">{% if lane.name == "current" %}{% translate "Your plan today" %}{% else %}{% translate "Plan for the path" %}{% endif %}</span>
+      <div class="rr-track" style="--rows: {{ lane.rows }}">
+        {% for t in b.ticks %}<span class="rr-tick" style="left: {{ t.pos }}%"></span>{% endfor %}
+        {% if g.due_pos is not None %}<span class="rr-due" style="left: {{ g.due_pos }}%" title="{{ g.goal }} · {{ g.due|date:'d M Y' }}"></span>{% endif %}
+        {% for blk in lane.blocks %}
+        <div class="blk t-{{ blk.type }} st-{{ blk.status }}{% if blk.planned %} planned{% endif %}" style="left: {{ blk.left }}%; width: {{ blk.width }}%; --row: {{ blk.row }}"
+             title="{{ blk.label }} · €{{ blk.total|floatformat:'0' }} · {{ blk.start|date:'M Y' }} – {{ blk.end|date:'M Y' }}{% if blk.rate_lo %} · {{ blk.rate_lo|floatformat:2 }}{% if blk.rate_hi|floatformat:2 != blk.rate_lo|floatformat:2 %}–{{ blk.rate_hi|floatformat:2 }}{% endif %} %{% endif %}">
+          {% if blk.status == "out" %}<span class="blk-tag">−</span>{% elif blk.status == "in" %}<span class="blk-tag">+</span>{% elif blk.status == "changed" %}<span class="blk-tag">~</span>{% endif %}
+          {% if blk.width >= 7 %}<span class="blk-text">€{{ blk.total|floatformat:"0g" }} · {{ blk.label }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <div class="rr-axis">{% for t in b.ticks %}<span style="left: {{ t.pos }}%">{{ t.label }}</span>{% endfor %}</div>
+    {% endlocalize %}
+    <ul class="rr-delta">
+      {% for blk in g.out %}<li class="d-out"><b>−</b><i class="ty t-{{ blk.type }}" title="{{ blk.type_label }}"></i> {{ blk.label }} <span class="muted">€{{ blk.total|floatformat:"0g" }} · {{ blk.start|date:"M Y" }} – {{ blk.end|date:"M Y" }}{% if blk.n > 1 %} · {% blocktranslate with n=blk.n %}{{ n }} purchases{% endblocktranslate %}{% endif %}</span></li>{% endfor %}
+      {% for blk in g.in %}<li class="d-in"><b>+</b><i class="ty t-{{ blk.type }}" title="{{ blk.type_label }}"></i> {{ blk.label }} <span class="muted">€{{ blk.total|floatformat:"0g" }} · {{ blk.start|date:"M Y" }} – {{ blk.end|date:"M Y" }}{% if blk.n > 1 %} · {% blocktranslate with n=blk.n %}{{ n }} purchases{% endblocktranslate %}{% endif %}{% if blk.today %} · <strong>{% translate "starts today" %}</strong>{% endif %}</span></li>{% endfor %}
+      {% for blk in g.changed %}<li class="d-changed"><b>~</b><i class="ty t-{{ blk.type }}" title="{{ blk.type_label }}"></i> {{ blk.label }} <span class="muted">€{{ blk.total|floatformat:"0g" }} → €{{ blk.other.total|floatformat:"0g" }}{% if blk.start|date:"Ym" != blk.other.start|date:"Ym" %} · {% blocktranslate with a=blk.start|date:"M Y" b=blk.other.start|date:"M Y" %}from {{ a }} → {{ b }}{% endblocktranslate %}{% endif %}</span></li>{% endfor %}
+      {% for blk in g.kept %}<li class="d-kept"><b>=</b><i class="ty t-{{ blk.type }}" title="{{ blk.type_label }}"></i> {{ blk.label }} <span class="muted">€{{ blk.total|floatformat:"0g" }} · {{ blk.start|date:"M Y" }} – {{ blk.end|date:"M Y" }} · {% translate "stays" %}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>

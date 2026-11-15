@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load planner_tags i18n %}
-{% block title %}{% translate "This month" %} · Zinstreppe{% endblock %}
+{% block title %}{% translate "Track goals" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page track-page">
-  <h1 class="page-title">{% translate "This month" %}</h1>
+  <h1 class="page-title">{% translate "Track goals" %}</h1>
   <p class="lede">{% translate "Confirm what happened and do what your plan says now. Your plan always starts from what really happened." %}</p>
+  {% if scenario %}<p class="advice-note">{% translate "Your plan follows <strong>your rate scenario</strong> (your assumption, not a forecast)." %} <a href="{% url 'strategy:rate_risk' %}">{% translate "See or revert" %}</a></p>{% endif %}
 
   <div class="grid g3 track-stats">
     <div class="card stat"><span>{% translate "Cash available now" %}</span><strong class="num">€{{ balance|add:pending_payouts|floatformat:"0g" }}</strong>

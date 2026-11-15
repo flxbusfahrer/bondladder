@@ -297,7 +297,8 @@ def bund_yield_at(quote, start, ctx):
         return quote.yield_pa
     rates = ctx.curve
     if rates.mode == curves.FORWARD and rates.today is not None and quote.price:
-        return bund_forward_yield(quote, start, ctx) + rates.user_forward_premium(start, quote.maturity)
+        y = bund_forward_yield(quote, start, ctx) + rates.user_forward_premium(start, quote.maturity)
+        return y + rates.overlay_pp(start, quote.maturity, y)  # the rate scenario on top (shift() has it built in)
     return quote.yield_pa + rates.shift(quote.maturity, ctx.today, start)
 
 

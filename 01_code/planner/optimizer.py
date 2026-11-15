@@ -205,6 +205,8 @@ class Preferences:
     rate_assumption: str = "constant"
     custom_curve: tuple = ()  # the user's edited curve (same convention as Market.curve); () = official
     custom_short_rate: float | None = None  # the user's overnight rate (%), None = official
+    # A rate scenario on top of the assumption (planner.curves.Overlay, "Interest rate risk"); None = none.
+    scenario: curves.Overlay | None = None
 
 
 def rate_model(market, prefs, today):
@@ -215,7 +217,8 @@ def rate_model(market, prefs, today):
         short = prefs.custom_short_rate if prefs.custom_short_rate is not None else market.estr
         user = curves.fit_curve(prefs.custom_curve, market.curve_type, market.curve_freq, short)
     floating = curves.fit_curve(market.float_curve, "ois", 1, market.estr) if market.float_curve else None
-    return curves.RateModel(official, user, prefs.rate_assumption, today, floating=floating)
+    overlay = prefs.scenario.after(today) if prefs.scenario is not None else curves.NO_OVERLAY
+    return curves.RateModel(official, user, prefs.rate_assumption, today, floating=floating, overlay=overlay)
 
 
 def is_broker_cash(q):
@@ -295,6 +298,9 @@ class Option:
     account: str
     new_account: bool
     tax: float = 0.0  # extra tax this option causes in the ladder's year context
+    # Two-stage valuation (ranking only): what re-investing the payout in the best fixed-rate product until the goal
+    # date adds after tax, compared with parking it in call money (the valuation's assumption).
+    reinvest: float = 0.0
 
     @property
     def end_value(self):
@@ -303,6 +309,11 @@ class Option:
     @property
     def after_tax(self):
         return self.end_value - self.tax
+
+    @property
+    def score(self):
+        """What the ranking compares: value after fees and tax on the goal date, incl. the expected re-investment."""
+        return self.after_tax + self.reinvest
 
     @property
     def type(self):
@@ -434,6 +445,11 @@ class GoalPlan:
         return [r for r in self.rungs if r.reinvested_into is None]
 
     @property
+    def held_count(self):
+        """Investments for this goal the user already made (recorded under "Track goals")."""
+        return sum(1 for r in self.rungs if r.held)
+
+    @property
     def invested(self):
         """Money put in from outside (capital, savings, income, earlier purchases); re-investments excluded."""
         return sum(r.amount for r in self.rungs if r.tranche.kind != "reinvest")
@@ -479,6 +495,12 @@ class Ladder:
     considered: int = 0
     rate_assumption: str = "constant"  # rates for future investments: constant or forward
     curve_custom: bool = False  # an edited yield curve was used
+    scenario: bool = False  # a rate scenario (planner.rate_risk) applies on top of the assumption
+
+    @property
+    def text_mode(self):
+        """Rate basis for texts (planned_basis): the assumption, or "scenario"."""
+        return SCENARIO if self.scenario else self.rate_assumption
 
     @property
     def all_on_track(self):
@@ -516,10 +538,14 @@ class Ladder:
 # --- the planner -------------------------------------------------------------------------------
 
 class _Planner:
-    def __init__(self, market, prefs, profile, today, cash_rate_hint=0.0):
+    def __init__(self, market, prefs, profile, today, cash_rate_hint=0.0, preopened=(), closed=False):
         self.market, self.prefs, self.profile, self.today = market, prefs, profile, today
         self.curve = rate_model(market, prefs, today)
-        self.opened = []
+        # Accounts the plan opens anyway (found in an earlier pass, see build_ladder): they count as existing from the
+        # start, so the new-account hurdle doesn't depend on which goal happens to be decided first.
+        self.opened = list(preopened)
+        self.closed = closed  # no new accounts beyond `preopened` (the account set is decided for the whole plan)
+        self.rejected = defaultdict(float)  # new accounts the hurdle turned down: account -> summed gain (candidates)
         self.held_accounts = set()  # accounts of investments the user already holds
         self.balances = defaultdict(list)  # insurance/cap key -> [(start, end, amount)]
         self.income_by_year = defaultdict(float)  # committed taxable income (for after-tax ranking)
@@ -534,6 +560,7 @@ class _Planner:
         self.considered = len(self.quotes)
         self.cash = val.Cash(0.0, "Call money", True)
         self.parking_quote = None
+        self._reinvest_cache = {}
         self.update_parking()
 
     # accounts
@@ -542,6 +569,8 @@ class _Planner:
         return set(self.prefs.my_brokers) | set(self.opened) | self.held_accounts | {CURRENT_ACCOUNT}
 
     def can_open(self):
+        if self.closed:
+            return False
         cap = self.prefs.max_accounts
         return cap is None or len(set(self.prefs.my_brokers) | set(self.opened)) < cap
 
@@ -710,13 +739,52 @@ class _Planner:
             out.append(Option(q, b, amount, start, end, v, account, account not in self.existing))
         for o in out:
             o.tax = tax.incremental_by_year(self.income_by_year, o.valuation.events, self.profile)
+            if not guarantee and goal.earliest_date is not None:
+                o.reinvest = self.reinvest_uplift(o, end, types)
         return out, len(shortlist)
+
+    def _reinvest_growth(self, release, end, types, principal):
+        """Best growth factor from `release` to `end` for a payout re-invested in a fixed-rate product (quick
+        valuation at the rates assumed for `release`), at least call money (parking). Cached per date pair."""
+        key = (release, end, types, round(principal, -2))
+        if key not in self._reinvest_cache:
+            best = self.cash.growth(release, end)
+            for q in self.quotes:
+                if q.type not in types or q.type not in (FIXED_DEPOSIT, BUND, TM_ETF):
+                    continue
+                if not self.quote_ok(q, release, end, principal):
+                    continue
+                brokers = self._brokers_for(q, principal) if q.is_security else [None]
+                for b in brokers[:1]:
+                    best = max(best, self.quick_value(q, principal, release, end, b) / principal)
+            self._reinvest_cache[key] = best
+        return self._reinvest_cache[key]
+
+    def reinvest_uplift(self, option, end, types):
+        """Two-stage valuation: a payout that comes back at least REINVEST_GAP_DAYS before the goal date is
+        re-invested in the simulation, so the ranking counts the best fixed-rate re-investment instead of call
+        money. Approximation: one re-investment, quick valuation, tax at the user's marginal position."""
+        v = option.valuation
+        if option.quote is None or option.type in (CALL_MONEY, MM_ETF) or v.maturity is None:
+            return 0.0
+        release = val.add_business_days(v.maturity, 2)
+        principal = v.value_at_maturity
+        if (end - release).days < REINVEST_GAP_DAYS or principal <= 0:
+            return 0.0
+        extra = principal * (self._reinvest_growth(release, end, types, principal) - self.cash.growth(v.maturity, end))
+        if extra <= 0.005:
+            return 0.0
+        income = dict(self.income_by_year)
+        for e in v.events:
+            income[e.date.year] = income.get(e.date.year, 0.0) + e.amount
+        return extra - tax.incremental_by_year(income, [tax.IncomeEvent(end, extra, "", True, "", "interest")],
+                                               self.profile)
 
     @staticmethod
     def rank_key(o):
         q = o.quote
         return (
-            -round(o.after_tax, 2),
+            -round(o.score, 2),
             notch(q.rating or q.avg_rating) if q else 99,
             o.new_account,
             not (q and q.tax_auto == "yes"),
@@ -732,8 +800,10 @@ class _Planner:
         best_existing = existing[0] if existing else None
         best_new = new[0] if new else None
         chosen = best_existing
-        if best_new and (best_existing is None or best_new.after_tax - best_existing.after_tax >= self.prefs.hurdle):
+        if best_new and (best_existing is None or best_new.score - best_existing.score >= self.prefs.hurdle):
             chosen = best_new
+        elif best_new and best_existing and best_new.score > best_existing.score:
+            self.rejected[best_new.account] += best_new.score - best_existing.score
         return chosen, ranked, best_existing, best_new, considered
 
     def park(self, start, end, amount, source):
@@ -772,7 +842,10 @@ def _types_for(goal, start, due, prefs_min_rung, amount, is_reserve):
 def _why(chosen, ranked, best_existing, best_new, end, prefs, considered):
     parts = [f"Highest value after fees and tax on {end:%d %b %Y} among {considered} options in our data: "
              f"€{chosen.end_value:,.2f} from €{chosen.amount:,.2f} (€{chosen.after_tax:,.2f} after tax)."]
-    gain = best_new.after_tax - best_existing.after_tax if best_new and best_existing else 0
+    if chosen.reinvest > 0.005:
+        parts.append(f"Includes about €{chosen.reinvest:,.2f} from re-investing the payout at a fixed rate until "
+                     f"the goal date (instead of call money).")
+    gain = best_new.score - best_existing.score if best_new and best_existing else 0
     if chosen is best_existing and best_new is not None and gain > 0.005:
         parts.append(f"A new account ({best_new.account}) would add only €{gain:,.2f}, below your €{prefs.hurdle:,.0f} hurdle.")
     return " ".join(parts)
@@ -785,7 +858,7 @@ def _alternatives(chosen, ranked, best_existing, best_new, prefs, can_open):
         if o.quote is None or o.quote.id in seen:
             continue
         seen.add(o.quote.id)
-        diff = o.after_tax - chosen.after_tax
+        diff = o.score - chosen.score  # incl. the expected re-investment (two-stage valuation)
         equal = abs(diff) / max(chosen.amount, 1) / years_ * 100 < PRACTICALLY_EQUAL_PP
         if diff > 0.005 and o.new_account and not can_open:
             reason = "your account limit is reached"
@@ -809,7 +882,12 @@ def _alternatives(chosen, ranked, best_existing, best_new, prefs, can_open):
     return top
 
 
+SCENARIO = "scenario"  # pseudo mode for texts: a rate scenario applies on top of the assumption
+
+
 def planned_basis(mode):
+    if mode == SCENARIO:
+        return "at your rate scenario's rates"
     return "at forward rates" if mode == "forward" else "at today's rates"
 
 
@@ -904,8 +982,8 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
 # --- simulation --------------------------------------------------------------------------------
 
 def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, extra_monthly=0.0, fast=False,
-              holdings=()):
-    planner = _Planner(market, prefs, profile, today)
+              holdings=(), accounts=(), closed=False):
+    planner = _Planner(market, prefs, profile, today, preopened=accounts, closed=closed)
     reserves = [Goal(name=c.label or "Planned payment", amount=-c.amount, earliest_date=c.date, target_date=c.date,
                      liquidity=LIQUID, priority=0, id=getattr(c, "id", None)) for c in cashflows if c.amount < 0]
     plans = []
@@ -1161,7 +1239,7 @@ def _finish(plans, planner, free, market, prefs, profile, today, fast=False):
         return report
     for plan in plans:
         for rung in plan.rungs:
-            rung.badges = _badges(rung, plan.goal, planner.curve.mode)
+            rung.badges = _badges(rung, plan.goal, SCENARIO if planner.curve.scenario else planner.curve.mode)
             if rung.held:
                 continue  # already bought: no price risk model or broker comparison from its stored terms
             rung.risk = _risk(planner, rung, plan.goal, plan.due)
@@ -1303,18 +1381,88 @@ def _calendar(plans, report, events, today):
     return sorted(items, key=lambda i: (i.date, i.kind, i.label))
 
 
+def used_accounts(plans, prefs):
+    """New accounts the plan actually uses (not the user's own, not the current account, not where they hold)."""
+    held = {r.option.account for p in plans for r in p.rungs if r.held}
+    return sorted({r.option.account for p in plans for r in p.rungs if r.quote is not None and not r.held}
+                  - set(prefs.my_brokers) - held - {CURRENT_ACCOUNT})
+
+
+ACCOUNT_PASSES = 3
+MAX_CANDIDATE_ACCOUNTS = 4  # at most 2^4 = 16 account sets are compared
+
+
+def plan_net(plans, free):
+    """One figure per plan: surplus (+) or shortfall (−) after tax on the goal dates, interest of undated goals,
+    missing guaranteed money for planned payments, plus money not needed for goals."""
+    total = sum(a for _, _, a in free)
+    for p in plans:
+        if p.is_reserve:
+            total += min(0.0, p.value - float(p.goal.amount))
+        elif p.goal.earliest_date:
+            total += p.after_tax - float(p.goal.amount)
+        else:
+            total += p.interest_after_tax
+    return total
+
+
+def plan_accounts(goals, budget, cashflows, market, prefs, profile, today, holdings=()):
+    """Which new accounts the plan opens, decided for the whole plan.
+
+    Greedy passes decide goal by goal, so the first goal that opens an account wins: another account that would serve
+    the later goals better then fails the new-account hurdle. Instead: collect the accounts the greedy passes use
+    (re-run with them as existing until stable) and the strongest accounts the hurdle turned down, then compare every
+    subset of them with only those accounts allowed,
+    scored by plan_net minus the hurdle per new account used. Ties: fewer accounts. Returns the chosen set (sorted)."""
+    accounts, candidates, rejected = (), set(), defaultdict(float)
+    for _ in range(ACCOUNT_PASSES):
+        plans, planner, _free = _simulate(goals, budget, cashflows, market, prefs, profile, today, {}, fast=True,
+                                          holdings=holdings, accounts=accounts)
+        found = tuple(used_accounts(plans, prefs))
+        candidates |= set(found)
+        for a, gain in planner.rejected.items():
+            rejected[a] = max(rejected[a], gain)
+        if found == accounts:
+            break
+        accounts = found
+    # Accounts the hurdle turned down, by how much they would have added in total (strongest first).
+    others = [a for a, _g in sorted(rejected.items(), key=lambda x: (-x[1], x[0])) if a not in candidates]
+    candidates = sorted(candidates)[:MAX_CANDIDATE_ACCOUNTS]
+    candidates += others[:max(0, MAX_CANDIDATE_ACCOUNTS - len(candidates))]
+    if not candidates:
+        return ()
+    cap = None if prefs.max_accounts is None else prefs.max_accounts - len(set(prefs.my_brokers))
+    best = None
+    for mask in range(1 << len(candidates)):
+        subset = tuple(a for i, a in enumerate(candidates) if mask >> i & 1)
+        if cap is not None and len(subset) > cap:
+            continue
+        plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, {}, fast=True,
+                                         holdings=holdings, accounts=subset, closed=True)
+        _finish(plans, planner, free, market, prefs, profile, today, fast=True)
+        used = tuple(used_accounts(plans, prefs))
+        score = plan_net(plans, free) - prefs.hurdle * len(used)
+        key = (round(score, 2), -len(used), used)
+        if best is None or key > best[0]:
+            best = (key, used)
+    return best[1]
+
+
 def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdings=()):
     targets = {}
+    accounts = plan_accounts(goals, budget, cashflows, market, prefs, profile, today, holdings)
     # Size after tax: add each goal's attributed tax to its target and re-run (plan §1.5).
     for _ in range(TAX_ITERATIONS):
-        plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, fast=True, holdings=holdings)
+        plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, fast=True,
+                                         holdings=holdings, accounts=accounts, closed=True)
         report = _finish(plans, planner, free, market, prefs, profile, today, fast=True)
         new_targets = {p.key: p.tax for p in plans if not p.is_reserve}
         if all(abs(new_targets.get(k, 0) - targets.get(k, 0)) < 1.0 for k in new_targets):
             targets = new_targets
             break
         targets = new_targets
-    plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, holdings=holdings)
+    plans, planner, free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, holdings=holdings,
+                                     accounts=accounts, closed=True)
     report = _finish(plans, planner, free, market, prefs, profile, today)
 
     goal_plans = [p for p in plans if not p.is_reserve]
@@ -1332,7 +1480,8 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdin
         for _ in range(8):
             mid = (lo + hi) / 2
             sim, sim_planner, sim_free = _simulate(goals, budget, cashflows, market, prefs, profile, today, targets,
-                                                   extra_monthly=mid, fast=True, holdings=holdings)
+                                                   extra_monthly=mid, fast=True, holdings=holdings, accounts=accounts,
+                                                   closed=True)
             _finish(sim, sim_planner, sim_free, market, prefs, profile, today, fast=True)
             if all(p.on_track for p in sim if not p.is_reserve and p.goal.earliest_date):
                 hi = mid
@@ -1356,8 +1505,9 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdin
                         "verified against the price lists.")
     return Ladder(
         goals=goal_plans, reserves=reserve_plans,
-        accounts_existing=sorted(prefs.my_brokers), accounts_new=[a for a in planner.opened if a not in prefs.my_brokers],
+        accounts_existing=sorted(prefs.my_brokers), accounts_new=used_accounts(plans, prefs),
         tax=report, calendar=_calendar(plans, report, planner.events, today), ledger=ledger, ledger_ok=ledger_ok,
         warnings=warnings, as_of=market.as_of, free=free, monthly_needed_all=monthly_all,
         considered=planner.considered, rate_assumption=prefs.rate_assumption, curve_custom=bool(prefs.custom_curve),
+        scenario=planner.curve.scenario,
     )

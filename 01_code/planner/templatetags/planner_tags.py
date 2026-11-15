@@ -46,6 +46,18 @@ def eur(value, digits=0):
 
 
 @register.filter
+def signed_eur(value):
+    """+€1,234 / −€69 / €0 for changes (localized digits; minus before the euro sign)."""
+    from django.template.defaultfilters import floatformat
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return value
+    sign = "+" if x >= 0.5 else "−" if x <= -0.5 else ""
+    return f"{sign}€{floatformat(abs(x), '0g')}"
+
+
+@register.filter
 def abs_value(value):
     try:
         return abs(value)

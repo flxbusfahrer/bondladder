@@ -121,6 +121,16 @@ class HoldingTests(TrackingTestCase):
         # Its payout comes back long before the goal date and is re-invested or parked for the goal.
         self.assertIsNotNone(held[0].reinvested_into)
 
+    def test_investment_made_is_marked_done_in_the_plan(self):
+        tracking.record_purchase(self.holding())
+        ladder = ladder_service.build_for(self.user, use_cache=False)
+        plan = next(p for p in ladder.goals if p.goal.id == self.goal.pk)
+        self.assertEqual(plan.held_count, 1)
+        page = self.client.get(reverse("strategy:plan"))
+        self.assertContains(page, "Investments made: 1")  # chip in the goal's header
+        self.assertContains(page, 'class="done-mark"')  # ✓ in the table view
+        self.assertContains(page, '"status": "held"')  # the flow chart draws a check on that bar
+
     def test_matured_holding_counts_as_cash_until_confirmed(self):
         h = self.holding(start=self.past(400), maturity=self.past(5))
         tracking.record_purchase(h)
@@ -187,7 +197,7 @@ class PageTests(TrackingTestCase):
         PlannedCashflow.objects.create(user=self.user, date=self.past(10), direction="in", amount=D("2000"),
                                        label="Bonus")
         response = self.client.get(reverse("track:month"))
-        self.assertContains(response, "This month")
+        self.assertContains(response, "Track goals")
         self.assertContains(response, "Did “Bonus” arrive?")
         self.assertContains(response, 'class="nav-badge"')
         self.assertContains(response, "To do now")
@@ -198,10 +208,17 @@ class PageTests(TrackingTestCase):
         self.assertContains(response, "I did this")
 
 
+class RenameTests(TrackingTestCase):
+    def test_track_goals_page_and_old_address(self):
+        self.assertEqual(reverse("track:month"), "/track/")
+        self.assertContains(self.client.get("/track/"), "Track goals")
+        self.assertRedirects(self.client.get("/this-month/"), "/track/")
+
+
 class TestToolsTests(TrackingTestCase):
     def test_simulated_date_makes_check_ins_due_and_can_be_ended(self):
         later = self.today + timedelta(days=70)
-        self.client.post(reverse("track:set_date"), {"date": later.isoformat(), "next": "/this-month/"})
+        self.client.post(reverse("track:set_date"), {"date": later.isoformat(), "next": "/track/"})
         response = self.client.get(reverse("track:month"))
         self.assertContains(response, "Simulated date")
         self.assertContains(response, "Did you put your savings aside?")  # two saving dates have passed by then
@@ -210,7 +227,7 @@ class TestToolsTests(TrackingTestCase):
         dates = response.context["saving_dates"]
         self.client.post(reverse("track:checkin"), {f"s-{d.isoformat()}": "300" for d in dates})
         self.assertNotContains(self.client.get(reverse("track:month")), "Did you put your savings aside?")
-        self.client.post(reverse("track:set_date"), {"action": "today", "next": "/this-month/"})
+        self.client.post(reverse("track:set_date"), {"action": "today", "next": "/track/"})
         self.assertNotContains(self.client.get(reverse("track:month")), "Simulated date")
 
     def test_reset_deletes_progress_but_keeps_goals_and_budget(self):

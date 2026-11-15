@@ -45,7 +45,7 @@ class Goal(models.Model):
     class Status(models.TextChoices):
         PROPOSED = "proposed", _("Proposed")
         ACTIVE = "active", _("Active")
-        DONE = "done", _("Achieved")  # the money was used (confirmed on "This month")
+        DONE = "done", _("Achieved")  # the money was used (confirmed on "Track goals")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="goals")
     name = models.CharField(max_length=120)
@@ -308,6 +308,13 @@ class LadderSettings(models.Model):
                                          '"base": {...official curve it was edited from}}. Empty = official data.',
     )
     custom_curve_base_as_of = models.DateField(null=True, blank=True)
+    # Rate scenario ("Interest rate risk", planner.rate_risk): {"events": [{"date", "shape", "bp" | "deltas"}],
+    # "beta_term", "beta_call", "applied"}. Applied = the plan follows it on top of the rate assumption.
+    rate_scenario = models.JSONField(null=True, blank=True)
+
+    @property
+    def scenario_applied(self):
+        return bool((self.rate_scenario or {}).get("applied") and (self.rate_scenario or {}).get("events"))
 
 
 class TaxProfile(models.Model):

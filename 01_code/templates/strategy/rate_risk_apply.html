@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n planner_tags %}
+{% block title %}{% translate "Interest rate risk" %} · Zinstreppe{% endblock %}
+{% block content %}
+{% include "planner/_disclaimer.html" %}
+<div class="wrap wide page rate-risk-page">
+  {% include "strategy/_subnav.html" %}
+  <h1 class="page-title">{% translate "Use the plan for this path?" %}</h1>
+  <p class="lede">{% translate "Your investment plan, cash flows and “Track goals” will then assume your rate path. You can revert at any time." %}</p>
+  {% with c=result.comparison %}
+  <div class="rr-regret">
+    {% for r in result.regret %}<div class="rr-regret-cell"><span>{{ r.label }}</span><strong class="num {% if r.diff < -0.5 %}neg{% elif r.diff > 0.5 %}pos{% endif %}">{{ r.diff|signed_eur }}</strong></div>{% endfor %}
+    <p class="muted small-print">{% translate "Plan for the path minus current plan, after tax, if rates follow …" %} {% translate "This is a calculation from your assumption, not investment advice." %}</p>
+  </div>
+  {% endwith %}
+
+  <section class="card rr-today">
+    <h2>{% translate "What you'd do differently today" %}</h2>
+    {% if result.today_diff %}
+    <ul class="rr-delta rr-delta-today">
+      {% for a in result.today_diff %}<li class="d-{{ a.status }}"><b>{% if a.status == "out" %}−{% elif a.status == "in" %}+{% elif a.status == "changed" %}~{% else %}={% endif %}</b>
+        <strong>€{{ a.amount|floatformat:"0g" }}{% if a.status == "changed" %} → €{{ a.other|floatformat:"0g" }}{% endif %}</strong> {{ a.type }} · {{ a.label }}
+        <span class="muted">{% translate "for" %} {{ a.goal }}{% if a.maturity %} · {% blocktranslate with d=a.maturity|date:"d M Y" %}until {{ d }}{% endblocktranslate %}{% endif %}</span></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">{% translate "Nothing to buy today in either plan: the differences start later." %}</p>{% endif %}
+  </section>
+
+  <h2 class="rr-apply-h">{% translate "And later" %}</h2>
+  {% if result.blocks %}{% include "strategy/_rr_blocks.html" with b=result.blocks %}{% endif %}
+
+  <form method="post" class="rr-actions-bar">{% csrf_token %}
+    <button type="submit">{% translate "Yes, use this plan" %}</button>
+    <a class="btn btn-ghost" href="{% url 'strategy:rate_risk' %}">{% translate "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

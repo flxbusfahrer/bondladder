@@ -75,8 +75,60 @@
       would have been just as good. Money invested later is marked "planned": its rate is not locked. Payouts that
       come back 30–90 days before a goal date are parked in a visible call-money rung; coupons and interest paid out
       during a product's life also earn call-money interest but aren't shown as separate rungs.</p>
+    <p><strong>Re-investment in the ranking (two-stage valuation).</strong> A product whose payout comes back at least
+      90 days before the goal date is ranked with that payout re-invested in the best fixed-rate offer (fixed deposit,
+      Bund or target-maturity ETF allowed for the goal) at the rates assumed for the payout date, if that beats call
+      money. Without this, short terms would always look worse than they are, and "short now, lock in later" could
+      never win. It is an approximation: one re-investment, a quick valuation, and tax on the extra interest at your
+      position in that year. It is used for the ranking only; the actual re-investment is planned separately when the
+      payout comes back. Planned payments don't use it (a future deposit isn't guaranteed).</p>
+    <p><strong>New accounts are decided for the whole plan.</strong> Deciding goal by goal, the first goal that opens
+      an account would win: a bank or broker that serves the later goals better then fails the new-account hurdle. So we
+      first collect the accounts the plan uses (and the ones the hurdle turned down with a gain), then compare every
+      combination of up to four of them, with only those accounts allowed, by the whole plan's result minus the hurdle
+      per new account. The best combination is used for all goals.</p>
     <p>The method is greedy: it decides tranche by tranche and goal by goal and makes no claim to be optimal; the order
       of goals can change the result.</p>
+  </details>
+
+  <details class="card fold-card" id="scenarios">
+    <summary><span class="fold-title">Interest rate risk: rate scenarios</span></summary>
+    <p>On "Interest rate risk" you describe a rate path: up to six moves on fixed dates (e.g. +25 bp in six months),
+      drawn in the chart or typed in the table, and, optionally, a change of the whole curve from a date. It is your
+      assumption, not a forecast.</p>
+    <ul>
+      <li><strong>On top of your rate assumption.</strong> The moves add to "rates stay as today" or to "rates implied
+        by today's market". With the forward rates, a move is a surprise against what the market already prices; the
+        page shows how much the market expects by each date (forward 3-month rate minus today's).</li>
+      <li><strong>Shapes.</strong> "ECB-style" moves the Nelson-Siegel slope factor: the full move at the short end,
+        fading with maturity (about a quarter at 5 years). "Parallel" shifts all maturities equally. A curve change
+        sets a change per maturity, linear in between. Moves add up and rates jump on their dates (step function).</li>
+      <li><strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow
+        partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts
+        (Bundesbank MFI interest rate statistics, our backtest data), so fixed deposits use 0.8 by default. For call
+        money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster,
+        but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 % or above.</li>
+      <li><strong>Your current plan in the scenario</strong> keeps its products, brokers, dates and amounts. What you
+        hold or buy today keeps its terms and is held to maturity, so it has no price risk on the goal date (an early
+        sale does: see the risk figures of each rung). Purchases planned for later, re-invested payouts and call money
+        get the scenario's rates. Both worlds are valued with the same method and only the difference is added to the
+        plan's own figures; taxes are recalculated in both.</li>
+      <li><strong>The plan for the scenario</strong> is the optimizer's result as if the path were certain (perfect
+        foresight). We show it in three worlds (as assumed, your scenario, the opposite moves) and only suggest it if
+        it gains at least your new-account hurdle in your scenario. Applying it makes the investment plan and "Track
+        goals" use the scenario until you revert it. Moves whose date has passed no longer count: the new market data
+        already has the actual rates.</li>
+      <li><strong>Market expectations.</strong> They are not built into the calculation. The button "What markets
+        expect (ECB Watch)" opens <a href="https://ecb-watch.eu" rel="noopener">ecb-watch.eu</a> in a new window, a
+        private project that derives probabilities for the next ECB decisions from €STR futures, so you can compare them
+        with your own moves.</li>
+      <li><strong>Building blocks.</strong> The page shows, per goal, which products of today's plan drop out, which
+        come in and which change, on a time axis (rungs of the same product are merged into one block).</li>
+      <li><strong>Limits.</strong> The comparison figure adds surpluses, shortfalls and money not needed for goals on
+        different dates without discounting. The Basiszins for the Vorabpauschale stays at 3.2 %. The optimizer is
+        greedy, so small differences between the two plans can come from the order of decisions rather than from the
+        rate view.</li>
+    </ul>
   </details>
 
   <details class="card fold-card">

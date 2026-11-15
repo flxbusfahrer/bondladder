@@ -3,7 +3,7 @@
 {% block title %}{% translate "Record an investment" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page">
-  <a href="{% url 'track:month' %}">← {% translate "This month" %}</a>
+  <a href="{% url 'track:month' %}">← {% translate "Track goals" %}</a>
   <h1 class="page-title">{% if rung %}{% translate "You bought it: record it" %}{% else %}{% translate "Add an investment you already have" %}{% endif %}</h1>
   <p class="lede">{% if rung %}{% translate "Prefilled from your plan. Change anything that differs from what you actually bought." %}{% else %}{% translate "A fixed deposit, Bund or target-maturity ETF. Call money counts as cash: enter it on the budget page instead." %}{% endif %}</p>
   <form method="post" class="card form holding-form">{% csrf_token %}
@@ -22,7 +22,7 @@
       <div class="span-2">{{ form.payout.label_tag }}{{ form.payout }}<span class="helptext">{{ form.payout.help_text }}</span>{{ form.payout.errors }}</div>
       <div class="span-2 check-inline"><label>{{ form.tax_auto }} {{ form.tax_auto.label|capfirst }}</label></div>
     </div>
-    <p class="muted small-print">{% translate "Saving takes the amount from your cash balance. You can undo it on “This month”." %}</p>
+    <p class="muted small-print">{% translate "Saving takes the amount from your cash balance. You can undo it on “Track goals”." %}</p>
     <div class="form-actions"><button type="submit">{% translate "Save investment" %}</button><a href="{% url 'track:month' %}">{% translate "Cancel" %}</a></div>
   </form>
 </div>

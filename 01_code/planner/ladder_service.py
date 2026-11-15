@@ -10,7 +10,7 @@ from dataclasses import replace
 from django.core.cache import cache
 from django.utils import timezone
 
-from planner import engine, optimizer
+from planner import engine, optimizer, rate_risk
 from planner import clock
 from planner.models import Budget, Goal, LadderSettings, TaxProfile
 from products.loader import active_snapshot
@@ -82,6 +82,7 @@ def preferences_for(user):
         excluded_asset_types=tuple(sorted(t for t in s.excluded_asset_types if t != engine.CALL_MONEY)),
         excluded_countries=tuple(sorted(s.excluded_countries)), tax_auto_only=s.tax_auto_only,
         rate_assumption=s.rate_assumption, **custom_curve_prefs(s),
+        scenario=rate_risk.overlay_from(s.rate_scenario) if s.scenario_applied else None,
     )
 
 
@@ -94,12 +95,13 @@ def custom_curve_prefs(s):
             "custom_short_rate": float(c["short_rate"]) if c.get("short_rate") is not None else None}
 
 
-def build_for(user, today=None, use_cache=True, rate_assumption=None):
+def build_for(user, today=None, use_cache=True, rate_assumption=None, scenario=None):
     """Returns the ladder, or None if the user has no goals/budget or no snapshot is loaded.
 
     The result is cached under a hash of every input (snapshot, curve, brokers, goals, budget, payments,
     settings incl. the rate assumption and an edited curve, tax profile, date), so a page reload doesn't
     re-run the optimizer. `rate_assumption` overrides the user's choice (the universe page compares both).
+    `scenario`: None = as the user set it (applied or not), False = without any rate scenario, an Overlay = this one.
     """
     from planner import tracking
 
@@ -112,6 +114,8 @@ def build_for(user, today=None, use_cache=True, rate_assumption=None):
     prefs, profile = preferences_for(user), tax_profile_for(user).to_engine()
     if rate_assumption:
         prefs = replace(prefs, rate_assumption=rate_assumption)
+    if scenario is not None:
+        prefs = replace(prefs, scenario=scenario or None)
     curve_code = settings_for(user).curve_code
     brokers = list(Broker.objects.values_list("name", "order_fee_fixed", "order_fee_pct", "cash_rate", "cash_rate_cap",
                                               "min_bond_order", "verified"))

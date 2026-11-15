@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.views.generic import RedirectView
 from django.urls import include, path
 
 from core import views as core_views
@@ -12,7 +13,8 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("plan/", include("planner.urls")),
     path("strategy/", include("planner.strategy_urls")),
-    path("this-month/", include("planner.track_urls")),
+    path("track/", include("planner.track_urls")),
+    path("this-month/", RedirectView.as_view(pattern_name="track:month")),  # former name of "Track goals"
     path("ads/", include("ads.urls")),
     path("backoffice/", include("backoffice.urls")),
     path("admin/", admin.site.urls),

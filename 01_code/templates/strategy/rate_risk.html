@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static planner_tags i18n l10n %}
+{% block title %}{% translate "Interest rate risk" %} · Zinstreppe{% endblock %}
+{% block content %}
+{% include "planner/_disclaimer.html" %}
+<div class="wrap wide page rate-risk-page">
+  {% include "strategy/_subnav.html" %}
+  <div class="rr-head">
+    <h1 class="page-title">{% translate "Interest rate risk" %}</h1>
+    <p class="lede">{% translate "What if the ECB moves rates? Draw a rate path and see what it does to your plan." %}</p>
+  </div>
+  <p class="advice-note">{% translate "A scenario is <strong>your assumption, not a forecast</strong>, and the results are a calculation, <strong>not investment advice</strong>." %}
+    {% if base_mode == "forward" %}{% translate "Moves come on top of the forward rates your plan uses." %}{% else %}{% translate "Moves come on top of your plan's assumption that rates stay as today." %}{% endif %}
+    <a href="{% url 'strategy:universe' %}#rates">{% translate "Change assumption" %}</a></p>
+
+  {% if data.applied %}
+  <form method="post" action="{% url 'strategy:rate_risk_revert' %}" class="rr-applied">{% csrf_token %}
+    <span><strong>{% translate "Your investment plan follows this scenario." %}</strong> {% translate "Track goals and Cash flows use it too." %}</span>
+    <button type="submit" class="btn-ghost btn-sm">{% translate "Revert to the plan without scenario" %}</button>
+  </form>
+  {% endif %}
+  {% if past %}<p class="msg warning compact">{% translate "Moves of your scenario that are in the past no longer count: today's data already has the actual rates. Update the scenario." %}</p>{% endif %}
+
+  {# ---- one unit: the rate path (editable) and the scenario behind it ---- #}
+  <form method="post" class="card rr-unit form" id="scenario" data-rate-path>{% csrf_token %}
+    <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true" name="action" value="save">{% translate "Save and calculate" %}</button>
+    <div class="rr-unit-head">
+      <div>
+        <h2>{% translate "Your rate path" %}</h2>
+        <p class="muted">{% translate "Change of short-term rates against today, in basis points (100 bp = 1 percentage point)." %}</p>
+      </div>
+      <div class="rr-presets">
+        <div class="rr-preset-group"><span>{% translate "Market" %}</span>
+          <a class="chip-btn chip-market" href="{{ watch_url }}" target="_blank" rel="noopener noreferrer">{% translate "What markets expect (ECB Watch)" %} <span aria-hidden="true">↗</span><span class="sr-only"> {% translate "(opens in a new window)" %}</span></a>
+          <small class="muted rr-watch-note">{% translate "Probabilities for the next ECB decisions, from €STR futures. Enter the moves you find plausible here." %}</small></div>
+        <div class="rr-preset-group" role="group" aria-labelledby="pg-examples"><span id="pg-examples">{% translate "Examples" %}</span>
+          {% for key, label in presets %}<button type="submit" name="action" value="preset:{{ key }}" class="chip-btn" formnovalidate>{{ label }}</button>{% endfor %}</div>
+      </div>
+    </div>
+
+    {% if chart %}
+    {{ chart|json_script:"rate-path-data" }}
+    {% with c=static %}
+    <figure class="rr-chart" data-chart>
+      {% localize off %}<svg viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-labelledby="rr-cap" data-svg>
+        {% for t in c.ticks %}<line class="grid{% if t.zero %} zero{% endif %}" x1="{{ c.left }}" x2="{{ c.plot_right }}" y1="{{ t.y }}" y2="{{ t.y }}"/>
+          <text class="axis" x="{{ c.left|add:-8 }}" y="{{ t.y }}" dy="4" text-anchor="end">{{ t.label }}</text>{% endfor %}
+        {% for y in c.years %}<text class="axis" x="{{ y.x }}" y="{{ c.plot_bottom|add:22 }}" text-anchor="{{ y.anchor }}">{{ y.label }}</text>{% endfor %}
+        <polyline class="ln-base" points="{{ c.base }}"/>
+        <polyline class="ln-scen" points="{{ c.scenario }}"/>
+        {% for h in c.handles %}<circle class="handle" cx="{{ h.x }}" cy="{{ h.y }}" r="7"/><text class="hd-label" x="{{ h.x|add:12 }}" y="{{ h.y|add:-22 }}">{% if h.bp > 0 %}+{% endif %}{{ h.bp|floatformat:0 }} bp</text><text class="hd-date" x="{{ h.x|add:12 }}" y="{{ h.y|add:-8 }}">{{ h.date|date:"d M Y" }}</text>{% endfor %}
+      </svg>{% endlocalize %}
+      <figcaption id="rr-cap" class="rr-legend">
+        <span><i class="sw sw-scen"></i>{% translate "Your path" %}</span>
+        <span><i class="sw sw-base"></i>{% if base_mode == "forward" %}{% translate "Forward rates (your plan without moves)" %}{% elif custom_curve %}{% translate "Your assumption (edited yield curve)" %}{% else %}{% translate "Rates stay as today" %}{% endif %}</span>
+      </figcaption>
+      <p class="rr-hint" data-js-only hidden>{% translate "Click into the chart to add a move, drag a point to change date and size, double-click or press Delete to remove it." %}</p>
+    </figure>
+    {% endwith %}
+    {% endif %}
+
+    {{ form.non_field_errors }}
+    <div class="rr-moves">
+      <table class="rr-move-table">
+        <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Change (bp)" %}</th><th scope="col">{% translate "Shape" %}</th><th scope="col" class="num">{% translate "Total by then" %}</th><th scope="col"><span class="sr-only">{% translate "Remove" %}</span></th></tr></thead>
+        <tbody>{% for d, bp, shape in form.rows %}
+          <tr data-row="{{ forloop.counter0 }}"{% if not d.value and not bp.value and not forloop.first %} class="rr-row-empty"{% endif %}>
+            <td>{{ d }}{{ d.errors }}</td><td>{{ bp }}{{ bp.errors }}</td><td>{{ shape }}</td>
+            <td class="num muted" data-total-cell></td>
+            <td><button type="button" class="rr-remove" data-remove data-js-only hidden aria-label="{% translate "Remove" %}">×</button></td></tr>{% endfor %}
+        </tbody></table>
+      <button type="button" class="btn-ghost btn-sm rr-add" data-add data-js-only hidden>+ {% translate "Add a move" %}</button>
+      <p class="muted small-print">{% translate "Moves add up. ECB-style moves change short rates fully and long rates less (about a quarter at 5 years); “parallel” shifts the whole curve." %}</p>
+    </div>
+
+    <div class="rr-folds">
+      <details class="fold">
+        <summary>{% translate "How far banks pass moves on" %} <span class="muted">· {% blocktranslate with a=form.beta_term.value b=form.beta_call.value %}fixed deposits {{ a }}, call money {{ b }}{% endblocktranslate %}</span></summary>
+        <div class="grid g2 rr-betas">
+          <div>{{ form.beta_term.label_tag }} {{ form.beta_term }}{{ form.beta_term.errors }}<small class="muted">{{ form.beta_term.help_text }}</small></div>
+          <div>{{ form.beta_call.label_tag }} {{ form.beta_call }}{{ form.beta_call.errors }}<small class="muted">{{ form.beta_call.help_text }}</small></div>
+        </div>
+        <p class="muted small-print">{% translate "Bunds and ETFs are market prices and follow a move fully. 0.5 means a bank passes on half of it." %}</p>
+      </details>
+      {% if form.curve_fields %}
+      <details class="fold"{% if form.curve_date.value %} open{% endif %}>
+        <summary>{% translate "Advanced: change the whole yield curve from a date" %}</summary>
+        <p class="muted">{% translate "For moves that aren't one number: e.g. short rates fall while long rates rise. Enter the change per maturity in bp; between maturities it is interpolated. It adds to the moves above." %}</p>
+        <p>{{ form.curve_date.label_tag }} {{ form.curve_date }}{{ form.curve_date.errors }}</p>
+        <div class="tbl flat curve-scroll"><table class="curve-table">
+          <thead><tr>{% for label, f in form.curve_fields %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+          <tbody><tr>{% for label, f in form.curve_fields %}<td>{{ f }}{{ f.errors }}</td>{% endfor %}</tr></tbody>
+        </table></div>
+      </details>
+      {% endif %}
+    </div>
+
+    <div class="rr-actions-bar">
+      <button type="submit" name="action" value="save">{% translate "Save and calculate" %}</button>
+      {% if data.events %}<button type="submit" name="action" value="clear" class="btn-ghost" formnovalidate>{% translate "Remove scenario" %}</button>{% endif %}
+      <span class="rr-dirty" data-dirty hidden>{% translate "Changed, not calculated yet" %}</span>
+    </div>
+  </form>
+
+  {% if result %}{% with c=result.comparison %}
+  {# ---- the current plan in this scenario ---- #}
+  <section class="rr-section">
+    <h2>{% translate "Your current plan on this path" %}</h2>
+    <p class="muted rr-sub">{% translate "Same products, dates and amounts. What you bought or buy today keeps its rate; later purchases, re-invested payouts and call money get the path's rates." %}</p>
+    <div class="rr-kpis">
+      <div class="rr-kpi"><span>{% translate "Change after tax" %}</span><strong class="num {% if result.total_delta < -0.5 %}neg{% elif result.total_delta > 0.5 %}pos{% endif %}">{{ result.total_delta|signed_eur }}</strong>
+        <small>{% blocktranslate with a=result.total_parts.planned|default:0|signed_eur b=result.total_parts.floating|default:0|signed_eur %}later purchases {{ a }} · call money {{ b }}{% endblocktranslate %}</small></div>
+      <div class="rr-kpi"><span>{% translate "Extra saving to stay on track" %}</span><strong class="num">€{{ result.monthly_extra|floatformat:"0g" }}<small> / {% translate "month" %}</small></strong>
+        <small>{% translate "for goals that would fall short" %}</small></div>
+    </div>
+    <div class="tbl rr-goal-table"><table>
+      <thead><tr><th scope="col">{% translate "Goal" %}</th><th scope="col" class="num">{% translate "Plan today" %}</th><th scope="col" class="num">{% translate "On this path" %}</th><th scope="col" class="num">{% translate "Difference" %}</th><th scope="col" class="num">{% translate "Short by" %}</th></tr></thead>
+      <tbody>{% for row in result.rows %}{% with g=row.g %}<tr>
+        <th scope="row">{{ g.name }}<small class="muted">{% if g.is_reserve %}{% blocktranslate with d=g.due|date:"M Y" %}planned payment · {{ d }}{% endblocktranslate %}{% elif not g.dated %}{% translate "interest over 12 months" %}{% else %}{% blocktranslate with x=g.target|floatformat:"0g" d=g.due|date:"M Y" %}€{{ x }} by {{ d }}{% endblocktranslate %}{% endif %}</small></th>
+        <td class="num">€{{ g.base_after|floatformat:"0g" }}</td><td class="num">€{{ g.after|floatformat:"0g" }}</td>
+        <td class="num {% if g.delta < -0.5 %}neg{% elif g.delta > 0.5 %}pos{% endif %}">{{ g.delta|signed_eur }}</td>
+        <td class="num">{% if g.shortfall > 0.5 %}€{{ g.shortfall|floatformat:"0g" }}{% if g.monthly_needed %}<small class="muted">{% blocktranslate with x=g.monthly_needed|floatformat:"0g" %}or €{{ x }}/month more{% endblocktranslate %}</small>{% endif %}{% else %}–{% endif %}</td>
+      </tr>{% endwith %}{% endfor %}</tbody></table></div>
+  </section>
+
+  {# ---- what the plan for this path would change ---- #}
+  <section class="rr-section" id="recommendation">
+    <h2>{% translate "If you expect this path: how your plan would change" %}</h2>
+    <div class="rr-verdict {% if c.recommend %}go{% else %}hold{% endif %}">
+      {% if c.same_plan %}
+        <strong>{% if result.applied %}{% translate "Your plan already follows this path." %}{% else %}{% translate "No change needed." %}{% endif %}</strong>
+        {% if not result.applied %}<span>{% translate "On this path the calculation picks the same plan as today." %}</span>{% endif %}
+      {% elif not c.recommend %}
+        <strong>{% translate "No change needed." %}</strong>
+        <span>{% blocktranslate with g=c.gain|signed_eur h=c.hurdle|floatformat:"0g" %}A plan built for this path would differ by only {{ g }}, below your €{{ h }} threshold for changes.{% endblocktranslate %}</span>
+      {% else %}
+        <strong>{% blocktranslate with g=c.gain|floatformat:"0g" %}A plan built for this path does €{{ g }} better if the path happens.{% endblocktranslate %}</strong>
+        <span>{% translate "Under your assumption the calculation picks different products. Here is what changes:" %}</span>
+      {% endif %}
+    </div>
+
+    {% if c.recommended and not c.same_plan %}
+    <div class="rr-regret">
+      {% for r in result.regret %}<div class="rr-regret-cell"><span>{{ r.label }}</span><strong class="num {% if r.diff < -0.5 %}neg{% elif r.diff > 0.5 %}pos{% endif %}">{{ r.diff|signed_eur }}</strong></div>{% endfor %}
+      <p class="muted small-print">{% translate "Plan for the path minus current plan, after tax, if rates follow …" %} {% translate "The plan for the path is built as if the path were certain; the other columns show what that costs if rates do something else." %}</p>
+    </div>
+    {% if result.blocks %}{% include "strategy/_rr_blocks.html" with b=result.blocks %}{% endif %}
+    {% if not result.applied %}<p class="rr-apply"><a class="btn{% if not c.recommend %} btn-ghost{% endif %}" href="{% url 'strategy:rate_risk_apply' %}">{% translate "Use the plan for this path…" %}</a>
+      <small class="muted">{% translate "You'll see what changes today before anything is switched." %}</small></p>{% endif %}
+    {% endif %}
+  </section>
+  {% endwith %}{% endif %}
+
+  <details class="card fold-card rr-method" id="method">
+    <summary><span class="fold-title">{% translate "How this is calculated" %}</span></summary>
+    <ul>
+      <li>{% translate "Moves are surprises on their date: rates jump then and stay until the next move. Every product keeps its spread over the government curve." %}</li>
+      <li>{% translate "Pass-through: fixed deposits and call money follow a move only partly (your settings above); Bunds, target-maturity and money-market ETFs fully. Retail rates never go below 0 %." %}</li>
+      <li>{% translate "Your current plan is revalued with the same products, dates and amounts; investments you hold or buy today keep their terms and are held to maturity (no price risk on the goal date)." %}</li>
+      <li>{% translate "The plan for the scenario is the optimizer's result if the path were certain. It counts the re-investment of payouts at the assumed rates, so it can prefer “short now, lock in later” before hikes and long terms before cuts. The method is greedy and makes no optimality claim." %}</li>
+      <li>{% translate "Market expectations are not built in: the ECB Watch button opens ecb-watch.eu (a private project that derives probabilities for ECB decisions from €STR futures) so you can compare them with your own moves." %}</li>
+      <li>{% translate "Not modelled: the tax base rate for the Vorabpauschale stays at 3.2 %; no inflation; amounts on different dates are added without discounting." %}</li>
+    </ul>
+    <p><a href="{% url 'strategy:how_we_rank' %}#scenarios">{% translate "Details on How we rank" %}</a></p>
+  </details>
+</div>
+<script src="{% static 'js/rate_path.js' %}" defer></script>
+{% endblock %}
