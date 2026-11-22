@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "01_code/config/wsgi.py": {
+      "maxDuration": 20
+    }
+  },
+  "crons": [
+    { "path": "/cron/purge-bank-data", "schedule": "0 3 * * *" }
+  ]
+}

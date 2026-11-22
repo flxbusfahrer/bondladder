@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}Zinstreppe{% endblock %}</title>
   {# Theme before the first paint (no flash): the saved choice; light by default; "system" follows the OS. #}
-  <script>(function () {
+  <script nonce="{{ csp_nonce }}">(function () {
     var t = null;
     try { t = localStorage.getItem("theme"); } catch (e) {}
     var mode = t === "dark" ? "dark" : t === "system"
@@ -85,6 +85,8 @@
               </form>
             </div>
             <hr>
+            {% if not user.is_superuser %}<a class="link danger" href="{% url 'delete_account' %}">{% translate "Delete my account" %}</a>
+            <hr>{% endif %}
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}
               <button type="submit" class="link account-logout">{% translate "Log out" %}</button>
             </form>
@@ -120,9 +122,9 @@
       </div>
       <div><h4>{% translate "Product" %}</h4><ul><li><a href="{% url 'home' %}#how">{% translate "How it works" %}</a></li><li><a href="{% url 'planner:start' %}">{% translate "My goals" %}</a></li><li><a href="{% url 'strategy:start' %}">{% translate "Investment strategy" %}</a></li></ul></div>
       <div><h4>{% translate "Partners" %}</h4><ul><li><a href="{% url 'home' %}#banks">{% translate "For banks" %}</a></li><li><a href="{% url 'ads:dashboard' %}">{% translate "Advertiser portal" %}</a></li></ul></div>
-      <div><h4>{% translate "Project" %}</h4><ul><li>FIN 608 · AI in Finance</li><li><a href="{% url 'styleguide' %}">Styleguide</a></li></ul></div>
+      <div><h4>{% translate "Project" %}</h4><ul><li>FIN 608 · AI in Finance</li>{% if hosted %}<li><a href="{% url 'privacy' %}">{% translate "Privacy" %}</a></li><li><a href="{% url 'legal_notice' %}">{% translate "Legal notice" %}</a></li>{% else %}<li><a href="{% url 'styleguide' %}">Styleguide</a></li>{% endif %}</ul></div>
     </div>
-    <p class="fineprint">{% translate "University demo, running locally only. Not investment advice. Rates and offers shown are illustrative. Sponsored offers are labelled “Anzeige · Sponsored” and never influence the calculated ladder." %}</p>
+    <p class="fineprint">{% if hosted %}{% translate "University demo, hosted for a few weeks for testing. Not investment advice. Rates and offers shown are illustrative. Sponsored offers are labelled “Anzeige · Sponsored” and never influence the calculated ladder." %}{% else %}{% translate "University demo, running locally only. Not investment advice. Rates and offers shown are illustrative. Sponsored offers are labelled “Anzeige · Sponsored” and never influence the calculated ladder." %}{% endif %}</p>
   </div>
 </footer>
 <script src="{% static 'js/ui.js' %}"></script>

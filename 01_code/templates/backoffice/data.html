@@ -49,7 +49,8 @@
     <p style="font-size:14px">Fetches today's Bund reference prices (Bundesbank, Finanzagentur), the Bundesbank yield curve and €STR (ECB), writes a new folder <code>03_input/products/&lt;today&gt;/</code> and loads it. Deposits, call money, ETFs and brokers are copied from the newest folder. Needs internet; takes a few seconds.</p>
     {% if refresh %}<p class="muted" style="font-size:13px">Last update: {{ refresh.refreshed_at }} · {{ refresh.bunds.count }} Bunds as of {{ refresh.bunds.as_of }} · curve {{ refresh.curve.date }} · €STR {{ refresh.estr.value }} % ({{ refresh.estr.date }})</p>
     {% else %}<p class="muted" style="font-size:13px">The newest folder ({{ disk.folder|default:"–" }}) wasn't written by an update.</p>{% endif %}
-    <form method="post" action="{% url 'backoffice:data_fetch' %}" class="once">{% csrf_token %}<button type="submit" class="btn-sm">Update Bunds &amp; yield curve</button></form>
+    {% if hosted %}<p class="muted" style="font-size:13px">Not available in the hosted demo (read-only disk): update locally and redeploy.</p>
+    {% else %}<form method="post" action="{% url 'backoffice:data_fetch' %}" class="once">{% csrf_token %}<button type="submit" class="btn-sm">Update Bunds &amp; yield curve</button></form>{% endif %}
   </div>
 </div>
 

@@ -8,13 +8,16 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction as db_transaction
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 import statistics
 
 from planner.models import Budget, ImportSession, StatementSummary, Transaction, suggest_emergency_buffer
+from planner import clock
 from planner.statements import parsing
+from planner.statements.samples import WRITERS as SAMPLE_WRITERS, generate as generate_sample
 from planner.statements.categorize import CATEGORIES, GROUP_LABELS, categorize, group_of
 from planner.statements.estimate import MIN_MONTHS, Tx, estimate
 
@@ -23,6 +26,24 @@ BLIND_SPOTS = [
     "Credit card bills arrive as one lump sum per month.",
     "Only this account is included. Spending from other accounts or cards is missing.",
 ]
+
+
+MAX_FILES = 3  # bank exports per import session (each up to parsing.MAX_ROWS rows)
+
+
+def _sample_file(name):
+    """A fictional bank export in one of the sample layouts, ending today (simulated date included)."""
+    if name not in SAMPLE_WRITERS:
+        raise Http404
+    return SAMPLE_WRITERS[name](generate_sample(end=clock.today()))
+
+
+def _masked_cell(cell):
+    """Unknown layouts are kept until the columns are assigned: text cells lose account numbers, long references and
+    e-mail addresses first. Dates and amounts stay readable for the parser."""
+    if not isinstance(cell, str) or parsing.parse_date(cell) is not None or parsing.parse_amount(cell) is not None:
+        return cell
+    return parsing.mask(cell)
 
 
 def _session(request):
@@ -70,12 +91,20 @@ def upload(request):
     session = _session(request)
     adding = request.GET.get("add") == "1" and session is not None
     if request.method == "POST":
+        if adding and session.file_count >= MAX_FILES:
+            messages.error(request, f"At most {MAX_FILES} files per import. Use the estimate or start again.")
+            return redirect("planner:import_review")
         upload = request.FILES.get("file")
-        if upload is None:
+        sample = request.POST.get("sample")
+        if sample:
+            name, data = sample, _sample_file(sample)
+        elif upload is not None:
+            name, data = upload.name, upload.read()
+        else:
             messages.error(request, "Please choose a file (CSV or XLSX, at most 2 MB).")
             return redirect(request.get_full_path())
         try:
-            table = parsing.read_table(upload.name, upload.read())
+            table = parsing.read_table(name, data)
         except parsing.StatementError as e:
             messages.error(request, str(e))
             return redirect(request.get_full_path())
@@ -84,11 +113,24 @@ def upload(request):
             session = ImportSession.objects.create(user=request.user)
         mapping = parsing.detect_mapping(table.header)
         if mapping is None:
-            session.pending_table = {"header": table.header, "rows": [[_jsonable(c) for c in r] for r in table.rows]}
+            session.pending_table = {"header": table.header,
+                                     "rows": [[_masked_cell(_jsonable(c)) for c in r] for r in table.rows]}
             session.save()
             return redirect("planner:import_map")
         return _finish_parse(request, session, table, mapping)
-    return render(request, "planner/import_upload.html", {"step": 2, "adding": adding, "session": session})
+    return render(request, "planner/import_upload.html", {
+        "step": 2, "adding": adding, "session": session, "samples": list(SAMPLE_WRITERS),
+    })
+
+
+@login_required
+def sample_download(request, name):
+    """Download a fictional sample export, e.g. to try the upload itself."""
+    content_type = "text/csv" if name.endswith(".csv") else \
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    response = HttpResponse(_sample_file(name), content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
 
 
 def _jsonable(cell):

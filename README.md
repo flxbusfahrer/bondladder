@@ -1,7 +1,7 @@
 # Zinstreppe – goal-based bond ladder (FIN 608 demo)
 
 Local-only Django web app. Consumers plan goals; banks advertise fixed-income offers in labelled ad slots.
-Runs on `127.0.0.1` only and is never deployed.
+Runs on `127.0.0.1` by default. A temporary hosted copy for testers (Vercel) is described under [Hosted demo](#hosted-demo-vercel-temporary).
 
 ## Start
 
@@ -103,6 +103,73 @@ Admin panel (`/backoffice/`, superusers only, "Admin panel" in the menu):
 - Every change is listed under "Recent changes" on the dashboard (and in the Django admin's log).
 
 **Sample bank exports:** these contain fictional data. Create them with `manage.py make_sample_statements`, which writes them to `03_input/samples/`. The layouts imitate typical German bank CSVs and are not exact copies of any bank's format.
+
+## Hosted demo (Vercel, temporary)
+
+A copy for friends, family and the supervisor, online for about a month. It runs only with `ZINSTREPPE_ENV=production`; without that variable everything above stays as it is.
+
+**What's different in the hosted copy**
+- **Access code before every page** (`core/middleware.py`). Only the code page, privacy note, legal notice, `robots.txt` and the cron endpoint are open. The code is entered by form, never in the URL. Changing `SITE_ACCESS_CODE` and redeploying locks everyone out.
+- **No README logins.** Testers sign up with their own account (no e-mail). `seed` refuses to create the demo logins in a non-SQLite database. `prepare_production` checks that no README password works.
+- **Postgres (Neon) instead of SQLite**, plus a database cache (shared by all function instances). Vercel's disk is read-only.
+- **Off or changed:** password reset (no mail; reset passwords in the admin panel), `/healthz`, styleguide, "Update Bunds & yield curve" (update locally and redeploy). The Django admin lives at `/<ADMIN_PATH>/`.
+- **Limits against expensive requests:** dates at most 40 years ahead, "Set date" within ±10 years, at most 20 goals, 50 planned payments, 50 open investments, 3 bank files per import. Each request is capped at 20 s (`vercel.json`). These limits apply locally too.
+- **Bank data:** "Use sample data" works without a file. For unknown layouts the rows are stored masked (no IBANs, e-mails, long numbers) until the columns are assigned. A daily Vercel Cron job deletes transactions older than 24 h (`/cron/purge-bank-data`, needs `CRON_SECRET`).
+- **Headers:** HTTPS only, HSTS (1 day), CSP (scripts only from the site plus one nonce), `X-Frame-Options: DENY`, `noindex`. Plus a privacy note, a legal notice and "Delete my account" (account menu).
+- **Upload to Vercel:** only what `.vercelignore` allows (`01_code/`, the product snapshots without the full scrapes, `requirements.txt`, `vercel.json`). `.env`, the SQLite file, `00_context/` and `Literature/` stay local.
+
+**One-time setup**
+1. **Accounts:** Vercel (Hobby, free) and Neon (free), both with 2FA. GitHub also has 2FA.
+2. **Database:** create a Neon project in region *AWS Europe Central 1 (Frankfurt)* directly on neon.tech, not through the Vercel Marketplace (it injects the URL into every environment). Copy the *pooled* connection string.
+3. **Vercel project:** run `npm i -g vercel`, `vercel login` and `vercel link` in the project folder. Under Project Settings → Environment Variables, add the variables below **for Production only**. A preview deployment then fails at start instead of touching the real database.
+
+   | Variable | Value |
+   |---|---|
+   | `ZINSTREPPE_ENV` | `production` |
+   | `SECRET_KEY` | 60+ random characters |
+   | `DATABASE_URL` | Neon pooled connection string |
+   | `SITE_ACCESS_CODE` | 16+ random characters (share it separately from the link) |
+   | `ADMIN_PATH` | 20 random characters |
+   | `CRON_SECRET` | 32 random characters |
+   | `OPERATOR_NAME`, `OPERATOR_EMAIL`, `OPERATOR_ADDRESS` | for the privacy note and legal notice (`\n` = new line in the address) |
+   | `HOSTED_UNTIL` | end date, e.g. `31.12.2026` |
+   | `ALLOWED_HOSTS` | optional: your `*.vercel.app` domain (Vercel's own variables are added automatically) |
+
+   Random values: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`. Mark them as *Sensitive*. The admin and demo-bank passwords are **not** stored in Vercel.
+4. **Prepare the database** from your laptop, in a separate venv with the Postgres driver. The variables are typed in, so they don't land in the shell history:
+   ```bash
+   python3 -m venv .venv-deploy && .venv-deploy/bin/pip install -r requirements.txt "psycopg[binary]==3.3.9"
+   read -rs "DATABASE_URL?DATABASE_URL: "; export DATABASE_URL
+   read -r "ADMIN_USERNAME?Admin username (not 'admin'): "; export ADMIN_USERNAME
+   read -rs "ADMIN_PASSWORD?Admin password (24+ chars): "; export ADMIN_PASSWORD
+   read -rs "DEMO_BANK_PASSWORD?demo_bank password (16+ chars, optional): "; export DEMO_BANK_PASSWORD
+   cd 01_code && ../.venv-deploy/bin/python manage.py prepare_production; cd ..
+   unset DATABASE_URL ADMIN_PASSWORD DEMO_BANK_PASSWORD
+   ```
+   It migrates, creates the cache table, loads the committed demo product subset (never the full local scrapes), seeds banks, offers and campaigns without logins, and sets up your admin account. Run it again after every deploy that adds migrations or new product data. Keep the passwords in a password manager.
+5. **Deploy:** `vercel --prod` (always with `--prod`). Vercel finds `01_code/manage.py`, runs `collectstatic` and serves `/static/` from its CDN.
+6. **Firewall** (Vercel dashboard → Firewall; Hobby has 3 custom rules and 1 rate-limit rule):
+   - Rate limit: requests with method POST, per IP, e.g. 30 per minute → deny.
+   - Custom rule: path contains `.php`, `/wp-`, `/.env` or `/.git` → deny.
+   - Kill switch, prepared but **off**: all requests → deny. It works at once, without a redeploy.
+
+**Check after deploying**
+- `curl -sI https://<domain>/` and a few other paths → redirect to `/access/`. `/admin/` and `/healthz` → 404 after the code.
+- The README passwords don't work. The response headers include HSTS, CSP, `X-Frame-Options` and `nosniff` (e.g. securityheaders.com).
+- "Use sample data" works. In the deployment's *Source* tab there's no `.env`, `.sqlite3` or `00_context/`.
+- The next day, the cron run shows up in the logs (Settings → Cron Jobs).
+- Test the production settings locally (SQLite): run `ZINSTREPPE_ENV=production` plus the variables above with `manage.py test core.tests_hosting.ProductionSettingsSmokeTests`.
+
+**During the month**
+- Look at Usage (Active CPU, invocations) and Neon storage daily. Hobby pauses for the rest of the month once a limit is hit.
+- **Incident:** turn on the kill switch. Then rotate `SITE_ACCESS_CODE`, `SECRET_KEY` (logs everyone out) and the Neon password, and redeploy. Check what happened. If personal data leaked, the data protection authority must be told within 72 hours, and the testers too.
+
+**Teardown (at `HOSTED_UNTIL`)**
+1. Tell testers a few days before.
+2. Delete the Vercel project and the Neon project, including its branches.
+3. Run `vercel logout` and revoke the token under Account → Tokens.
+4. Delete `.venv-deploy` and any local copies of production data.
+5. Don't publish the old `*.vercel.app` link anywhere: after deletion someone else can claim the name.
 
 ## Reset the demo
 

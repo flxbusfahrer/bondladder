@@ -1,0 +1,19 @@
+# Hosted demo (Vercel): upload only what the app needs. Everything else stays on this machine:
+# .env, the SQLite database, 00_context/ (course material), Literature/, venvs and the full third-party scrapes.
+/*
+!/01_code
+!/03_input
+!/requirements.txt
+!/vercel.json
+
+/03_input/*
+!/03_input/products
+/03_input/products/raw
+/03_input/products/*/fixed_deposits.csv
+/03_input/products/*/call_money.csv
+
+__pycache__/
+*.pyc
+*.sqlite3
+.DS_Store
+/01_code/staticfiles

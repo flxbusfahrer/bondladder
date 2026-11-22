@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Legal notice" %} · Zinstreppe{% endblock %}
+{% block content %}
+{% get_current_language as LANG %}
+<div class="wrap page" style="max-width:820px">
+  <h1 class="page-title">{% if LANG == "de" %}Impressum{% else %}Legal notice (Impressum){% endif %}</h1>
+  <div class="card">
+    <p>{{ operator.name|default:"[Name]" }}<br>{{ operator.address|default:"[Anschrift / address]"|linebreaksbr }}<br>E-Mail: {{ operator.email|default:"[E-Mail]" }}</p>
+    {% if LANG == "de" %}
+    <p>Nicht-kommerzielles Universitätsprojekt (FIN 608 AI in Finance), befristet online. Keine Anlage-, Steuer- oder Rechtsberatung; Zinsen und Angebote sind beispielhaft, Anzeigen und Partnerlinks simuliert.</p>
+    {% else %}
+    <p>Non-commercial university project (FIN 608 AI in Finance), online for a limited time. Not investment, tax or legal advice; rates and offers are illustrative, ads and partner links are simulated.</p>
+    {% endif %}
+    <p><a href="{% url 'privacy' %}">{% translate "Privacy" %}</a></p>
+  </div>
+</div>
+{% endblock %}

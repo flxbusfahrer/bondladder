@@ -21,3 +21,6 @@ Literature/
 03_input/products/raw/
 03_input/products/*/fixed_deposits.csv
 03_input/products/*/call_money.csv
+
+# Hosted demo: collectstatic output (built by Vercel)
+01_code/staticfiles/

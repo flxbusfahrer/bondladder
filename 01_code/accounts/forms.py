@@ -8,7 +8,7 @@ class SignupForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("username", "email")
+        fields = ("username",)  # no e-mail: nothing is ever sent (data minimisation)
 
     def save(self, commit=True):
         user = super().save(commit=False)

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Privacy" %} · Zinstreppe{% endblock %}
+{% block content %}
+{% get_current_language as LANG %}
+<div class="wrap page" style="max-width:820px">
+{% if LANG == "de" %}
+  <h1 class="page-title">Datenschutzhinweise</h1>
+  <p class="lede">Zinstreppe ist ein nicht-kommerzielles Universitätsprojekt (FIN 608 AI in Finance), das für einige Wochen für einen kleinen Kreis online steht.</p>
+  <div class="card">
+    <h3>Verantwortlich</h3>
+    <p>{{ operator.name|default:"[Name]" }}<br>{{ operator.address|default:"[Anschrift]"|linebreaksbr }}<br>E-Mail: {{ operator.email|default:"[E-Mail]" }}</p>
+    <h3>Welche Daten, wofür</h3>
+    <ul>
+      <li><strong>Konto:</strong> Benutzername und Passwort (nur als Hash gespeichert). Keine E-Mail-Adresse.</li>
+      <li><strong>Ihre Eingaben:</strong> Ziele, Budget, geplante Zahlungen, Anlagen, Einstellungen. Sie dienen nur dazu, Ihnen die Funktionen der Demo zu zeigen (Art. 6 Abs. 1 lit. b DSGVO).</li>
+      <li><strong>Kontoauszüge (optional):</strong> Die Datei wird nur im Arbeitsspeicher gelesen, nie als Datei gespeichert. Gespeichert werden Datum, Betrag und Verwendungszweck ohne IBAN, lange Nummern und E-Mail-Adressen; Empfängernamen werden nicht übernommen. Einzelne Umsätze werden gelöscht, sobald Sie die Schätzung übernehmen, sonst nach 24 Stunden (die Löschung läuft täglich, also spätestens nach 48 Stunden). Bei unbekanntem Dateiaufbau bleiben die Zeilen (mit entfernten Nummern) bis zur Zuordnung der Spalten gespeichert, ebenfalls höchstens so lange. Dauerhaft bleiben nur Monatssummen je Kategorie, bis Sie sie oder Ihr Konto löschen. Bitte laden Sie nach Möglichkeit die Beispieldaten statt echter Auszüge hoch.</li>
+      <li><strong>Technisch notwendig:</strong> Sitzungs-Cookie (Anmeldung, Zugangscode), CSRF-Cookie (Schutz von Formularen), Sprach-Cookie; die Darstellung (hell/dunkel) liegt nur in Ihrem Browser. Kein Tracking, keine Analyse-Tools, keine Werbe-Cookies. Klicks auf (simulierte) Anzeigen werden ohne Personenbezug gezählt.</li>
+      <li><strong>Server-Protokolle:</strong> Der Hoster verarbeitet bei jedem Aufruf technische Daten wie IP-Adresse, Zeit und aufgerufene Seite, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).</li>
+    </ul>
+    <h3>Dienstleister</h3>
+    <ul>
+      <li><strong>Vercel Inc.</strong> (USA): Hosting; die Anwendung läuft in Frankfurt. Eine Übermittlung in die USA ist möglich; sie stützt sich auf den Auftragsverarbeitungsvertrag von Vercel mit EU-Standardvertragsklauseln bzw. dem EU-US Data Privacy Framework.</li>
+      <li><strong>Neon</strong> (Datenbank, Region Frankfurt, EU).</li>
+    </ul>
+    <h3>Speicherdauer</h3>
+    <p>Die Demo läuft bis {{ hosted_until|default:"[Datum]" }}. Danach werden die Datenbank und das Projekt vollständig gelöscht.</p>
+    <h3>Ihre Rechte</h3>
+    <p>Auskunft, Berichtigung, Löschung („Konto löschen“ im Kontomenü löscht alles sofort), Einschränkung, Datenübertragbarkeit, Widerspruch sowie Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Es gibt keine automatisierten Entscheidungen mit rechtlicher Wirkung; die Kategorisierung der Umsätze ist regelbasiert.</p>
+  </div>
+{% else %}
+  <h1 class="page-title">Privacy note</h1>
+  <p class="lede">Zinstreppe is a non-commercial university project (FIN 608 AI in Finance), online for a few weeks for a small group.</p>
+  <div class="card">
+    <h3>Controller</h3>
+    <p>{{ operator.name|default:"[name]" }}<br>{{ operator.address|default:"[address]"|linebreaksbr }}<br>E-mail: {{ operator.email|default:"[e-mail]" }}</p>
+    <h3>What data, and why</h3>
+    <ul>
+      <li><strong>Account:</strong> username and password (stored as a hash only). No e-mail address.</li>
+      <li><strong>What you enter:</strong> goals, budget, planned payments, investments, settings. Used only to show you what the demo does (Art. 6(1)(b) GDPR).</li>
+      <li><strong>Bank exports (optional):</strong> the file is read in memory only and never saved as a file. Stored are date, amount and payment reference without IBANs, long numbers and e-mail addresses; payee names are not kept. Individual transactions are deleted as soon as you use the estimate, otherwise after 24 hours (the clean-up runs daily, so at the latest after 48 hours). If the file's layout isn't recognised, its rows (numbers removed) stay until you assign the columns, at most as long. Only monthly totals per category are kept until you delete them or your account. Where you can, please use the sample data instead of a real export.</li>
+      <li><strong>Technically necessary:</strong> session cookie (login, access code), CSRF cookie (protects forms), language cookie; the appearance (light/dark) is stored in your browser only. No tracking, no analytics, no advertising cookies. Clicks on (simulated) ads are counted without any personal data.</li>
+      <li><strong>Server logs:</strong> on every request the host processes technical data such as IP address, time and page, to deliver the site and protect it from abuse (Art. 6(1)(f) GDPR).</li>
+    </ul>
+    <h3>Service providers</h3>
+    <ul>
+      <li><strong>Vercel Inc.</strong> (USA): hosting; the application runs in Frankfurt. A transfer to the USA is possible; it relies on Vercel's data processing agreement with EU standard contractual clauses or the EU-US Data Privacy Framework.</li>
+      <li><strong>Neon</strong> (database, Frankfurt region, EU).</li>
+    </ul>
+    <h3>How long</h3>
+    <p>The demo runs until {{ hosted_until|default:"[date]" }}. Then the database and the project are deleted completely.</p>
+    <h3>Your rights</h3>
+    <p>Access, rectification, erasure ("Delete my account" in the account menu deletes everything at once), restriction, portability, objection, and a complaint to a data protection supervisory authority. There are no automated decisions with legal effect; transactions are categorised by fixed rules.</p>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

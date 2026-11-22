@@ -97,6 +97,8 @@ class RedirectTests(AdTestCase):
         response = self.client.get(reverse("ads:click", args=[campaign.pk]) + "?url=https://evil.example")
         self.assertEqual(response["Location"], "https://example.com/offer")
         self.assertEqual(campaign.click_count(), 1)
+        self.client.get(reverse("ads:click", args=[campaign.pk]))  # same visitor again: not counted twice
+        self.assertEqual(campaign.click_count(), 1)
 
     def test_click_on_draft_is_404(self):
         campaign = make_campaign(self.offer_a, status=Campaign.Status.DRAFT)

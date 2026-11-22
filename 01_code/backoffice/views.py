@@ -3,6 +3,7 @@
 Lists use whitelisted search/sort fields; deletes and reloads are POST-only behind a confirm page.
 Every change is written to Django's admin LogEntry, and the ladder cache is cleared after product/broker changes.
 """
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.admin.utils import construct_change_message
@@ -425,7 +426,7 @@ def report_load(request, snapshot, created, action, prefix=""):
 
 def run_reload(request, force):
     try:
-        snapshot, created = loader.load(force=force)
+        snapshot, created = loader.load(force=force, demo_only=settings.PRODUCTION)
     except RELOAD_ERRORS as exc:
         detail = f"missing column {exc}" if isinstance(exc, KeyError) else str(exc)
         messages.error(request, f"Reload failed, nothing was changed: {detail}")
@@ -438,6 +439,9 @@ def run_reload(request, force):
 @require_POST
 def data_fetch(request):
     """Fetch new Bund prices, yield curve and €STR (official sources), write a new snapshot folder and load it."""
+    if settings.PRODUCTION:  # the hosted demo's disk is read-only: update locally and redeploy
+        messages.error(request, "Not available in the hosted demo: update locally and redeploy.")
+        return redirect("backoffice:data")
     try:
         info = refresh.run()
     except refresh.RefreshError as exc:

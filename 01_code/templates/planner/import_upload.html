@@ -12,15 +12,27 @@
     <div class="form-actions"><button type="submit">Upload and analyse</button>
       <a href="{% if adding %}{% url 'planner:import_review' %}{% else %}{% url 'planner:budget' %}{% endif %}">Cancel</a></div>
   </form>
+  <div class="card form">
+    <h3>No export at hand? Try it with sample data</h3>
+    <p class="muted">Fictional transactions of a student (salary, rent, subscriptions, groceries...) in the layout of a typical German bank export. Nothing real.</p>
+    <form method="post" class="inline">{% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" name="sample" value="sparkasse_style.csv">Use sample data</button>
+      </div>
+    </form>
+    <p class="muted">Or download a sample file and upload it above:
+      {% for name in samples %}<a href="{% url 'planner:import_sample' name %}">{{ name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  </div>
   <div class="card hint">
     <h3>What happens with your data</h3>
     <ul class="checks">
       <li>The file is read in memory and never saved.</li>
-      <li>Account numbers and long reference numbers are removed; payee names are not stored.</li>
-      <li>Individual transactions are deleted as soon as you use the estimate, or after 24 hours at the latest.</li>
+      <li>Account numbers, long reference numbers and e-mail addresses are removed; payee names are not stored.</li>
+      <li>If your bank's layout isn't recognised, you assign the columns yourself. Until then the file's rows are kept (with the numbers above removed), at most 24 hours.</li>
+      <li>Individual transactions are deleted as soon as you use the estimate, or after 24 hours{% if hosted %} (the clean-up runs once a day, so at the latest after 48 hours){% endif %}.</li>
       <li>Only monthly totals per category are kept, and you can delete them at any time.</li>
     </ul>
-    <p class="muted">Demo files with fictional data: run <code>manage.py make_sample_statements</code>, which writes them to <code>03_input/samples/</code>.</p>
+    {% if hosted %}<p class="muted">This is a university demo hosted for a few weeks. Real exports are allowed, but the sample data shows everything just as well. Details: <a href="{% url 'privacy' %}">privacy note</a>.</p>{% endif %}
   </div>
 </div>
 {% endblock %}

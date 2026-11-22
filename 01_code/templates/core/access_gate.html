@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Access code" %} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page"><div class="auth">
+  <h1 style="font-size:36px">{% translate "Private demo" %}</h1>
+  <p class="muted">{% translate "Zinstreppe is a university project, shared for a few weeks with friends, family and the supervisor. Please enter the access code you received with the link." %}</p>
+  <form method="post" class="card form" action="{% url 'access_gate' %}">{% csrf_token %}
+    <div><label for="code">{% translate "Access code" %}</label>
+      <input type="password" id="code" name="code" autocomplete="off" required autofocus></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">{% translate "Continue" %}</button>
+  </form>
+  <p class="muted" style="margin-top:16px"><a href="{% url 'privacy' %}">{% translate "Privacy" %}</a> · <a href="{% url 'legal_notice' %}">{% translate "Legal notice" %}</a></p>
+</div></div>
+{% endblock %}

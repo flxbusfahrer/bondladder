@@ -37,9 +37,10 @@ def latest_dir(base=None):
     return dirs[-1]
 
 
-def source_files(folder):
-    """Which files make up the snapshot. Full scrapes win over the demo subset."""
-    full = (folder / "fixed_deposits.csv").exists() and (folder / "call_money.csv").exists()
+def source_files(folder, demo_only=False):
+    """Which files make up the snapshot. Full scrapes win over the demo subset, unless demo_only (hosted demo:
+    the full third-party scrapes are for local use only)."""
+    full = not demo_only and (folder / "fixed_deposits.csv").exists() and (folder / "call_money.csv").exists()
     files = {
         "deposits": folder / ("fixed_deposits.csv" if full else "demo_fixed_deposits.csv"),
         "call_money": folder / ("call_money.csv" if full else "demo_call_money.csv"),
@@ -187,10 +188,10 @@ def load_brokers(path, names=None):
 
 
 @transaction.atomic
-def load(base=None, force=False):
+def load(base=None, force=False, demo_only=False):
     """Load the newest snapshot. Returns (snapshot, created)."""
     folder = latest_dir(base)
-    kind, files = source_files(folder)
+    kind, files = source_files(folder, demo_only=demo_only)
     content_hash = files_hash(files)
 
     existing = Snapshot.objects.filter(content_hash=content_hash).first()

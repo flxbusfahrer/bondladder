@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -172,9 +173,13 @@ def undo(request, pk):
     return redirect("track:month")
 
 
+SIMULATED_YEARS = 10  # "Set date" range around today
+
+
 def _back(request):
     target = request.POST.get("next") or request.META.get("HTTP_REFERER") or ""
-    return target if target.startswith("/") or target.startswith(request.build_absolute_uri("/")) else "/"
+    safe = url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure())
+    return target if target and safe else "/"
 
 
 @login_required
@@ -194,7 +199,13 @@ def set_date(request):
     except ValueError:
         messages.error(request, _("Please choose a date."))
         return redirect(_back(request))
-    request.session[clock.SESSION_KEY] = (target - timezone.localdate()).days
+    from planner.models import years_from
+
+    real_today = timezone.localdate()
+    if not years_from(real_today, -SIMULATED_YEARS) <= target <= years_from(real_today, SIMULATED_YEARS):
+        messages.error(request, _("Pick a date within %(years)s years of today.") % {"years": SIMULATED_YEARS})
+        return redirect(_back(request))
+    request.session[clock.SESSION_KEY] = (target - real_today).days
     messages.success(request, _("Simulated date: %(d)s. Only you see it; “Back to today” ends it.") % {"d": f"{target:%d.%m.%Y}"})
     return redirect(_back(request))
 

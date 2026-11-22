@@ -2,13 +2,17 @@
 
 `manage.py seed --reset` wipes ALL data in the database and seeds fresh.
 Dates are relative to the day of seeding, so campaigns stay active for ~3 months.
+
+`--production` (hosted demo, used by prepare_production): banks, offers, campaigns and demo links only, no login
+accounts. The README logins must never exist on a database reachable from the internet, so seeding them into a
+non-SQLite database is refused.
 """
 from datetime import timedelta
 from decimal import Decimal
 
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.core.management.base import BaseCommand, CommandError
+from django.db import connection, transaction
 from django.utils import timezone
 
 from accounts.models import Institution, User
@@ -36,9 +40,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete ALL data first, then seed.")
+        parser.add_argument("--production", action="store_true",
+                            help="Hosted demo: no demo logins (banks, offers and campaigns only).")
 
     @transaction.atomic
-    def handle(self, *args, reset=False, **options):
+    def handle(self, *args, reset=False, production=False, **options):
+        if not production and connection.vendor != "sqlite":
+            raise CommandError("Refusing to create the README demo logins in a hosted database. "
+                               "Use `seed --production` (or `prepare_production`).")
+        if reset and production:
+            raise CommandError("--reset is for the local demo only.")
         if reset:
             call_command("flush", interactive=False, verbosity=0)
         today = timezone.localdate()
@@ -47,7 +58,7 @@ class Command(BaseCommand):
         for name, insurance in INSTITUTIONS.items():
             banks[name], _ = Institution.objects.get_or_create(name=name, defaults={"deposit_insurance": insurance})
 
-        for username, password, role, bank, is_staff in DEMO_USERS:
+        for username, password, role, bank, is_staff in [] if production else DEMO_USERS:
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={
@@ -103,7 +114,8 @@ class Command(BaseCommand):
         for offer_obj, name, fields in campaigns:
             Campaign.objects.get_or_create(offer=offer_obj, name=name, defaults=fields)
 
-        self._seed_plan(User.objects.get(username="demo_user"), today)
+        if not production:
+            self._seed_plan(User.objects.get(username="demo_user"), today)
         self._seed_affiliate_links()
 
         if options["verbosity"]:

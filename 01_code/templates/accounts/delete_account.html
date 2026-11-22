@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Delete my account" %} · Zinstreppe{% endblock %}
+{% block content %}
+<div class="wrap page"><div class="auth">
+  <h1 style="font-size:36px">{% translate "Delete my account" %}</h1>
+  <p class="muted">{% translate "This deletes your login and everything stored for it: goals, budget, planned payments, bank data, investments and settings. It can't be undone." %}</p>
+  <form method="post" class="card form">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="danger">{% translate "Delete account and data" %}</button>
+    <a href="{% url 'home' %}">{% translate "Cancel" %}</a>
+  </form>
+</div></div>
+{% endblock %}

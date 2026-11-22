@@ -181,6 +181,8 @@ class HoldingForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if user is not None and self.instance.user_id is None:
+            self.instance.user = user  # so the model's checks (e.g. the limit per user) see the owner
         self.fields["goal"].queryset = Goal.objects.filter(user=user, status=Goal.Status.ACTIVE)
         self.fields["goal"].required = False
         self.fields["goal"].empty_label = _("No goal (free money)")

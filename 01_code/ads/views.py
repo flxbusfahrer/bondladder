@@ -85,6 +85,9 @@ def click(request, pk):
     url = campaign.offer.target_url
     if urlparse(url).scheme not in ("http", "https"):
         raise Http404
-    if campaign.is_servable():
+    # One click per visitor session and campaign: reloads, bots and link previews don't inflate the CPC spend.
+    clicked = request.session.get("ad_clicks", [])
+    if campaign.is_servable() and campaign.pk not in clicked:
         AdEvent.objects.create(campaign=campaign, type=AdEvent.Type.CLICK)
+        request.session["ad_clicks"] = clicked + [campaign.pk]
     return HttpResponseRedirect(url)

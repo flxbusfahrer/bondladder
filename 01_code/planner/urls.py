@@ -16,6 +16,7 @@ urlpatterns = [
     path("budget/payments/", views.cashflow_add, name="cashflow_add"),
     path("budget/payments/<int:pk>/delete/", views.cashflow_delete, name="cashflow_delete"),
     path("budget/import/", import_views.upload, name="import_upload"),
+    path("budget/import/sample/<str:name>", import_views.sample_download, name="import_sample"),
     path("budget/import/columns/", import_views.map_columns, name="import_map"),
     path("budget/import/review/", import_views.review, name="import_review"),
     path("budget/import/use/", import_views.use_estimate, name="import_use"),

@@ -3,7 +3,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -16,6 +16,34 @@ from planner import clock
 MONEY = dict(max_digits=12, decimal_places=2)
 MAX_GOAL = Decimal("1000000")
 WARN_AFTER_YEARS = 10
+
+# Limits that keep one plan's computation small (the optimizer's work grows with the horizon and the number of
+# goals, payments and investments). They matter most when the app is hosted, but apply everywhere.
+MAX_YEARS_AHEAD = 40
+MAX_YEARS_BACK = 10  # purchase dates of investments
+MAX_GOALS = 20
+MAX_CASHFLOWS = 50
+MAX_HOLDINGS = 50
+
+
+def years_from(day, years):
+    """The same calendar day `years` later (or earlier); 29 Feb becomes 28 Feb."""
+    try:
+        return day.replace(year=day.year + years)
+    except ValueError:
+        return day.replace(year=day.year + years, day=28)
+
+
+def latest_date():
+    return years_from(clock.today(), MAX_YEARS_AHEAD)
+
+
+def too_far_error():
+    return _("At most %(years)s years ahead.") % {"years": MAX_YEARS_AHEAD}
+
+
+def count_error(limit):
+    return _("You can have at most %(n)s of these. Delete one first.") % {"n": limit}
 
 
 class GoalBrief(models.Model):
@@ -89,6 +117,11 @@ class Goal(models.Model):
                 errors["earliest_date"] = _("The date must not be in the past.")
             elif self.earliest_date > self.target_date:
                 errors["earliest_date"] = _("The earliest date must not be after the target date.")
+            if self.target_date > latest_date():
+                errors["target_date"] = too_far_error()
+        if self.pk is None and self.user_id and \
+                Goal.objects.filter(user_id=self.user_id).exclude(status=self.Status.DONE).count() >= MAX_GOALS:
+            errors[NON_FIELD_ERRORS] = count_error(MAX_GOALS)
         if errors:
             raise ValidationError(errors)
 
@@ -197,6 +230,11 @@ class PlannedCashflow(models.Model):
         super().clean()
         if self.date and self.date < clock.today():
             raise ValidationError({"date": _("Planned payments lie in the future.")})
+        if self.date and self.date > latest_date():
+            raise ValidationError({"date": too_far_error()})
+        if self.pk is None and self.user_id and \
+                PlannedCashflow.objects.filter(user_id=self.user_id, status=self.Status.PLANNED).count() >= MAX_CASHFLOWS:
+            raise ValidationError(count_error(MAX_CASHFLOWS))
 
     @property
     def signed_amount(self):
@@ -405,6 +443,13 @@ class Holding(models.Model):
         super().clean()
         if self.start and self.maturity and self.maturity <= self.start:
             raise ValidationError({"maturity": _("The maturity must be after the purchase date.")})
+        if self.maturity and self.maturity > latest_date():
+            raise ValidationError({"maturity": too_far_error()})
+        if self.start and self.start < years_from(clock.today(), -MAX_YEARS_BACK):
+            raise ValidationError({"start": _("At most %(years)s years back.") % {"years": MAX_YEARS_BACK}})
+        if self.pk is None and self.user_id and \
+                Holding.objects.filter(user_id=self.user_id, status=self.Status.OPEN).count() >= MAX_HOLDINGS:
+            raise ValidationError(count_error(MAX_HOLDINGS))
         if self.payout is not None and self.amount is not None and self.payout < self.amount * Decimal("0.5"):
             raise ValidationError({"payout": _("That's less than half the amount invested: please check.")})
 
