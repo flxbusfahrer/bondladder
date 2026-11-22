@@ -19,6 +19,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # 01_code/
 PROJECT_ROOT = BASE_DIR.parent
 
 PRODUCTION = os.environ.get("ZINSTREPPE_ENV") == "production"
+# Vercel sets VERCEL=1. Local mode there would build fine and then crash on every request (read-only disk), so stop
+# the build with a clear message instead.
+if os.environ.get("VERCEL") and not PRODUCTION:
+    raise ImproperlyConfigured("Running on Vercel without ZINSTREPPE_ENV=production: set the environment variables "
+                               "(README 'Hosted demo', step 3) for Production and redeploy.")
 
 
 def required_env(name, min_length=1):
