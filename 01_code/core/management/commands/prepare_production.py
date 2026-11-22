@@ -9,6 +9,7 @@ it checks that none of the README demo passwords works on this database.
 """
 import os
 
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
@@ -36,7 +37,7 @@ class Command(BaseCommand):
             raise CommandError(f"DEMO_BANK_PASSWORD must have at least {MIN_BANK_PASSWORD} characters.")
 
         call_command("migrate", interactive=False, verbosity=1)
-        call_command("createcachetable", verbosity=1)
+        call_command("createcachetable", settings.CACHE_TABLE, verbosity=1)  # explicit: works in any run mode
         call_command("load_products", demo_only=True)
         call_command("seed", production=True)
 

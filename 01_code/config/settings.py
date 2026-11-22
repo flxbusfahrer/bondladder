@@ -123,9 +123,12 @@ else:
         }
     }
 
-# Hosted: the ladder cache must be shared by all function instances (table created by prepare_production).
-if PRODUCTION:
-    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}}
+# Hosted database: the ladder cache must be shared by all function instances, so it lives in the database too
+# (table created by prepare_production). Tied to the database, not to ZINSTREPPE_ENV, so prepare_production run
+# from a laptop sees the same cache settings as the hosted app.
+CACHE_TABLE = "django_cache"
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": CACHE_TABLE}}
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"
