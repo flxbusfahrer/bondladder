@@ -6,6 +6,7 @@ Affiliate links live in their own table and are attached only after the ladder i
 from django.conf import settings
 from django.core.validators import MinValueValidator, URLValidator
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from planner import engine
 
@@ -64,11 +65,11 @@ class YieldCurve(models.Model):
 
 class Product(models.Model):
     class Type(models.TextChoices):
-        FIXED_DEPOSIT = engine.FIXED_DEPOSIT, "Fixed deposit"
-        CALL_MONEY = engine.CALL_MONEY, "Call money"
-        BUND = engine.BUND, "German government bond"
-        TM_ETF = engine.TM_ETF, "Target-maturity ETF"
-        MM_ETF = engine.MM_ETF, "Money-market ETF"
+        FIXED_DEPOSIT = engine.FIXED_DEPOSIT, _("Fixed deposit")
+        CALL_MONEY = engine.CALL_MONEY, _("Call money")
+        BUND = engine.BUND, _("German government bond")
+        TM_ETF = engine.TM_ETF, _("Target-maturity ETF")
+        MM_ETF = engine.MM_ETF, _("Money-market ETF")
 
     snapshot = models.ForeignKey(Snapshot, on_delete=models.CASCADE, related_name="products")
     product_id = models.CharField(max_length=60)
@@ -114,6 +115,13 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.issuer} – {self.name}"
+
+    @property
+    def eligibility_reason_text(self):
+        """The stored English reason, translated when shown (products.texts)."""
+        from products.texts import reason_text
+
+        return reason_text(self.eligibility_reason)
 
 
 class Broker(models.Model):

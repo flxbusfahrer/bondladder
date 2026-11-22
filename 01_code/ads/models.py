@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator, URLVali
 from django.db import models
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Institution
 
@@ -20,10 +21,10 @@ class Offer(models.Model):
     """
 
     class ProductType(models.TextChoices):
-        FIXED_DEPOSIT = "fixed_deposit", "Fixed deposit (Festgeld)"
-        CALL_MONEY = "call_money", "Call money (Tagesgeld)"
-        BUND = "bund", "German government bond (Bund)"
-        TARGET_MATURITY_ETF = "tm_etf", "Target-maturity bond ETF"
+        FIXED_DEPOSIT = "fixed_deposit", _("Fixed deposit (Festgeld)")
+        CALL_MONEY = "call_money", _("Call money (Tagesgeld)")
+        BUND = "bund", _("German government bond (Bund)")
+        TARGET_MATURITY_ETF = "tm_etf", _("Target-maturity bond ETF")
 
     institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="offers")
     name = models.CharField(max_length=200)

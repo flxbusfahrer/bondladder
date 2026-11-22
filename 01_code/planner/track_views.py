@@ -166,7 +166,7 @@ def goal_done(request, pk):
 @require_POST
 def undo(request, pk):
     event = get_object_or_404(CashEvent, pk=pk, user=request.user)
-    label = event.label
+    label = str(event.display_label)  # before undo: it may delete the holding the label is built from
     tracking.undo(event)
     messages.success(request, _("Undone: %(label)s.") % {"label": label})
     return redirect("track:month")

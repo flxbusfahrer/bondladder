@@ -1,241 +1,137 @@
 {% extends "base.html" %}
-{% block title %}How we rank · Zinstreppe{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "How we rank" %} · Zinstreppe{% endblock %}
 {% block content %}
 <div class="wrap page prose">
   {% if user.is_authenticated %}{% include "strategy/_subnav.html" %}{% endif %}
-  <span class="eyebrow">Transparency</span>
-  <h1 class="page-title">How we rank</h1>
-  <p class="lede">Zinstreppe compares products and analyses your plan. It is not investment advice and not tax advice.</p>
+  <span class="eyebrow">{% translate "Transparency" %}</span>
+  <h1 class="page-title">{% translate "How we rank" %}</h1>
+  <p class="lede">{% translate "Zinstreppe compares products and analyses your plan. It is not investment advice and not tax advice." %}</p>
 
   <div class="card in-short">
-    <h3>In short</h3>
+    <h3>{% translate "In short" %}</h3>
     <ul>
-      <li>For every goal, each eligible product is valued on the goal date <strong>after fees and tax</strong>; the
-        highest value wins. A new account only if it beats your existing ones by your hurdle.</li>
-      <li>Only deposit-insured banks, German Bunds and bond ETFs, within <strong>your investment universe</strong>
-        and your goal's liquidity.</li>
-      <li>Future rates follow <strong>your rate assumption</strong>: rates stay as today, or rates implied by today's
-        market (forward rates). Neither is a forecast.</li>
-      <li><strong>Ads and affiliate links never change the ranking</strong>; they are added afterwards and labelled.</li>
+      <li>{% blocktranslate %}For every goal, each eligible product is valued on the goal date <strong>after fees and tax</strong>; the highest value wins. A new account only if it beats your existing ones by your hurdle.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}Only deposit-insured banks, German Bunds and bond ETFs, within <strong>your investment universe</strong> and your goal's liquidity.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}Future rates follow <strong>your rate assumption</strong>: rates stay as today, or rates implied by today's market (forward rates). Neither is a forecast.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Ads and affiliate links never change the ranking</strong>; they are added afterwards and labelled.{% endblocktranslate %}</li>
     </ul>
-    <p class="muted">Open a section below for the details and sources.</p>
+    <p class="muted">{% translate "Open a section below for the details and sources." %}</p>
   </div>
 
   <details class="card fold-card" id="rates">
-    <summary><span class="fold-title">Rates for future investments: two assumptions</span></summary>
-    <p>Money invested today uses today's offers. Money invested later (monthly savings, maturities, call money over
-      time) needs an assumption about future rates. You choose it in your investment universe. Neither is a
-      <strong>forecast</strong>.</p>
+    <summary><span class="fold-title">{% translate "Rates for future investments: two assumptions" %}</span></summary>
+    <p>{% blocktranslate %}Money invested today uses today's offers. Money invested later (monthly savings, maturities, call money over time) needs an assumption about future rates. You choose it in your investment universe. Neither is a <strong>forecast</strong>.{% endblocktranslate %}</p>
     <ul>
-      <li><strong>Rates stay as today</strong> (default). Each maturity keeps today's yield: call money keeps its
-        rate; a deposit opened later pays today's rate for its term; a Bund or ETF bought later is priced at today's
-        yield moved along the curve, so it ages like today's shorter bonds (roll-down). This is the random-walk
-        benchmark for yields, a tough one to beat at short horizons (Diebold &amp; Li 2006 beat it only at 6–12-month
-        horizons).</li>
-      <li><strong>Rates implied by today's market</strong> (forward rates). A rate fixed at a later date s for t years
-        is the forward rate f(s, s+t), defined by z(s+t)·(s+t) = z(s)·s + f(s, s+t)·t on continuously compounded zero
-        rates z. Under the pure expectations hypothesis forwards equal expected future rates; empirically they also
-        contain a term premium that varies over time (Fama &amp; Bliss 1987; Campbell &amp; Shiller 1991; Cochrane &amp;
-        Piazzesi 2005), so they tend to overstate future rates when the curve rises. With forwards, "invest for 2
-        years now" and "invest for 1 year, then again for 1 year" are worth the same before product spreads, fees and
-        tax (no-arbitrage); only a Bund holder can actually lock these rates in, a saver can't.</li>
+      <li>{% blocktranslate %}<strong>Rates stay as today</strong> (default). Each maturity keeps today's yield: call money keeps its rate; a deposit opened later pays today's rate for its term; a Bund or ETF bought later is priced at today's yield moved along the curve, so it ages like today's shorter bonds (roll-down). This is the random-walk benchmark for yields, a tough one to beat at short horizons (Diebold &amp; Li 2006 beat it only at 6–12-month horizons).{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Rates implied by today's market</strong> (forward rates). A rate fixed at a later date s for t years is the forward rate f(s, s+t), defined by z(s+t)·(s+t) = z(s)·s + f(s, s+t)·t on continuously compounded zero rates z. Under the pure expectations hypothesis forwards equal expected future rates; empirically they also contain a term premium that varies over time (Fama &amp; Bliss 1987; Campbell &amp; Shiller 1991; Cochrane &amp; Piazzesi 2005), so they tend to overstate future rates when the curve rises. With forwards, "invest for 2 years now" and "invest for 1 year, then again for 1 year" are worth the same before product spreads, fees and tax (no-arbitrage); only a Bund holder can actually lock these rates in, a saver can't.{% endblocktranslate %}</li>
     </ul>
-    <p><strong>Every product keeps its spread.</strong> Its rate later = its rate today + [the rate assumed on the curve
-      for its term at that date] − [today's rate on the official curve for that term]:</p>
+    <p>{% blocktranslate %}<strong>Every product keeps its spread.</strong> Its rate later = its rate today + [the rate assumed on the curve for its term at that date] − [today's rate on the official curve for that term]:{% endblocktranslate %}</p>
     <ul>
-      <li>Fixed deposits: today's rate for the term plus the curve change for that term. This assumes a bank's spread
-        over Bunds stays the same; in reality deposit rates follow market rates only partly (Drechsler, Savov &amp;
-        Schnabl 2017).</li>
-      <li>Call money, parked payouts and money-market ETFs: today's rate plus the change of the 1-month forward rate
-        over time. These products earn the overnight rate €STR, so their forward path comes from the <strong>€STR swap
-        (OIS) curve</strong>, the market's price for future €STR, rather than from the Bund curve, which also prices
-        Bund-specific effects. We use public indicative quotes as <strong>sample values</strong> (dated in the data
-        section), not licensed market data; without them the Bund curve is used. Under "rates stay as today" the
-        floating rates stay where they are. <strong>Top call-money rates are temporary</strong>: an offer's rate holds
-        for its rate guarantee (the promotional period in the data, else 6 months); after that we assume the typical
-        call-money rate, the median of all offers in our data (never more than the offer itself). Payouts parked in an
-        account you already have earn the typical rate from the start. Retail deposit and call-money rates are floored
-        at 0 %; money-market ETFs are not. Banks pass €STR changes on only partly and with a delay (Drechsler, Savov &amp; Schnabl 2017), which
-        matters more than the choice of curve.</li>
-      <li>Bunds (forward mode): the no-arbitrage forward price of today's quote (cost of carry: today's price minus the
-        present value of coupons until the purchase, grown at the curve plus the bond's own spread), converted to a
-        yield at the purchase's settlement date.</li>
-      <li>Target-maturity ETFs: today's fund yield shifted at the average maturity of its bonds (an approximation for
-        a portfolio).</li>
-      <li>Planned payments are still funded on a guarantee basis: floating interest counts at 0 %.</li>
+      <li>{% blocktranslate %}Fixed deposits: today's rate for the term plus the curve change for that term. This assumes a bank's spread over Bunds stays the same; in reality deposit rates follow market rates only partly (Drechsler, Savov &amp; Schnabl 2017).{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}Call money, parked payouts and money-market ETFs: today's rate plus the change of the 1-month forward rate over time. These products earn the overnight rate €STR, so their forward path comes from the <strong>€STR swap (OIS) curve</strong>, the market's price for future €STR, rather than from the Bund curve, which also prices Bund-specific effects. We use public indicative quotes as <strong>sample values</strong> (dated in the data section), not licensed market data; without them the Bund curve is used. Under "rates stay as today" the floating rates stay where they are. <strong>Top call-money rates are temporary</strong>: an offer's rate holds for its rate guarantee (the promotional period in the data, else 6 months); after that we assume the typical call-money rate, the median of all offers in our data (never more than the offer itself). Payouts parked in an account you already have earn the typical rate from the start. Retail deposit and call-money rates are floored at 0 %; money-market ETFs are not. Banks pass €STR changes on only partly and with a delay (Drechsler, Savov &amp; Schnabl 2017), which matters more than the choice of curve.{% endblocktranslate %}</li>
+      <li>{% translate "Bunds (forward mode): the no-arbitrage forward price of today's quote (cost of carry: today's price minus the present value of coupons until the purchase, grown at the curve plus the bond's own spread), converted to a yield at the purchase's settlement date." %}</li>
+      <li>{% translate "Target-maturity ETFs: today's fund yield shifted at the average maturity of its bonds (an approximation for a portfolio)." %}</li>
+      <li>{% translate "Planned payments are still funded on a guarantee basis: floating interest counts at 0 %." %}</li>
     </ul>
-    <p><strong>The curve.</strong> The official curve is the Bundesbank's yields on listed Federal securities with
-      annual coupons (1–10 years; values derived from the Bundesbank's own term-structure estimate), plus €STR as the
-      overnight rate. We bootstrap zero rates and fit a Nelson-Siegel curve (Nelson &amp; Siegel 1987) with the decay
-      fixed as in Diebold &amp; Li (2006), by least squares with extra weight on €STR. The fit is smooth, so it misses
-      single points by a few basis points (shown next to the curve). You can edit the curve or shift it; your edits
-      change future rates only, while today's offers and today's spreads stay measured against the official curve.
-      €STR is an unsecured interbank rate and Bunds are sovereign: we accept that small difference.</p>
-    <p>For every fixed-rate rung we show the <strong>break-even</strong>: the average call-money rate at which parking
-      would have been just as good. Money invested later is marked "planned": its rate is not locked. Payouts that
-      come back 30–90 days before a goal date are parked in a visible call-money rung; coupons and interest paid out
-      during a product's life also earn call-money interest but aren't shown as separate rungs.</p>
-    <p><strong>Re-investment in the ranking (two-stage valuation).</strong> A product whose payout comes back at least
-      90 days before the goal date is ranked with that payout re-invested in the best fixed-rate offer (fixed deposit,
-      Bund or target-maturity ETF allowed for the goal) at the rates assumed for the payout date, if that beats call
-      money. Without this, short terms would always look worse than they are, and "short now, lock in later" could
-      never win. It is an approximation: one re-investment, a quick valuation, and tax on the extra interest at your
-      position in that year. It is used for the ranking only; the actual re-investment is planned separately when the
-      payout comes back. Planned payments don't use it (a future deposit isn't guaranteed).</p>
-    <p><strong>New accounts are decided for the whole plan.</strong> Deciding goal by goal, the first goal that opens
-      an account would win: a bank or broker that serves the later goals better then fails the new-account hurdle. So we
-      first collect the accounts the plan uses (and the ones the hurdle turned down with a gain), then compare every
-      combination of up to four of them, with only those accounts allowed, by the whole plan's result minus the hurdle
-      per new account. The best combination is used for all goals.</p>
-    <p>The method is greedy: it decides tranche by tranche and goal by goal and makes no claim to be optimal; the order
-      of goals can change the result.</p>
+    <p>{% blocktranslate %}<strong>The curve.</strong> The official curve is the Bundesbank's yields on listed Federal securities with annual coupons (1–10 years; values derived from the Bundesbank's own term-structure estimate), plus €STR as the overnight rate. We bootstrap zero rates and fit a Nelson-Siegel curve (Nelson &amp; Siegel 1987) with the decay fixed as in Diebold &amp; Li (2006), by least squares with extra weight on €STR. The fit is smooth, so it misses single points by a few basis points (shown next to the curve). You can edit the curve or shift it; your edits change future rates only, while today's offers and today's spreads stay measured against the official curve. €STR is an unsecured interbank rate and Bunds are sovereign: we accept that small difference.{% endblocktranslate %}</p>
+    <p>{% blocktranslate %}For every fixed-rate rung we show the <strong>break-even</strong>: the average call-money rate at which parking would have been just as good. Money invested later is marked "planned": its rate is not locked. Payouts that come back 30–90 days before a goal date are parked in a visible call-money rung; coupons and interest paid out during a product's life also earn call-money interest but aren't shown as separate rungs.{% endblocktranslate %}</p>
+    <p>{% blocktranslate %}<strong>Re-investment in the ranking (two-stage valuation).</strong> A product whose payout comes back at least 90 days before the goal date is ranked with that payout re-invested in the best fixed-rate offer (fixed deposit, Bund or target-maturity ETF allowed for the goal) at the rates assumed for the payout date, if that beats call money. Without this, short terms would always look worse than they are, and "short now, lock in later" could never win. It is an approximation: one re-investment, a quick valuation, and tax on the extra interest at your position in that year. It is used for the ranking only; the actual re-investment is planned separately when the payout comes back. Planned payments don't use it (a future deposit isn't guaranteed).{% endblocktranslate %}</p>
+    <p>{% blocktranslate %}<strong>New accounts are decided for the whole plan.</strong> Deciding goal by goal, the first goal that opens an account would win: a bank or broker that serves the later goals better then fails the new-account hurdle. So we first collect the accounts the plan uses (and the ones the hurdle turned down with a gain), then compare every combination of up to four of them, with only those accounts allowed, by the whole plan's result minus the hurdle per new account. The best combination is used for all goals.{% endblocktranslate %}</p>
+    <p>{% translate "The method is greedy: it decides tranche by tranche and goal by goal and makes no claim to be optimal; the order of goals can change the result." %}</p>
   </details>
 
   <details class="card fold-card" id="scenarios">
-    <summary><span class="fold-title">Interest rate risk: rate scenarios</span></summary>
-    <p>On "Interest rate risk" you describe a rate path: up to six moves on fixed dates (e.g. +25 bp in six months),
-      drawn in the chart or typed in the table, and, optionally, a change of the whole curve from a date. It is your
-      assumption, not a forecast.</p>
+    <summary><span class="fold-title">{% translate "Interest rate risk: rate scenarios" %}</span></summary>
+    <p>{% blocktranslate %}On "Interest rate risk" you describe a rate path: up to six moves on fixed dates (e.g. +25 bp in six months), drawn in the chart or typed in the table, and, optionally, a change of the whole curve from a date. It is your assumption, not a forecast.{% endblocktranslate %}</p>
     <ul>
-      <li><strong>On top of your rate assumption.</strong> The moves add to "rates stay as today" or to "rates implied
-        by today's market". With the forward rates, a move is a surprise against what the market already prices; the
-        page shows how much the market expects by each date (forward 3-month rate minus today's).</li>
-      <li><strong>Shapes.</strong> "ECB-style" moves the Nelson-Siegel slope factor: the full move at the short end,
-        fading with maturity (about a quarter at 5 years). "Parallel" shifts all maturities equally. A curve change
-        sets a change per maturity, linear in between. Moves add up and rates jump on their dates (step function).</li>
-      <li><strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow
-        partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts
-        (Bundesbank MFI interest rate statistics, our backtest data), so fixed deposits use 0.8 by default. For call
-        money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster,
-        but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 % or above.</li>
-      <li><strong>Your current plan in the scenario</strong> keeps its products, brokers, dates and amounts. What you
-        hold or buy today keeps its terms and is held to maturity, so it has no price risk on the goal date (an early
-        sale does: see the risk figures of each rung). Purchases planned for later, re-invested payouts and call money
-        get the scenario's rates. Both worlds are valued with the same method and only the difference is added to the
-        plan's own figures; taxes are recalculated in both.</li>
-      <li><strong>The plan for the scenario</strong> is the optimizer's result as if the path were certain (perfect
-        foresight). We show it in three worlds (as assumed, your scenario, the opposite moves) and only suggest it if
-        it gains at least your new-account hurdle in your scenario. Applying it makes the investment plan and "Track
-        goals" use the scenario until you revert it. Moves whose date has passed no longer count: the new market data
-        already has the actual rates.</li>
-      <li><strong>Market expectations.</strong> They are not built into the calculation. The button "What markets
-        expect (ECB Watch)" opens <a href="https://ecb-watch.eu" rel="noopener">ecb-watch.eu</a> in a new window, a
-        private project that derives probabilities for the next ECB decisions from €STR futures, so you can compare them
-        with your own moves.</li>
-      <li><strong>Building blocks.</strong> The page shows, per goal, which products of today's plan drop out, which
-        come in and which change, on a time axis (rungs of the same product are merged into one block).</li>
-      <li><strong>Limits.</strong> The comparison figure adds surpluses, shortfalls and money not needed for goals on
-        different dates without discounting. The Basiszins for the Vorabpauschale stays at 3.2 %. The optimizer is
-        greedy, so small differences between the two plans can come from the order of decisions rather than from the
-        rate view.</li>
+      <li>{% blocktranslate %}<strong>On top of your rate assumption.</strong> The moves add to "rates stay as today" or to "rates implied by today's market". With the forward rates, a move is a surprise against what the market already prices; the page shows how much the market expects by each date (forward 3-month rate minus today's).{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Shapes.</strong> "ECB-style" moves the Nelson-Siegel slope factor: the full move at the short end, fading with maturity (about a quarter at 5 years). "Parallel" shifts all maturities equally. A curve change sets a change per maturity, linear in between. Moves add up and rates jump on their dates (step function).{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts (Bundesbank MFI interest rate statistics, our backtest data), so fixed deposits use 0.8 by default. For call money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster, but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 % or above.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Your current plan in the scenario</strong> keeps its products, brokers, dates and amounts. What you hold or buy today keeps its terms and is held to maturity, so it has no price risk on the goal date (an early sale does: see the risk figures of each rung). Purchases planned for later, re-invested payouts and call money get the scenario's rates. Both worlds are valued with the same method and only the difference is added to the plan's own figures; taxes are recalculated in both.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>The plan for the scenario</strong> is the optimizer's result as if the path were certain (perfect foresight). We show it in three worlds (as assumed, your scenario, the opposite moves) and only suggest it if it gains at least your new-account hurdle in your scenario. Applying it makes the investment plan and "Track goals" use the scenario until you revert it. Moves whose date has passed no longer count: the new market data already has the actual rates.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Market expectations.</strong> They are not built into the calculation. The button "What markets expect (ECB Watch)" opens <a href="https://ecb-watch.eu" rel="noopener">ecb-watch.eu</a> in a new window, a private project that derives probabilities for the next ECB decisions from €STR futures, so you can compare them with your own moves.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Building blocks.</strong> The page shows, per goal, which products of today's plan drop out, which come in and which change, on a time axis (rungs of the same product are merged into one block).{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Limits.</strong> The comparison figure adds surpluses, shortfalls and money not needed for goals on different dates without discounting. The Basiszins for the Vorabpauschale stays at 3.2 %. The optimizer is greedy, so small differences between the two plans can come from the order of decisions rather than from the rate view.{% endblocktranslate %}</li>
     </ul>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">1. What counts: your money on your date</span></summary>
-    <p>For every goal we compute what each eligible product is worth on the goal's earliest date, <strong>after fees and
-      before tax</strong>: interest on the product's real schedule, order fees and bid-ask spreads at your cheapest broker,
-      the dirty price for Bunds, yield to maturity minus running costs for ETFs. Money that matures before your date waits in
-      call money. The highest value wins.</p>
-    <p>Ties go to the better rating, then an account you already have, then automatic tax deduction, then German deposit
-      insurance. When two options are within 0.05 percentage points a year, the one with less tax in your year-by-year
-      allowance situation wins.</p>
+    <summary><span class="fold-title">{% translate "1. What counts: your money on your date" %}</span></summary>
+    <p>{% blocktranslate %}For every goal we compute what each eligible product is worth on the goal's earliest date, <strong>after fees and before tax</strong>: interest on the product's real schedule, order fees and bid-ask spreads at your cheapest broker, the dirty price for Bunds, yield to maturity minus running costs for ETFs. Money that matures before your date waits in call money. The highest value wins.{% endblocktranslate %}</p>
+    <p>{% translate "Ties go to the better rating, then an account you already have, then automatic tax deduction, then German deposit insurance. When two options are within 0.05 percentage points a year, the one with less tax in your year-by-year allowance situation wins." %}</p>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">2. What is eligible</span></summary>
+    <summary><span class="fold-title">{% translate "2. What is eligible" %}</span></summary>
     <ul>
-      <li><strong>Liquid goals</strong> (cash within a few days): call money and money-market ETFs.</li>
-      <li><strong>Semi-liquid goals</strong>: additionally Bunds and target-maturity ETFs, with their price risk shown.</li>
-      <li><strong>Locked goals</strong>: additionally fixed deposits (usually can't be ended early).</li>
-      <li>Every product must pay out on or before your earliest date.</li>
-      <li>Deposits only in countries rated at least A- and only with known statutory deposit insurance, up to €100,000
-        per bank. In your investment universe you can raise the rating, leave out countries, asset types (except call
-        money) or deposits without automatic tax deduction.</li>
-      <li>Target-maturity ETFs: euro government bonds only (at least 90 %), a published yield to maturity from the issuer,
-        average rating at least A-, at most 25 % rated BBB or below, and a listing on a German exchange. Corporate-bond
-        ETFs are excluded (credit risk).</li>
-      <li>Money-market ETFs: euro funds listed in Germany; synthetic (swap-based) funds are allowed and labelled.</li>
-      <li>A new account is only suggested if it earns at least your hurdle (default €25) more than the best option at
-        accounts you already have. You can also cap the total number of accounts.</li>
+      <li>{% blocktranslate %}<strong>Liquid goals</strong> (cash within a few days): call money and money-market ETFs.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Semi-liquid goals</strong>: additionally Bunds and target-maturity ETFs, with their price risk shown.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Locked goals</strong>: additionally fixed deposits (usually can't be ended early).{% endblocktranslate %}</li>
+      <li>{% translate "Every product must pay out on or before your earliest date." %}</li>
+      <li>{% translate "Deposits only in countries rated at least A- and only with known statutory deposit insurance, up to €100,000 per bank. In your investment universe you can raise the rating, leave out countries, asset types (except call money) or deposits without automatic tax deduction." %}</li>
+      <li>{% translate "Target-maturity ETFs: euro government bonds only (at least 90 %), a published yield to maturity from the issuer, average rating at least A-, at most 25 % rated BBB or below, and a listing on a German exchange. Corporate-bond ETFs are excluded (credit risk)." %}</li>
+      <li>{% translate "Money-market ETFs: euro funds listed in Germany; synthetic (swap-based) funds are allowed and labelled." %}</li>
+      <li>{% translate "A new account is only suggested if it earns at least your hurdle (default €25) more than the best option at accounts you already have. You can also cap the total number of accounts." %}</li>
     </ul>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">2b. How money is allocated</span></summary>
+    <summary><span class="fold-title">{% translate "2b. How money is allocated" %}</span></summary>
     <ul>
-      <li>Money arrives in tranches: starting capital today, monthly savings invested every quarter (and just before a
-        goal date), every planned income on its date, and maturities that come back more than 90 days before a goal.</li>
-      <li>Each tranche goes to the goal with the <strong>earliest date</strong> first. A lower-priority goal only gets
-        money that higher-priority goals can spare: their remaining need must still be covered by certain future money.</li>
-      <li><strong>Planned payments come first and are guaranteed</strong> on a strict basis: floating interest counts at 0 %,
-        no ETFs, and the money is back at least 5 business days before the payment.</li>
-      <li>Income you mark as uncertain never funds essential goals or planned payments.</li>
-      <li>Goals are sized after tax; the extra monthly saving needed is found by re-running the whole plan.</li>
+      <li>{% translate "Money arrives in tranches: starting capital today, monthly savings invested every quarter (and just before a goal date), every planned income on its date, and maturities that come back more than 90 days before a goal." %}</li>
+      <li>{% blocktranslate %}Each tranche goes to the goal with the <strong>earliest date</strong> first. A lower-priority goal only gets money that higher-priority goals can spare: their remaining need must still be covered by certain future money.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Planned payments come first and are guaranteed</strong> on a strict basis: floating interest counts at 0 %, no ETFs, and the money is back at least 5 business days before the payment.{% endblocktranslate %}</li>
+      <li>{% translate "Income you mark as uncertain never funds essential goals or planned payments." %}</li>
+      <li>{% translate "Goals are sized after tax; the extra monthly saving needed is found by re-running the whole plan." %}</li>
     </ul>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">3. What we deliberately don't count</span></summary>
+    <summary><span class="fold-title">{% translate "3. What we deliberately don't count" %}</span></summary>
     <ul>
-      <li>Promotional rates for new customers: shown, but valued at the base rate.</li>
-      <li>Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds
-        would lose if sold early after rates rose by 1 or 2 pp.</li>
-      <li>Broker conditions (fees, interest on cash) partly come from comparison sites and partly are sample values;
-        they are labelled and not yet verified.</li>
+      <li>{% translate "Promotional rates for new customers: shown, but valued at the base rate." %}</li>
+      <li>{% translate "Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds would lose if sold early after rates rose by 1 or 2 pp." %}</li>
+      <li>{% translate "Broker conditions (fees, interest on cash) partly come from comparison sites and partly are sample values; they are labelled and not yet verified." %}</li>
     </ul>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">4. Taxes</span></summary>
-    <p>Interest, coupons, ETF advance lump sums (Vorabpauschale, 2026 Basiszins 3.20 %) and gains are assigned to calendar
-      years. Your saver's allowance (€1,000, or €2,000 for joint assessment) is applied per year; the rest is taxed at
-      26.375 % (with church tax about 28 %), 0 % with an NV certificate, or your personal rate. Bund accrued interest paid
-      on purchase counts as negative income. Banks without automatic tax deduction are labelled: their interest goes into
-      your tax return.</p>
+    <summary><span class="fold-title">{% translate "4. Taxes" %}</span></summary>
+    <p>{% translate "Interest, coupons, ETF advance lump sums (Vorabpauschale, 2026 Basiszins 3.20 %) and gains are assigned to calendar years. Your saver's allowance (€1,000, or €2,000 for joint assessment) is applied per year; the rest is taxed at 26.375 % (with church tax about 28 %), 0 % with an NV certificate, or your personal rate. Bund accrued interest paid on purchase counts as negative income. Banks without automatic tax deduction are labelled: their interest goes into your tax return." %}</p>
   </details>
 
   <details class="card fold-card">
-    <summary><span class="fold-title">5. Ads and affiliate links never change the ranking</span></summary>
-    <p>The optimizer only reads our curated product snapshot. Sponsored offers from banks appear in labelled ad slots
-      ("Anzeige · Sponsored") and never enter the calculation. Some links to providers are affiliate links: we may earn a
-      commission. They are attached after the ladder is calculated, and automated tests check that changing them never
-      changes a ladder.</p>
+    <summary><span class="fold-title">{% translate "5. Ads and affiliate links never change the ranking" %}</span></summary>
+    <p>{% blocktranslate %}The optimizer only reads our curated product snapshot. Sponsored offers from banks appear in labelled ad slots ("Anzeige · Sponsored") and never enter the calculation. Some links to providers are affiliate links: we may earn a commission. They are attached after the ladder is calculated, and automated tests check that changing them never changes a ladder.{% endblocktranslate %}</p>
   </details>
 
   {% if backtest %}
   <details class="card fold-card">
-    <summary><span class="fold-title">6. Backtest {{ backtest.period }} <span class="chip warn">descriptive</span></span></summary>
-    <p class="muted"><strong>Descriptive only:</strong> overlapping windows, MFI averages, one rate cycle. It does not
-      test the kill criterion statistically; a redesign (independent windows, investable legs, longer history) is
-      planned.</p>
+    <summary><span class="fold-title">{% blocktranslate with period=backtest.period %}6. Backtest {{ period }}{% endblocktranslate %} <span class="chip warn">{% translate "descriptive" %}</span></span></summary>
+    <p class="muted">{% blocktranslate %}<strong>Descriptive only:</strong> overlapping windows, MFI averages, one rate cycle. It does not test the kill criterion statistically; a redesign (independent windows, investable legs, longer history) is planned.{% endblocktranslate %}</p>
     {% include "planner/_backtest.html" %}
   </details>
   {% endif %}
 
   <details class="card fold-card">
-    <summary><span class="fold-title">Data</span></summary>
-    {% if snapshot %}<p>Product snapshot as of <strong>{{ snapshot.as_of|date:"d M Y" }}</strong>
-      ({{ snapshot.row_count }} products{% if snapshot.kind == "demo" %}, demo subset{% endif %}).
+    <summary><span class="fold-title">{% translate "Data" %}</span></summary>
+    {% if snapshot %}<p>{% if snapshot.kind == "demo" %}{% blocktranslate with d=snapshot.as_of|date:"d M Y" n=snapshot.row_count %}Product snapshot as of <strong>{{ d }}</strong> ({{ n }} products, demo subset).{% endblocktranslate %}{% else %}{% blocktranslate with d=snapshot.as_of|date:"d M Y" n=snapshot.row_count %}Product snapshot as of <strong>{{ d }}</strong> ({{ n }} products).{% endblocktranslate %}{% endif %}
       €STR {{ snapshot.estr }} % ({{ snapshot.estr_date|date:"d M Y" }}).</p>{% endif %}
-    <p class="muted">Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and
-      yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from
-      bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages
-      (Amundi, iShares). Broker fees: comparison sites, not yet verified against price lists. Sample data for a
-      university project, not for investment decisions.</p>
+    <p class="muted">{% translate "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, not yet verified against price lists. Sample data for a university project, not for investment decisions." %}</p>
     {% if etfs %}
-    <details><summary>ETF eligibility ({{ etfs|length }} funds)</summary>
+    <details><summary>{% blocktranslate with n=etfs|length %}ETF eligibility ({{ n }} funds){% endblocktranslate %}</summary>
       <div class="tbl flat"><table>
-        <thead><tr><th>Fund</th><th>Type</th><th>Matures</th><th class="num">YTM</th><th>Eligible</th></tr></thead>
+        <thead><tr><th>{% translate "Fund" %}</th><th>{% translate "Type" %}</th><th>{% translate "Matures" %}</th><th class="num">{% translate "YTM" %}</th><th>{% translate "Eligible" %}</th></tr></thead>
         <tbody>{% for e in etfs %}<tr><td>{{ e.name }}<br><small class="muted">{{ e.isin }}</small></td>
           <td>{{ e.get_type_display }}</td><td>{{ e.maturity_date|date:"M Y"|default:"–" }}</td>
           <td class="num">{% if e.yield_pa is not None %}{{ e.yield_pa|floatformat:2 }} %{% else %}€STR{% endif %}</td>
-          <td>{% if e.eligible %}<span class="chip ok">yes</span>{% else %}<span class="chip">no</span>{% endif %}
-            <small class="muted">{{ e.eligibility_reason }}</small></td></tr>{% endfor %}</tbody>
+          <td>{% if e.eligible %}<span class="chip ok">{% translate "yes" %}</span>{% else %}<span class="chip">{% translate "no" %}</span>{% endif %}
+            <small class="muted">{{ e.eligibility_reason_text }}</small></td></tr>{% endfor %}</tbody>
       </table></div>
     </details>
     {% endif %}
   </details>
-  <p><a href="{% if user.is_authenticated %}{% url 'strategy:plan' %}{% else %}{% url 'home' %}{% endif %}">← Back{% if user.is_authenticated %} to your investment plan{% endif %}</a></p>
+  <p><a href="{% if user.is_authenticated %}{% url 'strategy:plan' %}{% else %}{% url 'home' %}{% endif %}">← {% if user.is_authenticated %}{% translate "Back to your investment plan" %}{% else %}{% translate "Back" %}{% endif %}</a></p>
 </div>
 {% endblock %}

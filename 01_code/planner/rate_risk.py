@@ -14,6 +14,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date
 
+from core.texts import T, code_of, english, join_lazy
 from planner import curves, tax, valuation as val
 from planner.engine import BUND, CALL_MONEY, FIXED_DEPOSIT, MM_ETF, TM_ETF, months_of_saving
 from planner import optimizer as opt
@@ -301,7 +302,8 @@ def profile_of(plan):
     weight = sum(r.amount for r in fixed)
     term = sum(r.amount * val.years(r.start, r.maturity) for r in fixed) / weight if weight else 0.0
     return {"fixed_share": share, "avg_term": term, "first_lock": min((r.start for r in fixed), default=None),
-            "types": sorted({opt.TYPE_LABELS[r.quote.type] for r in plan.rungs if r.quote is not None and not r.held})}
+            "types": sorted({opt.TYPE_LABELS[r.quote.type] for r in plan.rungs if r.quote is not None and not r.held},
+                            key=english)}
 
 
 def goal_changes(current, recommended):
@@ -315,14 +317,15 @@ def goal_changes(current, recommended):
         a, b = profile_of(p), profile_of(q)
         lines = []
         if abs(a["fixed_share"] - b["fixed_share"]) >= 0.05:
-            lines.append(f"fixed-rate share {a['fixed_share']:.0%} → {b['fixed_share']:.0%}")
+            lines.append(T("fixed-rate share %(a)s → %(b)s", a=f"{a['fixed_share']:.0%}", b=f"{b['fixed_share']:.0%}"))
         if abs(a["avg_term"] - b["avg_term"]) >= 0.1:
-            lines.append(f"average fixed term {a['avg_term']:.1f} → {b['avg_term']:.1f} years")
+            lines.append(T("average fixed term %(a)s → %(b)s years", a=f"{a['avg_term']:.1f}", b=f"{b['avg_term']:.1f}"))
         if a["first_lock"] != b["first_lock"] and (a["first_lock"] or b["first_lock"]):
-            fmt = lambda d: f"{d:%b %Y}" if d else "none"
-            lines.append(f"first lock-in {fmt(a['first_lock'])} → {fmt(b['first_lock'])}")
-        if a["types"] != b["types"]:
-            lines.append(f"products {', '.join(a['types']) or '–'} → {', '.join(b['types']) or '–'}")
+            fmt = lambda d: f"{d:%b %Y}" if d else T("none")
+            lines.append(T("first lock-in %(a)s → %(b)s", a=fmt(a["first_lock"]), b=fmt(b["first_lock"])))
+        if [code_of(t) for t in a["types"]] != [code_of(t) for t in b["types"]]:
+            lines.append(T("products %(a)s → %(b)s", a=join_lazy(", ", a["types"]) if a["types"] else "–",
+                           b=join_lazy(", ", b["types"]) if b["types"] else "–"))
         out.append({"goal": p.goal.name, "current": a, "recommended": b, "changes": lines})
     return out
 
@@ -413,14 +416,14 @@ def static_chart(cd):
 
 def _block_label(q, o):
     if q.type == FIXED_DEPOSIT:
-        return f"Fixed deposit {q.term_months} m · {q.account}"
+        return T("Fixed deposit %(months)s m · %(account)s", months=str(q.term_months), account=q.account)
     if q.type == BUND:
-        return f"Bund {q.maturity:%b %Y}"
+        return T("Bund %(month)s", month=f"{q.maturity:%b %Y}")
     if q.type == TM_ETF:
-        return f"ETF {q.maturity:%Y} · {q.issuer}"
+        return T("ETF %(year)s · %(issuer)s", year=f"{q.maturity:%Y}", issuer=q.issuer)
     if q.type == MM_ETF:
-        return f"Money-market ETF · {o.broker.name if o.broker else q.issuer}"
-    return f"Call money · {o.broker.name if o.broker else q.account}"
+        return T("Money-market ETF · %(provider)s", provider=o.broker.name if o.broker else q.issuer)
+    return T("Call money · %(provider)s", provider=o.broker.name if o.broker else q.account)
 
 
 def _blocks_of(plan, today):
@@ -526,7 +529,7 @@ def today_diff(current, recommended, today):
     def keyed(ladder):
         out = {}
         for a in today_actions(ladder, today):
-            k = (a["goal"], a["label"])
+            k = (a["goal"], english(a["label"]))
             if k in out:
                 out[k]["amount"] += a["amount"]
             else:
@@ -544,4 +547,4 @@ def today_diff(current, recommended, today):
             rows.append({**x, "status": "kept"})
     rows += [{**y, "status": "in"} for k, y in b.items() if k not in a]
     order = {"out": 0, "in": 1, "changed": 2, "kept": 3}
-    return sorted(rows, key=lambda r: (order[r["status"]], r["goal"], r["label"]))
+    return sorted(rows, key=lambda r: (order[r["status"]], r["goal"], english(r["label"])))

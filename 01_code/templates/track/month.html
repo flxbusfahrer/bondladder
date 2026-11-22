@@ -83,7 +83,7 @@
     <div class="tbl flat"><table class="todo-table">
       <thead><tr><th>{% translate "Buy" %}</th><th>{% translate "For" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">{% translate "Rate" %}</th><th>{% translate "Matures" %}</th><th></th></tr></thead>
       <tbody>{% for b in buys %}
-        <tr><td><strong>{{ b.rung.option.provider }}</strong><br><small class="muted">{{ b.rung.quote.name }} · {{ b.rung.quote|product_type }}</small></td>
+        <tr><td><strong>{{ b.rung.option.provider_label }}</strong><br><small class="muted">{{ b.rung.quote.display_name }} · {{ b.rung.quote|product_type }}</small></td>
           <td>{{ b.plan.goal.name }}</td>
           <td class="num">€{{ b.rung.amount|floatformat:"2g" }}</td>
           <td class="num">{{ b.rung.rate_pa|floatformat:2 }} %</td>
@@ -93,7 +93,7 @@
     </table></div>
     {% endif %}
     {% if keep %}<p class="muted small-print">{% translate "Keep in call money (no need to confirm, it counts as cash):" %}
-      {% for k in keep %}€{{ k.rung.amount|floatformat:"0g" }} · {{ k.rung.option.provider }} · {{ k.plan.goal.name }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+      {% for k in keep %}€{{ k.rung.amount|floatformat:"0g" }} · {{ k.rung.option.provider_label }} · {{ k.plan.goal.name }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
   </section>
 
   {% if upcoming %}
@@ -128,7 +128,7 @@
     <div class="tbl flat"><table>
       <thead><tr><th>{% translate "Date" %}</th><th>{% translate "What" %}</th><th class="num">{% translate "Cash" %}</th><th></th></tr></thead>
       <tbody>{% for e in events %}
-        <tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.label }} <small class="muted">· {{ e.get_kind_display }}</small></td>
+        <tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.display_label }} <small class="muted">· {{ e.get_kind_display }}</small></td>
           <td class="num {% if e.amount > 0 %}pos{% elif e.amount < 0 %}neg{% endif %}">{% if e.amount > 0 %}+{% elif e.amount < 0 %}−{% endif %}€{{ e.amount|abs_value|floatformat:"2g" }}</td>
           <td><form method="post" action="{% url 'track:undo' e.pk %}" class="inline">{% csrf_token %}
             <button type="submit" class="link">{% translate "Undo" %}</button></form></td></tr>

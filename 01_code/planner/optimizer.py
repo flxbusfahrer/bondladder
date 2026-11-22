@@ -25,6 +25,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
+from core.texts import T, code_of, english, join_lazy
 from planner import curves, tax, valuation as val
 from planner.engine import (
     ALLOWED_INSTRUMENTS, BUND, CALL_MONEY, FIXED_DEPOSIT, LIQUID, LOCKED, MM_ETF, TM_ETF, Goal, months_of_saving,
@@ -42,11 +43,26 @@ EXACT_CANDIDATES = 12  # options valued exactly after the fast pre-screen
 MAX_ALTERNATIVES = 5
 MIN_TERM_DAYS = 30
 MIN_ALLOCATION = 1.0  # don't create rungs for rounding remainders
-CURRENT_ACCOUNT = "Current account"
+CURRENT_ACCOUNT = "Current account"  # account identifier (sets, stored holdings); shown as CURRENT_ACCOUNT_LABEL
+CURRENT_ACCOUNT_LABEL = T("Current account")
+CASH_NAME = "Interest on cash"  # Quote.name of a broker's cash account (identifier); shown via quote_name()
+HELD_INSURANCE_NOTE = "Deposit insurance as when you bought it"
 RESERVE_TYPES = frozenset({CALL_MONEY, FIXED_DEPOSIT, BUND})
 RATING_NOTCHES = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-"]
-TYPE_LABELS = {CALL_MONEY: "Call money", FIXED_DEPOSIT: "Fixed deposit", BUND: "Bund", TM_ETF: "Target-maturity ETF",
-               MM_ETF: "Money-market ETF", None: "Current account"}
+# Texts are lazy (core.texts.T): the result is cached for every language and translated when a page shows it.
+TYPE_LABELS = {CALL_MONEY: T("Call money"), FIXED_DEPOSIT: T("Fixed deposit"), BUND: T("Bund"),
+               TM_ETF: T("Target-maturity ETF"), MM_ETF: T("Money-market ETF"), None: CURRENT_ACCOUNT_LABEL}
+KNOWN_NOTES = {CASH_NAME: T("Interest on cash"), HELD_INSURANCE_NOTE: T("Deposit insurance as when you bought it")}
+
+
+def quote_name(q):
+    """A product's name for display (our own generic names translated, product names as they are)."""
+    return KNOWN_NOTES.get(q.name, q.name)
+
+
+def insurance_text(q):
+    """The product's deposit-insurance note for display ('' if none)."""
+    return KNOWN_NOTES.get(q.insurance_note, q.insurance_note)
 
 
 def notch(rating):
@@ -94,6 +110,11 @@ class Quote:
     insurance_note: str = ""
 
     @property
+    def display_name(self):
+        """The name for display (translated if it is one of our generic names, e.g. a broker's cash account)."""
+        return quote_name(self)
+
+    @property
     def is_security(self):
         return self.type in (BUND, TM_ETF, MM_ETF)
 
@@ -131,7 +152,7 @@ class BrokerQuote:
     def cash_quote(self):
         """Every broker pays interest on cash: offered as call money (plan v2 Phase 0)."""
         return Quote(
-            id=f"cash-{self.name}", type=CALL_MONEY, name="Interest on cash", issuer=self.name, platform="Broker",
+            id=f"cash-{self.name}", type=CALL_MONEY, name=CASH_NAME, issuer=self.name, platform="Broker",
             country="DE", rating="AAA", insured=True, insurance_limit=100000.0, yield_pa=self.cash_rate,
             payouts_per_year=self.cash_payouts, accumulating=True, max_amount=self.cash_cap,
             tax_auto="yes" if self.cash_tax_auto else "no", sample="cash_rate_pct" in self.sample_fields,
@@ -326,10 +347,24 @@ class Option:
         return self.broker.name if self.broker else self.quote.account
 
     @property
-    def label(self):
+    def provider_label(self):
+        return CURRENT_ACCOUNT_LABEL if self.quote is None else self.provider
+
+    @property
+    def key_text(self):
+        """Plain English name: the ranking's last tie-break (never depends on the language)."""
         if self.quote is None:
             return CURRENT_ACCOUNT
         return f"{self.quote.issuer} – {self.quote.name}" + (f" via {self.broker.name}" if self.broker else "")
+
+    @property
+    def label(self):
+        if self.quote is None:
+            return CURRENT_ACCOUNT_LABEL
+        if self.broker:
+            return T("%(issuer)s – %(name)s via %(broker)s", issuer=self.quote.issuer, name=quote_name(self.quote),
+                     broker=self.broker.name)
+        return T("%(issuer)s – %(name)s", issuer=self.quote.issuer, name=quote_name(self.quote))
 
     def rate_pa(self):
         return 100 * self.valuation.rate_pa(self.start, self.end)
@@ -789,7 +824,7 @@ class _Planner:
             o.new_account,
             not (q and q.tax_auto == "yes"),
             not (q and q.country == "DE"),
-            o.label,
+            o.key_text,
         )
 
     def choose(self, goal, start, end, amount, source, types, guarantee=False):
@@ -840,15 +875,17 @@ def _types_for(goal, start, due, prefs_min_rung, amount, is_reserve):
 
 
 def _why(chosen, ranked, best_existing, best_new, end, prefs, considered):
-    parts = [f"Highest value after fees and tax on {end:%d %b %Y} among {considered} options in our data: "
-             f"€{chosen.end_value:,.2f} from €{chosen.amount:,.2f} (€{chosen.after_tax:,.2f} after tax)."]
+    parts = [T("Highest value after fees and tax on %(date)s among %(n)s options in our data: €%(value)s from "
+               "€%(amount)s (€%(after_tax)s after tax).", date=f"{end:%d %b %Y}", n=str(considered),
+               value=f"{chosen.end_value:,.2f}", amount=f"{chosen.amount:,.2f}", after_tax=f"{chosen.after_tax:,.2f}")]
     if chosen.reinvest > 0.005:
-        parts.append(f"Includes about €{chosen.reinvest:,.2f} from re-investing the payout at a fixed rate until "
-                     f"the goal date (instead of call money).")
+        parts.append(T("Includes about €%(amount)s from re-investing the payout at a fixed rate until the goal date "
+                       "(instead of call money).", amount=f"{chosen.reinvest:,.2f}"))
     gain = best_new.score - best_existing.score if best_new and best_existing else 0
     if chosen is best_existing and best_new is not None and gain > 0.005:
-        parts.append(f"A new account ({best_new.account}) would add only €{gain:,.2f}, below your €{prefs.hurdle:,.0f} hurdle.")
-    return " ".join(parts)
+        parts.append(T("A new account (%(account)s) would add only €%(gain)s, below your €%(hurdle)s hurdle.",
+                       account=best_new.account, gain=f"{gain:,.2f}", hurdle=f"{prefs.hurdle:,.0f}"))
+    return join_lazy(" ", parts)
 
 
 def _alternatives(chosen, ranked, best_existing, best_new, prefs, can_open):
@@ -861,22 +898,23 @@ def _alternatives(chosen, ranked, best_existing, best_new, prefs, can_open):
         diff = o.score - chosen.score  # incl. the expected re-investment (two-stage valuation)
         equal = abs(diff) / max(chosen.amount, 1) / years_ * 100 < PRACTICALLY_EQUAL_PP
         if diff > 0.005 and o.new_account and not can_open:
-            reason = "your account limit is reached"
+            reason = T("your account limit is reached")
         elif diff > 0.005 and o.new_account:
-            reason = f"needs a new account and adds only €{diff:,.2f} (hurdle €{prefs.hurdle:,.0f})"
+            reason = T("needs a new account and adds only €%(gain)s (hurdle €%(hurdle)s)", gain=f"{diff:,.2f}",
+                       hurdle=f"{prefs.hurdle:,.0f}")
         elif equal:
-            reason = "practically equal (< 0.05 pp a year)"
+            reason = T("practically equal (< 0.05 pp a year)")
         else:
-            reason = f"€{-diff:,.2f} less after fees and tax"
+            reason = T("€%(amount)s less after fees and tax", amount=f"{-diff:,.2f}")
         needed = chosen.amount * chosen.end_value / o.end_value if o.end_value > 0 else 0.0
-        out.append(Alternative(o.label, TYPE_LABELS[o.type], o.provider, o.rate_pa(), o.end_value, o.after_tax, diff,
+        out.append(Alternative(o.label, TYPE_LABELS[o.type], o.provider_label, o.rate_pa(), o.end_value, o.after_tax, diff,
                                needed, reason, equal, o.new_account))
     # At most MAX_ALTERNATIVES. If the best ones are all of the chosen product's type, the last slot goes
     # to the best offer of another type, so the user still sees one cross-type comparison.
     top = out[:MAX_ALTERNATIVES]
-    chosen_type = TYPE_LABELS[chosen.type]
-    if top and all(a.type == chosen_type for a in top):
-        other = next((a for a in out[MAX_ALTERNATIVES:] if a.type != chosen_type), None)
+    chosen_type = code_of(TYPE_LABELS[chosen.type])
+    if top and all(code_of(a.type) == chosen_type for a in top):
+        other = next((a for a in out[MAX_ALTERNATIVES:] if code_of(a.type) != chosen_type), None)
         if other is not None:
             top[-1] = replace(other, best_of_type=True)
     return top
@@ -887,45 +925,52 @@ SCENARIO = "scenario"  # pseudo mode for texts: a rate scenario applies on top o
 
 def planned_basis(mode):
     if mode == SCENARIO:
-        return "at your rate scenario's rates"
-    return "at forward rates" if mode == "forward" else "at today's rates"
+        return T("at your rate scenario's rates")
+    return T("at forward rates") if mode == "forward" else T("at today's rates")
 
 
 def _badges(rung, goal, mode="constant"):
     o, q = rung.option, rung.option.quote
     badges = []
     if rung.held:
-        badges.append(("info", f"You hold this since {rung.start:%d %b %Y}"))
+        badges.append(("info", T("You hold this since %(date)s", date=f"{rung.start:%d %b %Y}")))
     if rung.status == "planned":
-        badges.append(("planned", f"Planned for {rung.start:%b %Y} {planned_basis(mode)} (not locked)"))
+        badges.append(("planned", T("Planned for %(month)s %(basis)s (not locked)", month=f"{rung.start:%b %Y}",
+                                    basis=planned_basis(mode))))
     if o.new_account:
-        badges.append(("new", f"New account: {o.account}"))
+        badges.append(("new", T("New account: %(account)s", account=o.account)))
     if q is None:
         return badges
     if q.type in (FIXED_DEPOSIT, CALL_MONEY):
         if q.tax_auto != "yes":
-            badges.append(("tax", "Tax return needed" if q.tax_auto == "no" else "Tax deduction unknown: tax return likely"))
-        badges.append(("info", q.insurance_note or f"Deposit insurance {q.country or '?'} up to €{int(q.insurance_limit or 100000):,}"))
+            badges.append(("tax", T("Tax return needed") if q.tax_auto == "no"
+                           else T("Tax deduction unknown: tax return likely")))
+        badges.append(("info", insurance_text(q) or T("Deposit insurance %(country)s up to €%(limit)s",
+                                                      country=q.country or "?",
+                                                      limit=f"{int(q.insurance_limit or 100000):,}")))
     if q.type == CALL_MONEY:
-        badges.append(("info", "Variable rate: offer rate for its guarantee period, then the typical market rate"
-                       + (", following the forward curve" if mode == "forward" else "")))
+        badges.append(("info", T("Variable rate: offer rate for its guarantee period, then the typical market rate, "
+                                 "following the forward curve") if mode == "forward" else
+                       T("Variable rate: offer rate for its guarantee period, then the typical market rate")))
         if q.sample:
-            badges.append(("warn", "Sample conditions, not verified"))
+            badges.append(("warn", T("Sample conditions, not verified")))
         if q.target_customer != "all":
-            badges.append(("info", "Rate for new customers only" if q.target_customer == "new" else "Rate for new money only"))
+            badges.append(("info", T("Rate for new customers only") if q.target_customer == "new"
+                           else T("Rate for new money only")))
         if q.promo_yield_pa:
-            badges.append(("info", f"Promo {q.promo_yield_pa:.2f} % for {q.promo_months or '?'} months not counted"))
+            badges.append(("info", T("Promo %(rate)s %% for %(months)s months not counted",
+                                     rate=f"{q.promo_yield_pa:.2f}", months=str(q.promo_months or "?"))))
     if q.type == MM_ETF:
-        badges.append(("info", "Sale settles in 2 business days (T+2)"))
+        badges.append(("info", T("Sale settles in 2 business days (T+2)")))
         if q.replication == "synthetic":
-            badges.append(("risk", "Synthetic (swap-based) replication"))
+            badges.append(("risk", T("Synthetic (swap-based) replication")))
     if q.type == TM_ETF:
         if q.avg_rating:
-            badges.append(("info", f"Average rating {q.avg_rating}"))
+            badges.append(("info", T("Average rating %(rating)s", rating=q.avg_rating)))
         if q.yield_as_of:
-            badges.append(("warn", f"Fund yield as of {q.yield_as_of:%d %b %Y}"))
+            badges.append(("warn", T("Fund yield as of %(date)s", date=f"{q.yield_as_of:%d %b %Y}")))
     if o.broker and not o.broker.verified:
-        badges.append(("warn", f"{o.broker.name} conditions not verified"))
+        badges.append(("warn", T("%(broker)s conditions not verified", broker=o.broker.name)))
     return badges
 
 
@@ -951,7 +996,7 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
     """Capital today; monthly savings invested quarterly and before each goal date; incomes on their date."""
     out = []
     if float(budget.starting_capital) > 0:
-        out.append(Tranche("capital", today, float(budget.starting_capital), "capital", "Money available now"))
+        out.append(Tranche("capital", today, float(budget.starting_capital), "capital", T("Money available now")))
     last_due = max([d for d in goals_due if d] + [today + timedelta(days=UNDATED_HORIZON_DAYS)])
     dates = saving_dates(today, last_due, getattr(budget, "savings_anchor", None))
     flush = {k for k, d in enumerate(dates) for due in goals_due if due and d <= due
@@ -969,7 +1014,7 @@ def _tranches(budget, cashflows, goals_due, today, extra_monthly):
                 months = f"{first:%b} – {d:%b %Y}"
             else:
                 months = f"{first:%b %Y} – {d:%b %Y}"
-            out.append(Tranche(f"sav-{d.isoformat()}", d, pot, "savings", f"Monthly savings {months}"))
+            out.append(Tranche(f"sav-{d.isoformat()}", d, pot, "savings", T("Monthly savings %(months)s", months=months)))
             pot, first = 0.0, None
     for i, c in enumerate(cashflows):
         if c.amount > 0:
@@ -1102,9 +1147,9 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
         plan.rungs.append(rung)
         if reinvest:
             nonlocal counter
-            label = "Parked in call money from " if parked else "Re-invested from "
-            child = Tranche(f"re-{source}", rung_end, chosen.end_value, "reinvest",
-                            label + TYPE_LABELS[chosen.type], True, plan.key, source)
+            label = (T("Parked in call money from %(type)s", type=TYPE_LABELS[chosen.type]) if parked
+                     else T("Re-invested from %(type)s", type=TYPE_LABELS[chosen.type]))
+            child = Tranche(f"re-{source}", rung_end, chosen.end_value, "reinvest", label, True, plan.key, source)
             heapq.heappush(queue, (child.date, counter, child))
             counter += 1
             pending[source] = parking_estimate
@@ -1122,7 +1167,7 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
         q = Quote(id=h.product_id or f"held-{h.id}", type=h.type, name=h.name, issuer=h.issuer,
                   platform=h.account if h.type == FIXED_DEPOSIT else "exchange", yield_pa=h.rate, maturity=h.maturity,
                   tax_auto="yes" if h.tax_auto else "no", insured=h.type == FIXED_DEPOSIT,
-                  insurance_note="Deposit insurance as when you bought it" if h.type == FIXED_DEPOSIT else "")
+                  insurance_note=HELD_INSURANCE_NOTE if h.type == FIXED_DEPOSIT else "")
         source = f"{plan.key}-r{rung_no[plan.key]}"
         inst = q.tax_institution if broker is None else h.account
         events = [tax.IncomeEvent(h.maturity, h.payout - h.amount, inst, h.tax_auto, source,
@@ -1139,11 +1184,12 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
         else:  # matures after the goal date: shown as is (the goal then waits for the payout)
             rung_end, end_value = h.maturity, h.payout
         v = val.Valuation(end_value, h.amount, 0.0, h.maturity, h.payout, events,
-                          [(h.maturity, f"{TYPE_LABELS[h.type]} matures", h.payout)], yield_used=h.rate)
+                          [(h.maturity, T("%(type)s matures", type=TYPE_LABELS[h.type]), h.payout)], yield_used=h.rate)
         option = Option(q, broker, h.amount, h.start, rung_end, v, h.account, False)
-        tranche = Tranche(f"held-{h.id}", h.start, h.amount, "held", "Already invested")
+        tranche = Tranche(f"held-{h.id}", h.start, h.amount, "held", T("Already invested"))
         rung = Rung(source, plan.key, option, "held", tranche, rung_end,
-                    why=f"You bought this on {h.start:%d %b %Y}; payout as expected at purchase.", parked_after=parked)
+                    why=T("You bought this on %(date)s; payout as expected at purchase.", date=f"{h.start:%d %b %Y}"),
+                    parked_after=parked)
         planner.held_accounts.add(h.account)
         if h.type == FIXED_DEPOSIT:
             planner.balances[f"ins:{q.issuer}"].append((today, h.maturity, h.amount))
@@ -1154,7 +1200,8 @@ def _simulate(goals, budget, cashflows, market, prefs, profile, today, targets, 
         plan.rungs.append(rung)
         if reinvest:
             child = Tranche(f"re-{source}", release, h.payout, "reinvest",
-                            ("Parked in call money from " if parked else "Re-invested from ") + TYPE_LABELS[h.type],
+                            T("Parked in call money from %(type)s", type=TYPE_LABELS[h.type]) if parked
+                            else T("Re-invested from %(type)s", type=TYPE_LABELS[h.type]),
                             True, plan.key, source)
             heapq.heappush(queue, (child.date, counter, child))
             counter += 1
@@ -1271,7 +1318,8 @@ def _broker_costs(planner, rung, plan):
     out = []
     for b in planner.market.brokers:
         if q.type == BUND and o.amount < b.min_bond_order:
-            out.append((b.name, None, None, b.name in planner.existing, f"minimum order €{b.min_bond_order:,.0f}"))
+            out.append((b.name, None, None, b.name in planner.existing,
+                        T("minimum order €%(amount)s", amount=f"{b.min_bond_order:,.0f}")))
             continue
         v = planner.value(q, o.amount, o.start, rung.end, b, "cmp", True)
         out.append((b.name, val.order_fee(b, o.amount), v.end_value, b.name in planner.existing, ""))
@@ -1283,29 +1331,29 @@ def _ledger(plans, budget, cashflows, report, events, today, extra_monthly=0.0):
     goal and planned payments, January Vorabpauschale tax). Invariant: balance ≥ 0 (plan §1.7)."""
     entries = []
     if float(budget.starting_capital):
-        entries.append((today, "Money available now", float(budget.starting_capital)))
+        entries.append((today, T("Money available now"), float(budget.starting_capital)))
     last = max([p.due for p in plans] + [today + timedelta(days=UNDATED_HORIZON_DAYS)])
     for d in saving_dates(today, last, getattr(budget, "savings_anchor", None)):
-        entries.append((d, "Monthly savings", float(budget.monthly_savings) + extra_monthly))
+        entries.append((d, T("Monthly savings"), float(budget.monthly_savings) + extra_monthly))
     for c in cashflows:
         if c.amount > 0:
-            entries.append((max(c.date, today), f"Income: {c.label}", float(c.amount)))
+            entries.append((max(c.date, today), T("Income: %(label)s", label=c.label), float(c.amount)))
         else:
-            entries.append((c.date, f"Payment: {c.label}", float(c.amount)))
+            entries.append((c.date, T("Payment: %(label)s", label=c.label), float(c.amount)))
     vap_share, vap_events = _vap_taxes(events, report)
     for plan in plans:
         for r in plan.rungs:
             if r.tranche.kind not in ("reinvest", "held") and r.quote is not None:
-                entries.append((r.start, f"Invest: {r.option.label}", -r.amount))
+                entries.append((r.start, T("Invest: %(label)s", label=r.option.label), -r.amount))
         if not plan.goal.earliest_date:
             continue  # the buffer stays invested
         released = sum(r.end_value - (r.tax - vap_share.get(r.key, 0.0)) for r in plan.final_rungs)
-        entries.append((plan.due, f"Back from investments for “{plan.goal.name}”", released))
+        entries.append((plan.due, T("Back from investments for “%(goal)s”", goal=plan.goal.name), released))
         if not plan.is_reserve:
-            entries.append((plan.due, f"Goal: {plan.goal.name}", -min(float(plan.goal.amount), released)))
+            entries.append((plan.due, T("Goal: %(goal)s", goal=plan.goal.name), -min(float(plan.goal.amount), released)))
     for (d, inst, amount), tax_due in vap_events:
         if tax_due > 0.005:
-            entries.append((d, f"Vorabpauschale tax at {inst}", -tax_due))
+            entries.append((d, T("Vorabpauschale tax at %(institution)s", institution=inst), -tax_due))
     entries.sort(key=lambda e: (e[0], -e[2]))
     balance, ledger, ok = 0.0, [], True
     for d, label, amount in entries:
@@ -1336,14 +1384,16 @@ def _vap_taxes(events, report):
 def _calendar_source(tranche, parent):
     """Where the money of an investment comes from, for the cash-flow calendar."""
     if tranche.kind == "capital":
-        return "Money available now"
+        return T("Money available now")
     if tranche.kind == "savings":
         return tranche.label  # "Monthly savings Nov 2026 – Jan 2027"
     if tranche.kind == "income":
-        return f"One-time payment: {tranche.label}" + ("" if tranche.certain else " (uncertain)")
+        if tranche.certain:
+            return T("One-time payment: %(label)s", label=tranche.label)
+        return T("One-time payment: %(label)s (uncertain)", label=tranche.label)
     if parent is not None:
-        return f"Payout of {parent.option.label}"
-    return "Payout of an earlier investment"
+        return T("Payout of %(label)s", label=parent.option.label)
+    return T("Payout of an earlier investment")
 
 
 def _calendar(plans, report, events, today):
@@ -1355,30 +1405,36 @@ def _calendar(plans, report, events, today):
                 continue
             if r.held:  # bought earlier: only its payout is ahead
                 for d, label, amount in r.option.valuation.payments:
-                    items.append(CalendarItem(d, f"{label} ({p.goal.name})", amount, "payout", f"From {r.option.label}"))
+                    items.append(CalendarItem(d, T("%(payment)s (%(goal)s)", payment=label, goal=p.goal.name), amount,
+                                              "payout", T("From %(label)s", label=r.option.label)))
                 continue
             parent = by_key.get(r.tranche.parent)
-            verb = "Invest" if r.tranche.kind != "reinvest" else \
-                "Park in call money" if parent and parent.parked_after else "Re-invest"
-            items.append(CalendarItem(r.start, f"{verb} for “{p.goal.name}”: {r.option.label}"
-                                      + (" (planned)" if not r.firm else ""), r.amount, "buy",
+            if r.tranche.kind != "reinvest":
+                text = T("Invest for “%(goal)s”: %(label)s", goal=p.goal.name, label=r.option.label)
+            elif parent and parent.parked_after:
+                text = T("Park in call money for “%(goal)s”: %(label)s", goal=p.goal.name, label=r.option.label)
+            else:
+                text = T("Re-invest for “%(goal)s”: %(label)s", goal=p.goal.name, label=r.option.label)
+            items.append(CalendarItem(r.start, text if r.firm else T("%(item)s (planned)", item=text), r.amount, "buy",
                                       _calendar_source(r.tranche, parent)))
             for d, label, amount in r.option.valuation.payments:
-                items.append(CalendarItem(d, f"{label} ({p.goal.name})", amount, "payout", f"From {r.option.label}"))
+                items.append(CalendarItem(d, T("%(payment)s (%(goal)s)", payment=label, goal=p.goal.name), amount,
+                                          "payout", T("From %(label)s", label=r.option.label)))
         if p.goal.earliest_date:
             if p.is_reserve:
-                items.append(CalendarItem(p.goal.earliest_date, f"Pay: {p.goal.name}", float(p.goal.amount), "payment",
-                                          "Planned payment (one-time)"))
+                items.append(CalendarItem(p.goal.earliest_date, T("Pay: %(goal)s", goal=p.goal.name),
+                                          float(p.goal.amount), "payment", T("Planned payment (one-time)")))
             else:
-                items.append(CalendarItem(p.goal.earliest_date, f"Goal: {p.goal.name}", float(p.goal.amount), "goal",
-                                          "Your goal"))
+                items.append(CalendarItem(p.goal.earliest_date, T("Goal: %(goal)s", goal=p.goal.name),
+                                          float(p.goal.amount), "goal", T("Your goal")))
     for (d, inst, amount), tax_due in _vap_taxes(events, report)[1]:
-        items.append(CalendarItem(d, f"Vorabpauschale at {inst}: keep cash in the clearing account", amount, "tax",
-                                  "Tax on fund holdings"))
+        items.append(CalendarItem(d, T("Vorabpauschale at %(institution)s: keep cash in the clearing account",
+                                       institution=inst), amount, "tax", T("Tax on fund holdings")))
     for y in sorted({y.year for y in report.years if y.year > today.year}):
-        items.append(CalendarItem(date(y, 1, 1), f"Check your exemption orders (Freistellungsaufträge) for {y}",
-                                  None, "tax", "Yearly reminder"))
-    return sorted(items, key=lambda i: (i.date, i.kind, i.label))
+        items.append(CalendarItem(date(y, 1, 1), T("Check your exemption orders (Freistellungsaufträge) for %(year)s",
+                                                   year=str(y)), None, "tax", T("Yearly reminder")))
+    # Sorted by the English text, so the order is the same in every language.
+    return sorted(items, key=lambda i: (i.date, i.kind, english(i.label)))
 
 
 def used_accounts(plans, prefs):
@@ -1492,17 +1548,17 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdin
     ledger, ledger_ok = _ledger(plans, budget, cashflows, report, planner.events, today)
     warnings = []
     if (today - market.as_of).days > 7:
-        warnings.append(f"Rates are from {market.as_of:%d %b %Y}, more than 7 days old.")
+        warnings.append(T("Rates are from %(date)s, more than 7 days old.", date=f"{market.as_of:%d %b %Y}"))
     if not ledger_ok:
-        warnings.append("Your current account would go below zero at some point; see the cash-flow ledger.")
+        warnings.append(T("Your current account would go below zero at some point; see the cash-flow ledger."))
     for p in reserve_plans:
         if not p.on_track:
-            warnings.append(f"The planned payment “{p.goal.name}” on {p.goal.earliest_date:%d %b %Y} isn't fully "
-                            f"guaranteed: €{p.shortfall:,.0f} missing.")
+            warnings.append(T("The planned payment “%(name)s” on %(date)s isn't fully guaranteed: €%(amount)s missing.",
+                              name=p.goal.name, date=f"{p.goal.earliest_date:%d %b %Y}", amount=f"{p.shortfall:,.0f}"))
     rungs = [r for p in plans for r in p.rungs]
     if any((r.option.broker and not r.option.broker.verified) or (r.quote and r.quote.sample) for r in rungs):
-        warnings.append("Broker conditions (fees, interest on cash) are sample values from comparison sites, not "
-                        "verified against the price lists.")
+        warnings.append(T("Broker conditions (fees, interest on cash) are sample values from comparison sites, not "
+                          "verified against the price lists."))
     return Ladder(
         goals=goal_plans, reserves=reserve_plans,
         accounts_existing=sorted(prefs.my_brokers), accounts_new=used_accounts(plans, prefs),

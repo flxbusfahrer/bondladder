@@ -2,11 +2,12 @@
 static/js/ladder_flow.js) with the terms, alternatives and broker comparison of every rung."""
 from django.urls import reverse
 
-from planner.optimizer import TYPE_LABELS, planned_basis
+from core.texts import T
+from planner.optimizer import CURRENT_ACCOUNT_LABEL, TYPE_LABELS, insurance_text, planned_basis, quote_name
 
-PAYOUTS = {0: "at maturity", 1: "yearly", 2: "twice a year", 4: "quarterly", 12: "monthly"}
-TAX_TEXT = {"yes": "deducted automatically (exemption order possible)", "no": "not deducted: declare in your tax return",
-            "unknown": "unknown: assume tax return needed"}
+PAYOUTS = {0: T("at maturity"), 1: T("yearly"), 2: T("twice a year"), 4: T("quarterly"), 12: T("monthly")}
+TAX_TEXT = {"yes": T("deducted automatically (exemption order possible)"),
+            "no": T("not deducted: declare in your tax return"), "unknown": T("unknown: assume tax return needed")}
 
 
 def eur(x):
@@ -20,116 +21,145 @@ def _months_between(a, b):
 def _key_terms(rung, mode="constant"):
     """The three figures shown first: who, which rate, how long. [(label, value, note)]."""
     q, o = rung.quote, rung.option
-    basis = "your purchase" if rung.held else "planned, " + planned_basis(mode) if not rung.firm else "today's quote"
+    if rung.held:
+        basis = T("your purchase")
+    elif not rung.firm:
+        basis = T("planned, %(basis)s", basis=planned_basis(mode))
+    else:
+        basis = T("today's quote")
     if q is None:
-        return [("Provider", "Current account", ""), ("Interest rate", "0 %", ""),
-                ("Term & maturity", "daily access", "")]
+        return [(T("Provider"), CURRENT_ACCOUNT_LABEL, ""), (T("Interest rate"), "0 %", ""),
+                (T("Term & maturity"), T("daily access"), "")]
     via = o.broker.name if o.broker else (q.account if q.account != q.issuer else "")
-    issuer = ("Issuer", q.issuer, f"via {via}" if via else "")
+    issuer = (T("Issuer"), q.issuer, T("via %(provider)s", provider=via) if via else "")
     if q.type == "call_money":
-        rate = ("Interest rate", f"{q.yield_pa:.2f} % p.a.",
-                o.valuation.notes[0] if o.valuation.notes else "variable" + (", follows €STR" if mode == "forward" else ""))
-        term = ("Term & maturity", "daily access", "no fixed term")
+        variable = T("variable, follows €STR") if mode == "forward" else T("variable")
+        rate = (T("Interest rate"), T("%(rate)s %% p.a.", rate=f"{q.yield_pa:.2f}"),
+                o.valuation.notes[0] if o.valuation.notes else variable)
+        term = (T("Term & maturity"), T("daily access"), T("no fixed term"))
     elif q.type == "fixed_deposit":
         y = o.valuation.yield_used if o.valuation.yield_used is not None else q.yield_pa
-        rate = ("Interest rate", f"{y:.2f} % p.a.", "fixed for the term" if rung.firm
-                else f"{basis}; today {q.yield_pa:.2f} %")
-        term = ("Term & maturity", f"{q.term_months} months", f"matures {rung.maturity:%d %b %Y}")
+        rate = (T("Interest rate"), T("%(rate)s %% p.a.", rate=f"{y:.2f}"), T("fixed for the term") if rung.firm
+                else T("%(basis)s; today %(rate)s %%", basis=basis, rate=f"{q.yield_pa:.2f}"))
+        term = (T("Term & maturity"), T("%(n)s months", n=str(q.term_months)),
+                T("matures %(date)s", date=f"{rung.maturity:%d %b %Y}"))
     elif q.type in ("bund", "tm_etf"):
         y = o.valuation.yield_used if o.valuation.yield_used is not None else q.yield_pa
         note = basis
         if q.type == "tm_etf":
-            note += f"; before {q.ter_pa:.2f} % TER"
-        rate = ("Yield to maturity", f"{y:.2f} % p.a.", note)
-        term = ("Term & maturity", f"matures {q.maturity:%d %b %Y}",
-                f"in {_months_between(rung.start, q.maturity)} months")
+            note = T("%(basis)s; before %(ter)s %% TER", basis=basis, ter=f"{q.ter_pa:.2f}")
+        rate = (T("Yield to maturity"), T("%(rate)s %% p.a.", rate=f"{y:.2f}"), note)
+        term = (T("Term & maturity"), T("matures %(date)s", date=f"{q.maturity:%d %b %Y}"),
+                T("in %(n)s months", n=str(_months_between(rung.start, q.maturity))))
     else:  # money-market ETF
         y = (o.valuation.yield_used or 0.0) - q.ter_pa
-        rate = ("Return (indicative)", f"{y:.2f} % p.a.", "≈ €STR − TER, variable")
-        term = ("Term & maturity", "daily access", "sale settles in 2 business days")
+        rate = (T("Return (indicative)"), T("%(rate)s %% p.a.", rate=f"{y:.2f}"), T("≈ €STR − TER, variable"))
+        term = (T("Term & maturity"), T("daily access"), T("sale settles in 2 business days"))
     return [issuer, rate, term]
 
 
 def _plan_terms(rung):
     """The second row of key figures: how much, when, and where it is bought. [(label, value, note)]."""
     t, o = rung.tranche, rung.option
-    source = {"capital": "from money available now", "savings": "from monthly savings",
-              "reinvest": "re-invested payout"}.get(t.kind, t.label)
-    amount = ("Invested", eur(rung.amount), source)
-    when = ("Investment date", f"{rung.start:%d %b %Y}",
-            "already bought" if rung.held else "buy now" if rung.firm else "planned, not locked")
+    source = {"capital": T("from money available now"), "savings": T("from monthly savings"),
+              "reinvest": T("re-invested payout")}.get(t.kind, t.label)
+    amount = (T("Invested"), eur(rung.amount), source)
+    when = (T("Investment date"), f"{rung.start:%d %b %Y}",
+            T("already bought") if rung.held else T("buy now") if rung.firm else T("planned, not locked"))
     if rung.quote is None:
-        return [amount, when, ("Platform", "Your current account", "")]
+        return [amount, when, (T("Platform"), T("Your current account"), "")]
     q = rung.quote
     if o.broker:
-        note = "broker"
+        note = T("broker, new account needed") if o.new_account else T("broker, you have this account")
     elif o.account != q.issuer:
-        note = f"deposit platform for {q.issuer}"
+        note = (T("deposit platform for %(issuer)s, new account needed", issuer=q.issuer) if o.new_account
+                else T("deposit platform for %(issuer)s, you have this account", issuer=q.issuer))
     else:
-        note = "directly at the bank"
-    note += ", new account needed" if o.new_account else ", you have this account"
-    return [amount, when, ("Platform", o.account, note)]
+        note = (T("directly at the bank, new account needed") if o.new_account
+                else T("directly at the bank, you have this account"))
+    return [amount, when, (T("Platform"), o.account, note)]
 
 
 def _terms(rung, plan, mode="constant"):
     """Everything below the key figures (shown under "More details")."""
     q, o = rung.quote, rung.option
-    rows = [("Status", f"Held: you bought this on {rung.start:%d %b %Y}" if rung.held
-             else "Firm: bought today at today's terms" if rung.firm
-             else f"Planned for {rung.start:%d %b %Y} {planned_basis(mode)} (not locked)")]
+    if rung.held:
+        status = T("Held: you bought this on %(date)s", date=f"{rung.start:%d %b %Y}")
+    elif rung.firm:
+        status = T("Firm: bought today at today's terms")
+    else:
+        status = T("Planned for %(month)s %(basis)s (not locked)", month=f"{rung.start:%d %b %Y}",
+                   basis=planned_basis(mode))
+    rows = [(T("Status"), status)]
     if q is None:
         return rows
-    rows.append(("Product", q.name))
+    rows.append((T("Product"), quote_name(q)))
     if q.isin:
         rows.append(("ISIN", q.isin))
     if o.broker and not o.broker.verified:
-        rows.append(("Broker conditions", "not verified"))
+        rows.append((T("Broker conditions"), T("not verified")))
     if q.type in ("fixed_deposit", "call_money"):
-        basis = "nominal" if q.rate_basis == "nominal" else "effective"
-        rows.append(("Rate basis", f"{basis}, {q.day_count}"))
-        rows.append(("Interest paid", PAYOUTS.get(q.payouts_per_year, f"{q.payouts_per_year}× a year")
-                     + (", compounded" if q.accumulating else ", paid out")))
-        rows.append(("Minimum / maximum", f"{eur(q.min_amount)} / " + (eur(q.max_amount) if q.max_amount else "none")))
-        rows.append(("Deposit insurance", q.insurance_note or f"{q.country}: statutory, up to €{int(q.insurance_limit or 100000):,} per bank"))
+        basis = T("nominal") if q.rate_basis == "nominal" else T("effective")
+        rows.append((T("Rate basis"), T("%(basis)s, %(day_count)s", basis=basis, day_count=q.day_count)))
+        payout = PAYOUTS.get(q.payouts_per_year) or T("%(n)s× a year", n=str(q.payouts_per_year))
+        rows.append((T("Interest paid"), T("%(payout)s, compounded", payout=payout) if q.accumulating
+                     else T("%(payout)s, paid out", payout=payout)))
+        rows.append((T("Minimum / maximum"), T("%(min)s / %(max)s", min=eur(q.min_amount),
+                                                max=eur(q.max_amount) if q.max_amount else T("none"))))
+        rows.append((T("Deposit insurance"), insurance_text(q) or T(
+            "%(country)s: statutory, up to €%(limit)s per bank", country=q.country,
+            limit=f"{int(q.insurance_limit or 100000):,}")))
         if q.rating:
-            rows.append(("Country rating (S&P)", q.rating))
-        rows.append(("Early exit", "daily access" if q.type == "call_money" else "usually not possible before maturity"))
+            rows.append((T("Country rating (S&P)"), q.rating))
+        rows.append((T("Early exit"), T("daily access") if q.type == "call_money"
+                     else T("usually not possible before maturity")))
         if q.type == "call_money":
-            rows += [("Rate assumption", note) for note in o.valuation.notes]
+            rows += [(T("Rate assumption"), note) for note in o.valuation.notes]
     elif q.type == "bund":
-        rows += [("Coupon", f"{q.coupon_pa:.2f} % yearly"), ("Redemption", "at 100 % on the maturity date"),
-                 ("Price paid", f"{getattr(o.valuation, 'clean_price', q.price or 0):.3f} % clean + accrued interest (T+2)")]
+        rows += [(T("Coupon"), T("%(rate)s %% yearly", rate=f"{q.coupon_pa:.2f}")),
+                 (T("Redemption"), T("at 100 %% on the maturity date")),
+                 (T("Price paid"), T("%(price)s %% clean + accrued interest (T+2)",
+                                     price=f"{getattr(o.valuation, 'clean_price', q.price or 0):.3f}"))]
     elif q.type == "tm_etf":
-        rows.append(("At fund maturity", "pays out, then the fund closes"))
+        rows.append((T("At fund maturity"), T("pays out, then the fund closes")))
         if q.yield_as_of:
-            rows.append(("Yield as of", f"{q.yield_as_of:%d %b %Y} (issuer)"))
-        rows += [("Running costs (TER)", f"{q.ter_pa:.2f} % p.a."), ("Share class", "accumulating" if q.accumulating else "distributing")]
+            rows.append((T("Yield as of"), T("%(date)s (issuer)", date=f"{q.yield_as_of:%d %b %Y}")))
+        rows += [(T("Running costs (TER)"), T("%(rate)s %% p.a.", rate=f"{q.ter_pa:.2f}")),
+                 (T("Share class"), T("accumulating") if q.accumulating else T("distributing"))]
         if q.avg_rating:
-            rows.append(("Average rating", q.avg_rating))
-        rows += [("Model", note) for note in o.valuation.notes]
+            rows.append((T("Average rating"), q.avg_rating))
+        rows += [(T("Model"), note) for note in o.valuation.notes]
     elif q.type == "mm_etf":
-        rows += [("Return basis", "€STR − TER (indicative)"), ("Running costs (TER)", f"{q.ter_pa:.2f} % p.a."),
-                 ("Replication", q.replication or "–")]
-    rows.append(("Tax", TAX_TEXT.get(q.tax_auto if not q.is_security else "yes")))
+        rows += [(T("Return basis"), T("€STR − TER (indicative)")),
+                 (T("Running costs (TER)"), T("%(rate)s %% p.a.", rate=f"{q.ter_pa:.2f}")),
+                 (T("Replication"), q.replication or "–")]
+    rows.append((T("Tax"), TAX_TEXT.get(q.tax_auto if not q.is_security else "yes")))
     if o.valuation.fees:
-        rows.append(("Fees and spreads", eur(o.valuation.fees)))
-    rows += [("Value on goal date" if rung.reinvested_into is None else "Pays out", eur(rung.end_value)
-              + (f" on {rung.end:%d %b %Y}, then {'parked in call money' if rung.parked_after else 're-invested'}"
-                 if rung.reinvested_into else "")),
-             ("Rate over the period", f"{rung.rate_pa:.2f} % p.a. after fees")]
+        rows.append((T("Fees and spreads"), eur(o.valuation.fees)))
+    if rung.reinvested_into is None:
+        rows.append((T("Value on goal date"), eur(rung.end_value)))
+    elif rung.parked_after:
+        rows.append((T("Pays out"), T("%(amount)s on %(date)s, then parked in call money", amount=eur(rung.end_value),
+                                      date=f"{rung.end:%d %b %Y}")))
+    else:
+        rows.append((T("Pays out"), T("%(amount)s on %(date)s, then re-invested", amount=eur(rung.end_value),
+                                      date=f"{rung.end:%d %b %Y}")))
+    rows.append((T("Rate over the period"), T("%(rate)s %% p.a. after fees", rate=f"{rung.rate_pa:.2f}")))
     if rung.break_even is not None:
-        rows.append(("Break-even", f"Call money would have to average at least {rung.break_even:.2f} % p.a. "
-                                   f"until {rung.end:%d %b %Y} to beat this"))
+        rows.append((T("Break-even"), T("Call money would have to average at least %(rate)s %% p.a. until %(date)s "
+                                        "to beat this", rate=f"{rung.break_even:.2f}", date=f"{rung.end:%d %b %Y}")))
     if rung.risk:
         r = rung.risk
         if r["held"]:
-            rows.append(("Price risk", f"€0 if held to maturity; selling early ({r['sale_date']:%b %Y}) after +1 pp: "
-                                       f"{eur(r['shock_1'])}, +2 pp: {eur(r['shock_2'])}"))
+            rows.append((T("Price risk"), T("€0 if held to maturity; selling early (%(date)s) after +1 pp: %(loss1)s, "
+                                            "+2 pp: %(loss2)s", date=f"{r['sale_date']:%b %Y}",
+                                            loss1=eur(r["shock_1"]), loss2=eur(r["shock_2"]))))
         else:
-            rows.append(("Price risk if sold early", f"{r['sale_date']:%b %Y}: rates +1 pp {eur(r['shock_1'])}, "
-                                                     f"+2 pp {eur(r['shock_2'])}"))
+            rows.append((T("Price risk if sold early"), T("%(date)s: rates +1 pp %(loss1)s, +2 pp %(loss2)s",
+                                                          date=f"{r['sale_date']:%b %Y}", loss1=eur(r["shock_1"]),
+                                                          loss2=eur(r["shock_2"]))))
     if rung.tax:
-        rows.append(("Estimated tax", eur(rung.tax)))
+        rows.append((T("Estimated tax"), eur(rung.tax)))
     return rows
 
 
@@ -145,16 +175,17 @@ def goal_flow(plan, today, mode="constant"):
     for r in plan.rungs:
         sid = _source_id(r)
         if sid:
-            label = {"capital": "Money available now", "savings": "Monthly savings"}.get(r.tranche.kind, r.tranche.label)
+            label = {"capital": T("Money available now"), "savings": T("Monthly savings")}.get(r.tranche.kind,
+                                                                                               r.tranche.label)
             if r.tranche.kind == "income" and not r.tranche.certain:
-                label += " (uncertain)"
+                label = T("%(label)s (uncertain)", label=label)
             src = sources.setdefault(sid, {"id": sid, "label": label, "amount": 0.0, "kind": r.tranche.kind})
             src["amount"] += r.amount
         q = r.quote
         end = r.maturity if r.maturity and r.maturity < r.end else r.end
         rungs.append({
             "id": r.key, "type": q.type if q else "current", "typeLabel": TYPE_LABELS[q.type if q else None],
-            "provider": r.option.provider, "product": q.name if q else "Current account",
+            "provider": r.option.provider_label, "product": quote_name(q) if q else CURRENT_ACCOUNT_LABEL,
             "start": r.start.isoformat(), "end": end.isoformat(), "release": r.end.isoformat(),
             "amount": round(r.amount, 2), "value": round(r.end_value, 2), "status": r.status,
             "source": sid, "parent": r.tranche.parent, "child": r.reinvested_into, "parkedAfter": r.parked_after,

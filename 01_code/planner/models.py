@@ -9,6 +9,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from core.texts import T
 from planner import engine, tax
 from planner import clock
 
@@ -373,7 +374,7 @@ class Holding(models.Model):
         OPEN = "open", _("Open")
         CLOSED = "closed", _("Paid out")
 
-    TYPES = [("fixed_deposit", "Fixed deposit"), ("bund", "Bund"), ("tm_etf", "Target-maturity ETF")]
+    TYPES = [("fixed_deposit", _("Fixed deposit")), ("bund", _("Bund")), ("tm_etf", _("Target-maturity ETF"))]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="holdings")
     goal = models.ForeignKey(Goal, null=True, blank=True, on_delete=models.SET_NULL, related_name="holdings")
@@ -433,3 +434,17 @@ class CashEvent(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+    @property
+    def display_label(self):
+        """The label in the reader's language, rebuilt from the event's data. `label` keeps the English text it
+        was created with (shown if the linked holding or goal is gone, and for incomes/payments the user's own)."""
+        if self.kind == self.Kind.CHECKIN and self.period:
+            return T("Monthly saving %(month)s", month=f"{self.period:%b %Y}")
+        if self.kind == self.Kind.PURCHASE and self.holding_id and self.holding:
+            return T("Bought: %(name)s (%(issuer)s)", name=self.holding.name, issuer=self.holding.issuer)
+        if self.kind == self.Kind.MATURITY and self.holding_id and self.holding:
+            return T("Paid out: %(name)s (%(issuer)s)", name=self.holding.name, issuer=self.holding.issuer)
+        if self.kind == self.Kind.GOAL and self.goal_id and self.goal:
+            return T("Goal: %(goal)s", goal=self.goal.name)
+        return self.label

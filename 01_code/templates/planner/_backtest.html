@@ -1,31 +1,26 @@
-{% load planner_tags %}
-<p class="muted">Each start month locks a fixed rate for 12 or 24 months and compares it with a floating rate over the
-  same months. Numbers are percentage points per year (gross); "taxed" assumes the interest is above your allowance.</p>
+{% load planner_tags i18n %}
+<p class="muted">{% blocktranslate %}Each start month locks a fixed rate for 12 or 24 months and compares it with a floating rate over the same months. Numbers are percentage points per year (gross); "taxed" assumes the interest is above your allowance.{% endblocktranslate %}</p>
 {% for horizon, block in backtest.horizons.items %}
-<h4>{{ horizon }}-month horizon <span class="muted">(start months {{ block.starts }})</span></h4>
+<h4>{% blocktranslate %}{{ horizon }}-month horizon{% endblocktranslate %} <span class="muted">{% blocktranslate with starts=block.starts %}(start months {{ starts }}){% endblocktranslate %}</span></h4>
 <div class="tbl flat"><table>
-  <thead><tr><th>Fixed vs floating</th><th class="num">Average</th><th class="num">Range</th>
-    <th class="num">&gt; {{ backtest.kill_pp }} pp</th><th class="num">&gt; {{ backtest.kill_pp }} pp taxed</th></tr></thead>
+  <thead><tr><th>{% translate "Fixed vs floating" %}</th><th class="num">{% translate "Average" %}</th><th class="num">{% translate "Range" %}</th>
+    <th class="num">{% blocktranslate with pp=backtest.kill_pp %}&gt; {{ pp }} pp{% endblocktranslate %}</th><th class="num">{% blocktranslate with pp=backtest.kill_pp %}&gt; {{ pp }} pp taxed{% endblocktranslate %}</th></tr></thead>
   <tbody>
-  {% with s=block.all.deposit_vs_overnight %}<tr><td>Bank deposit vs passive saver <small class="muted">(average overnight rate, incl. current accounts)</small></td>
+  {% with s=block.all.deposit_vs_overnight %}<tr><td>{% translate "Bank deposit vs passive saver" %} <small class="muted">{% translate "(average overnight rate, incl. current accounts)" %}</small></td>
     <td class="num">{{ s.mean|floatformat:2 }}</td><td class="num">{{ s.min|floatformat:2 }} … {{ s.max|floatformat:2 }}</td>
     <td class="num">{{ s.share_above_kill_gross }} %</td><td class="num">{{ s.share_above_kill_taxed }} %</td></tr>{% endwith %}
-  {% with s=block.all.deposit_vs_estr %}<tr><td>Bank deposit vs rate-tracking call money <small class="muted">(€STR)</small></td>
+  {% with s=block.all.deposit_vs_estr %}<tr><td>{% translate "Bank deposit vs rate-tracking call money" %} <small class="muted">(€STR)</small></td>
     <td class="num">{{ s.mean|floatformat:2 }}</td><td class="num">{{ s.min|floatformat:2 }} … {{ s.max|floatformat:2 }}</td>
     <td class="num">{{ s.share_above_kill_gross }} %</td><td class="num">{{ s.share_above_kill_taxed }} %</td></tr>{% endwith %}
-  {% with s=block.all.bund_vs_estr %}{% if s %}<tr><td>Bund vs rate-tracking call money <small class="muted">(€STR)</small></td>
+  {% with s=block.all.bund_vs_estr %}{% if s %}<tr><td>{% translate "Bund vs rate-tracking call money" %} <small class="muted">(€STR)</small></td>
     <td class="num">{{ s.mean|floatformat:2 }}</td><td class="num">{{ s.min|floatformat:2 }} … {{ s.max|floatformat:2 }}</td>
     <td class="num">{{ s.share_above_kill_gross }} %</td><td class="num">{{ s.share_above_kill_taxed }} %</td></tr>{% endif %}{% endwith %}
   </tbody>
 </table></div>
 <div class="tbl flat"><table>
-  <thead><tr><th>Bank deposit, by start period</th><th class="num">vs passive saver</th><th class="num">vs €STR</th></tr></thead>
+  <thead><tr><th>{% translate "Bank deposit, by start period" %}</th><th class="num">{% translate "vs passive saver" %}</th><th class="num">{% translate "vs €STR" %}</th></tr></thead>
   <tbody>{% for r in block.regimes %}<tr><td>{{ r.label }} <small class="muted">n = {{ r.n }}</small></td>
     <td class="num">{{ r.deposit_vs_overnight.mean|floatformat:2 }}</td><td class="num">{{ r.deposit_vs_estr.mean|floatformat:2 }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endfor %}
-<p class="muted small-print">Data: German MFI interest-rate statistics for households (new business; ECB/Deutsche
-  Bundesbank), €STR (ECB), Bund zero-coupon yields (Bundesbank), {{ backtest.period }}. MFI rates are averages over all
-  banks, so they sit below the best offers that the optimizer looks for, which makes this conservative for the deposit leg. €STR stands in for a call-money account that passes on ECB rates in full.
-  Retail accounts did not go negative in 2020–2021, so the deposit's lead over €STR in that period is overstated.
-  Promo-rate hopping can't be backtested: there is no history of promotional rates.</p>
+<p class="muted small-print">{% blocktranslate with period=backtest.period %}Data: German MFI interest-rate statistics for households (new business; ECB/Deutsche Bundesbank), €STR (ECB), Bund zero-coupon yields (Bundesbank), {{ period }}. MFI rates are averages over all banks, so they sit below the best offers that the optimizer looks for, which makes this conservative for the deposit leg. €STR stands in for a call-money account that passes on ECB rates in full. Retail accounts did not go negative in 2020–2021, so the deposit's lead over €STR in that period is overstated. Promo-rate hopping can't be backtested: there is no history of promotional rates.{% endblocktranslate %}</p>

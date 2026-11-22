@@ -127,7 +127,7 @@
       {% if curve_form.errors %}<p class="msg error">{% translate "The yield curve has errors:" %} {% for name, errs in curve_form.errors.items %}{% for e in errs %}{{ e }} {% endfor %}{% endfor %}</p>{% endif %}
         <div class="tbl flat curve-scroll"><table class="curve-table">
           <thead><tr><th scope="col">{% translate "Maturity" %}</th>{% for r, field in curve_form.bound_rows %}
-            <th scope="col" class="num">{% if r.key == "short" %}O/N{% else %}{{ r.label|cut:" years"|cut:" year" }} y{% endif %}</th>{% endfor %}</tr></thead>
+            <th scope="col" class="num">{% if r.key == "short" %}O/N{% else %}{{ r.short }} y{% endif %}</th>{% endfor %}</tr></thead>
           <tbody>
             <tr><th scope="row">Bundesbank / {{ panel.official.short_name }}</th>{% for r, field in curve_form.bound_rows %}
               <td class="num">{% if r.official is not None %}{{ r.official|floatformat:2 }}{% else %}–{% endif %}</td>{% endfor %}</tr>

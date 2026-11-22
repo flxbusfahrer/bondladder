@@ -6,6 +6,7 @@ from collections import defaultdict
 from planner import curves, engine, ladder_service, optimizer
 from django.utils.translation import gettext_lazy as _
 
+from core.texts import T
 from planner.optimizer import notch
 from products.loader import active_snapshot
 
@@ -114,12 +115,14 @@ def curve_panel(settings_obj, snapshot):
     fit = curves.fit_curve(mine["points"], official["quote_type"], official["freq"], mine["short_rate"])
     fit_official = curves.fit_curve(official["points"], official["quote_type"], official["freq"],
                                     official["short_rate"])
-    rows = [{"key": "short", "label": f"Overnight ({official['short_name']})", "official": official["short_rate"],
+    rows = [{"key": "short", "label": T("Overnight (%(name)s)", name=official["short_name"]), "tenor": 0.0, "short": "",
+             "official": official["short_rate"],
              "mine": mine["short_rate"], "fitted": _overnight_from_cc(fit.zero(curves.SHORT_TENOR))}]
     official_by_t = dict(official["points"])
     for t, y in mine["points"]:
         fitted = fit.par_yield(t, official["freq"]) if official["quote_type"] == "par" else curves.to_annual(fit.zero(t))
-        rows.append({"key": f"p{int(t) if float(t).is_integer() else t}", "label": f"{t:g} year{'s' if t != 1 else ''}",
+        rows.append({"key": f"p{int(t) if float(t).is_integer() else t}", "tenor": float(t), "short": f"{t:g}",
+                     "label": T("%(n)s year", n=f"{t:g}") if t == 1 else T("%(n)s years", n=f"{t:g}"),
                      "official": official_by_t.get(t), "mine": y, "fitted": fitted})
     for r in rows:
         r["diff_bp"] = (r["fitted"] - r["mine"]) * 100 if r["mine"] is not None else None
@@ -132,7 +135,7 @@ def curve_panel(settings_obj, snapshot):
                "f12": curves.to_annual(fit.forward(1, 2))}
     # Inputs for static/js/yield_curve.js (drag the points; the same Nelson-Siegel fit runs live in the browser).
     script = {
-        "rows": [{"key": r["key"], "tenor": 0.0 if r["key"] == "short" else float(r["label"].split()[0]),
+        "rows": [{"key": r["key"], "tenor": r["tenor"],
                   "label": r["label"], "value": r["mine"], "official": r["official"]} for r in rows],
         # Always sent: the chart shows the official curve as soon as the user's values differ from it.
         "official": {"short": official["short_rate"], "points": official["points"]},
@@ -164,7 +167,7 @@ def _chart(fit, official_fit, rows, ois_fit=None, show_official=False):
     spot = [(x, curves.to_annual(fit.zero(max(x, curves.SHORT_TENOR)))) for x in xs]
     off = [(x, curves.to_annual(official_fit.zero(max(x, curves.SHORT_TENOR)))) for x in xs] if show_official else []
     flo = [(x, floating_shifted(ois_fit, fit, official_fit, x)) for x in xs] if ois_fit else []
-    dots = [(0.0 if r["key"] == "short" else float(r["label"].split()[0]), r["mine"], r["label"]) for r in rows
+    dots = [(r["tenor"], r["mine"], r["label"]) for r in rows
             if r["mine"] is not None]
     values = [y for _, y in spot + off + flo] + [y for _, y, _ in dots]
     lo, hi = math.floor(min(values) * 4) / 4, math.ceil(max(values) * 4) / 4

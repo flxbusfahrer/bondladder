@@ -28,6 +28,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from core.texts import T
 from planner import curves, tax
 
 HALF_SPREAD = {"bund": 0.0010, "tm_etf": 0.0010, "mm_etf": 0.0002}
@@ -189,8 +190,10 @@ def call_money(quote, amount, start, end, ctx, source, firm=True, guarantee_mont
     value, events = own.accrue(amount, start, end, source, firm)
     v = Valuation(value, amount, 0.0, None, value, events, yield_used=rate)
     if own.step_date is not None and own.step_date < end:
-        v.notes.append(f"{rate:.2f} % until {own.step_date:%d %b %Y}, then the typical call-money rate "
-                       f"({ctx.call_money_market:.2f} % today)" + (" moving with €STR" if ctx.curve.active else ""))
+        args = dict(rate=f"{rate:.2f}", date=f"{own.step_date:%d %b %Y}", market=f"{ctx.call_money_market:.2f}")
+        v.notes.append(T("%(rate)s %% until %(date)s, then the typical call-money rate (%(market)s %% today) moving "
+                         "with €STR", **args) if ctx.curve.active else
+                       T("%(rate)s %% until %(date)s, then the typical call-money rate (%(market)s %% today)", **args))
     return v
 
 
@@ -247,7 +250,7 @@ def fixed_deposit(quote, amount, start, end, ctx, source, firm=True):
         at_maturity = balance if quote.accumulating else balance + interest
         principal = balance
     v.value_at_maturity = at_maturity
-    v.payments.append((maturity, "Fixed deposit matures", at_maturity))
+    v.payments.append((maturity, T("Fixed deposit matures"), at_maturity))
     v.end_value = _to_horizon(ctx, principal, maturity, end, source, firm, v) + payouts
     return v
 
@@ -409,7 +412,7 @@ def bund(quote, amount, start, end, ctx, source, broker, custody_months=0, firm=
             coupons += _to_horizon(ctx, c, d, end, source, firm, v)
     gain = nominal - nominal * price * (1 + hs) / 100 - fee
     v.events.append(tax.IncomeEvent(quote.maturity, gain, inst, True, source, "gain", firm))
-    v.payments.append((quote.maturity, "Bund redeemed at par", nominal))
+    v.payments.append((quote.maturity, T("Bund redeemed at par"), nominal))
     v.end_value = _to_horizon(ctx, nominal, quote.maturity, end, source, firm, v) + coupons
     v.nominal = nominal
     v.clean_price = price
@@ -460,7 +463,8 @@ def tm_etf(quote, amount, start, end, ctx, source, broker, custody_months=0, fir
     wam_date = start + timedelta(days=round(wam * 365))
     inst = broker.name if broker else "Broker"
     v = Valuation(0.0, amount, fee + v0 * hs, quote.maturity, 0.0, yield_used=y)
-    v.notes.append(f"YTM − TER for {wam:.1f} years, then money-market rate until maturity (fund holds cash)")
+    v.notes.append(T("YTM − TER for %(years)s years, then money-market rate until maturity (fund holds cash)",
+                     years=f"{wam:.1f}"))
 
     def accumulated(tau):
         if tau <= wam:
@@ -495,7 +499,7 @@ def tm_etf(quote, amount, start, end, ctx, source, broker, custody_months=0, fir
     gain = payout - amount - vap
     v.events.append(tax.IncomeEvent(quote.maturity, gain, inst, True, source, "gain", firm))
     v.value_at_maturity = payout
-    v.payments.append((quote.maturity, "ETF matures and pays out", payout))
+    v.payments.append((quote.maturity, T("ETF matures and pays out"), payout))
     v.end_value = _to_horizon(ctx, payout, quote.maturity, end, source, firm, v) + distributions
     return v
 

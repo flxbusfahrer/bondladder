@@ -1,35 +1,32 @@
-<div class="card tax-panel">
-  <button type="button" class="btn btn-ghost btn-sm tax-panel-close" data-close="tax" aria-label="Close the tax details">Close ✕</button>
-  <span class="eyebrow">Taxes</span>
-  <h3>Your saver's allowance, year by year</h3>
+{% load i18n %}<div class="card tax-panel">
+  <button type="button" class="btn btn-ghost btn-sm tax-panel-close" data-close="tax" aria-label="{% translate "Close the tax details" %}">{% translate "Close" %} ✕</button>
+  <span class="eyebrow">{% translate "Taxes" %}</span>
+  <h3>{% translate "Your saver's allowance, year by year" %}</h3>
   <p class="muted">
-    {% if ladder.tax.profile.mode == "nv_certificate" %}You told us your income is below the basic allowance, so the
-      interest is calculated tax-free. Ask your tax office for a non-assessment certificate (NV-Bescheinigung) so banks
-      don't withhold tax.
-    {% elif ladder.tax.profile.mode == "personal_rate" %}Calculated at your estimated personal rate of {{ rate_pct }} %
-      (Günstigerprüfung in the tax return).
-    {% else %}Interest above the allowance is taxed at {{ rate_pct }} % (25 % flat tax + solidarity surcharge{% if profile.church_tax %} + {{ profile.church_tax }} % church tax{% endif %}).
+    {% if ladder.tax.profile.mode == "nv_certificate" %}{% translate "You told us your income is below the basic allowance, so the interest is calculated tax-free. Ask your tax office for a non-assessment certificate (NV-Bescheinigung) so banks don't withhold tax." %}
+    {% elif ladder.tax.profile.mode == "personal_rate" %}{% blocktranslate %}Calculated at your estimated personal rate of {{ rate_pct }} % (Günstigerprüfung in the tax return).{% endblocktranslate %}
+    {% elif profile.church_tax %}{% blocktranslate with church=profile.church_tax %}Interest above the allowance is taxed at {{ rate_pct }} % (25 % flat tax + solidarity surcharge + {{ church }} % church tax).{% endblocktranslate %}
+    {% else %}{% blocktranslate %}Interest above the allowance is taxed at {{ rate_pct }} % (25 % flat tax + solidarity surcharge).{% endblocktranslate %}
     {% endif %}
-    Allowance for this plan: €{{ ladder.tax.profile.available_allowance|floatformat:"0g" }} per year.
-    <a href="{% url 'strategy:settings' %}">Change</a></p>
+    {% blocktranslate with x=ladder.tax.profile.available_allowance|floatformat:"0g" %}Allowance for this plan: €{{ x }} per year.{% endblocktranslate %}
+    <a href="{% url 'strategy:settings' %}">{% translate "Change" %}</a></p>
 
   <div class="tbl flat"><table class="tax-years">
-    <thead><tr><th>Year</th><th class="num">Interest &amp; gains</th><th>Allowance used</th><th class="num">Tax</th></tr></thead>
+    <thead><tr><th>{% translate "Year" %}</th><th class="num">{% translate "Interest & gains" %}</th><th>{% translate "Allowance used" %}</th><th class="num">{% translate "Tax" %}</th></tr></thead>
     <tbody>{% for y in ladder.tax.years %}
       <tr><td>{{ y.year }}</td><td class="num">€{{ y.income|floatformat:"0g" }}</td>
-        <td><div class="meter" title="€{{ y.allowance_used|floatformat:0 }} of €{{ y.allowance|floatformat:0 }}">
+        <td><div class="meter" title="{% blocktranslate with a=y.allowance_used|floatformat:0 b=y.allowance|floatformat:0 %}€{{ a }} of €{{ b }}{% endblocktranslate %}">
           <i style="width: {{ y.used_pct|floatformat:0 }}%"{% if y.taxable > 0 %} class="full"{% endif %}></i></div>
-          <small class="muted">€{{ y.allowance_used|floatformat:"0g" }} of €{{ y.allowance|floatformat:"0g" }}</small></td>
+          <small class="muted">{% blocktranslate with a=y.allowance_used|floatformat:"0g" b=y.allowance|floatformat:"0g" %}€{{ a }} of €{{ b }}{% endblocktranslate %}</small></td>
         <td class="num">{% if y.tax %}€{{ y.tax|floatformat:"0g" }}{% else %}–{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table></div>
 
   {% if fsa_lines %}
-  <h4>Suggested exemption orders (Freistellungsaufträge) for {{ fsa_year }}</h4>
-  <p class="muted">Only banks and brokers that deduct German tax automatically accept an exemption order. With a tax
-    return, a different split is corrected anyway. The split mainly saves you paperwork and cash flow.</p>
+  <h4>{% blocktranslate %}Suggested exemption orders (Freistellungsaufträge) for {{ fsa_year }}{% endblocktranslate %}</h4>
+  <p class="muted">{% translate "Only banks and brokers that deduct German tax automatically accept an exemption order. With a tax return, a different split is corrected anyway. The split mainly saves you paperwork and cash flow." %}</p>
   <div class="tbl flat"><table>
-    <thead><tr><th>Bank / broker</th><th class="num">Expected income</th><th class="num">Suggested order</th><th class="num">Set now</th></tr></thead>
+    <thead><tr><th>{% translate "Bank / broker" %}</th><th class="num">{% translate "Expected income" %}</th><th class="num">{% translate "Suggested order" %}</th><th class="num">{% translate "Set now" %}</th></tr></thead>
     <tbody>{% for line, current in fsa_lines %}
       <tr><td>{{ line.institution }}</td><td class="num">€{{ line.expected_income|floatformat:"0g" }}</td>
         <td class="num"><strong>€{{ line.suggested|floatformat:"0g" }}</strong></td>
@@ -39,21 +36,17 @@
   {% endif %}
 
   {% if kap_years %}
-  <h4>For your tax return (Anlage KAP)</h4>
-  <p class="muted">These banks don't deduct German tax, so their interest must be declared in your tax return. The
-    allowance is applied there.</p>
+  <h4>{% translate "For your tax return (Anlage KAP)" %}</h4>
+  <p class="muted">{% translate "These banks don't deduct German tax, so their interest must be declared in your tax return. The allowance is applied there." %}</p>
   <ul class="kap">{% for year, items in kap_years %}<li><strong>{{ year }}:</strong>
     {% for inst, amount in items.items %}{{ inst }} €{{ amount|floatformat:"2g" }}{% if not forloop.last %}; {% endif %}{% endfor %}</li>{% endfor %}</ul>
   {% endif %}
 
   {% if ladder.tax.vorabpauschale %}
-  <p class="muted"><strong>Vorabpauschale:</strong> accumulating funds are taxed a little each January (advance lump
-    sum). Keep a few euros in your broker's clearing account then. The dates are in the cash-flow calendar (Cash flows tab).</p>
+  <p class="muted">{% blocktranslate %}<strong>Vorabpauschale:</strong> accumulating funds are taxed a little each January (advance lump sum). Keep a few euros in your broker's clearing account then. The dates are in the cash-flow calendar (Cash flows tab).{% endblocktranslate %}</p>
   {% endif %}
   {% if ladder.tax.profile.mode == "standard" %}
-  <p class="muted small-print">Low income (below about €12,348 a year in 2026)? Then your interest may be tax-free:
-    choose "income below the basic allowance" in the settings and ask your tax office for an NV certificate.</p>
+  <p class="muted small-print">{% blocktranslate %}Low income (below about €12,348 a year in 2026)? Then your interest may be tax-free: choose "income below the basic allowance" in the settings and ask your tax office for an NV certificate.{% endblocktranslate %}</p>
   {% endif %}
-  <p class="muted small-print">Estimates only, not tax advice. Simplifications: losses offset gains in the same year;
-    the 2026 Basiszins (3.20 %) is assumed for later years.</p>
+  <p class="muted small-print">{% blocktranslate %}Estimates only, not tax advice. Simplifications: losses offset gains in the same year; the 2026 Basiszins (3.20 %) is assumed for later years.{% endblocktranslate %}</p>
 </div>

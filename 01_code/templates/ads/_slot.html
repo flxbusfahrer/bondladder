@@ -1,10 +1,10 @@
-{% if campaign %}
+{% load i18n %}{% if campaign %}
 <div class="ad">
   <span class="ad-label">Anzeige · Sponsored</span>
   <strong>{{ campaign.offer.name }}</strong><br>
   <span class="muted">{{ campaign.offer.institution.name }} · {{ campaign.offer.get_product_type_display }}</span>
-  <span class="ad-rate num">{{ campaign.offer.rate_pa }} % p.a.{% if campaign.offer.term_months %} <span class="muted" style="font-size:14px;font-weight:500">· {{ campaign.offer.term_months }} months</span>{% endif %}</span>
-  <a href="{% url 'ads:click' campaign.pk %}" rel="sponsored noopener" target="_blank">View offer →</a>
-  <small>Ads never influence your ladder.</small>
+  <span class="ad-rate num">{{ campaign.offer.rate_pa }} % p.a.{% if campaign.offer.term_months %} <span class="muted" style="font-size:14px;font-weight:500">· {% blocktranslate with n=campaign.offer.term_months %}{{ n }} months{% endblocktranslate %}</span>{% endif %}</span>
+  <a href="{% url 'ads:click' campaign.pk %}" rel="sponsored noopener" target="_blank">{% translate "View offer →" %}</a>
+  <small>{% translate "Ads never influence your ladder." %}</small>
 </div>
 {% endif %}

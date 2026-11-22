@@ -19,6 +19,8 @@ from pathlib import Path
 
 from django.conf import settings
 
+from core.texts import T
+
 BACKTEST_DIR = Path(settings.BASE_DIR).parent / "03_input" / "backtest"
 RATES_CSV = BACKTEST_DIR / "rates_monthly.csv"
 RESULTS_CSV = BACKTEST_DIR / "results.csv"
@@ -31,6 +33,12 @@ REGIMES = [  # by start month
     ("Rate hikes (start Jan 2022 – Sep 2023)", "2022-01", "2023-09"),
     ("Peak and cuts (start Oct 2023 onwards)", "2023-10", "2099-12"),
 ]
+# summary.json stores the English labels; they are translated when the page shows them (load_summary).
+REGIME_TEXT = {
+    "Zero rates (start 2020–2021)": T("Zero rates (start 2020–2021)"),
+    "Rate hikes (start Jan 2022 – Sep 2023)": T("Rate hikes (start Jan 2022 – Sep 2023)"),
+    "Peak and cuts (start Oct 2023 onwards)": T("Peak and cuts (start Oct 2023 onwards)"),
+}
 COLUMNS = ["month", "overnight", "td_1y", "td_1_2y", "bund_1y", "bund_2y", "estr"]
 
 
@@ -115,6 +123,10 @@ def write(results, summary):
 
 def load_summary():
     try:
-        return json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
+        summary = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    for block in summary.get("horizons", {}).values():
+        for regime in block.get("regimes", []):
+            regime["label"] = REGIME_TEXT.get(regime["label"], regime["label"])
+    return summary

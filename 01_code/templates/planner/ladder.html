@@ -85,8 +85,8 @@
         <thead><tr><th>{% translate "When" %}</th><th>{% translate "Product" %}</th><th>{% translate "From" %}</th><th class="num">{% translate "Invest" %}</th><th>{% translate "Until" %}</th><th class="num">{% translate "Rate p.a." %}</th><th class="num">{% translate "Value" %}</th></tr></thead>
         <tbody>{% for rung in plan.rungs %}
           <tr class="{{ rung.status }}"><td>{{ rung.start|date:"d M Y" }}<br>{% if rung.held %}<small class="done-mark"><span aria-hidden="true">✓</span> {% translate "made" %}</small>{% else %}<small class="muted">{{ rung.status }}</small>{% endif %}</td>
-            <td><span class="chip">{{ rung.quote|product_type }}</span> <strong>{{ rung.option.provider }}</strong>
-              {% if rung.quote %}<span class="muted product-name">{{ rung.quote.name }}</span>{% endif %}
+            <td><span class="chip">{{ rung.quote|product_type }}</span> <strong>{{ rung.option.provider_label }}</strong>
+              {% if rung.quote %}<span class="muted product-name">{{ rung.quote.display_name }}</span>{% endif %}
               <div class="badges">{% for kind, text in rung.badges %}<span class="chip {{ kind|badge_class }}">{{ text }}</span>{% endfor %}</div>
               {% if rung.status == "firm" and rung.quote.type in "fixed_deposit bund tm_etf" and rung.tranche.kind != "reinvest" %}
                 <a class="done-link" href="{% url 'track:holding_new' %}?rung={{ rung.key }}">{% translate "I did this →" %}</a>{% endif %}

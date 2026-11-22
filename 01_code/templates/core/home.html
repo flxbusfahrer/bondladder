@@ -1,21 +1,21 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block content %}
 <section class="wrap hero">
   <div>
-    <span class="eyebrow">Save for what's next</span>
-    <h1>Turn life goals into a bond ladder.</h1>
-    <p class="lede">Tell us what you're saving for and when. Zinstreppe spreads your money across insured fixed deposits,
-      German government bonds and target-maturity ETFs, so each goal is funded right on time.</p>
+    <span class="eyebrow">{% translate "Save for what's next" %}</span>
+    <h1>{% translate "Turn life goals into a bond ladder." %}</h1>
+    <p class="lede">{% translate "Tell us what you're saving for and when. Zinstreppe spreads your money across insured fixed deposits, German government bonds and target-maturity ETFs, so each goal is funded right on time." %}</p>
     <div class="actions">
       {% if user.is_authenticated %}
-        <a class="btn btn-lg" href="{% url 'planner:start' %}">{% if user.goals.exists %}Go to my goals{% else %}Get started{% endif %}</a>
+        <a class="btn btn-lg" href="{% url 'planner:start' %}">{% if user.goals.exists %}{% translate "Go to my goals" %}{% else %}{% translate "Get started" %}{% endif %}</a>
       {% else %}
-        <a class="btn btn-lg" href="{% url 'signup' %}">Plan my first goal</a>
-        <a class="btn btn-lg btn-ghost" href="#how">How it works</a>
+        <a class="btn btn-lg" href="{% url 'signup' %}">{% translate "Plan my first goal" %}</a>
+        <a class="btn btn-lg btn-ghost" href="#how">{% translate "How it works" %}</a>
       {% endif %}
     </div>
   </div>
-  <div class="ladder-visual" aria-label="Example ladder">
+  <div class="ladder-visual" aria-label="{% translate "Example ladder" %}">
     <div class="bars">
       <div class="bar" style="height:38%"><span>2.4%</span></div>
       <div class="bar" style="height:55%"><span>2.6%</span></div>
@@ -23,23 +23,23 @@
       <div class="bar" style="height:100%"><span>2.9%</span></div>
     </div>
     <div class="axis"><span>2027</span><span>2028</span><span>2029</span><span>2030</span></div>
-    <div class="caption"><span>Master's degree · Sept 2028</span><strong>€8,000</strong></div>
+    <div class="caption"><span>{% translate "Master's degree · Sept 2028" %}</span><strong>{% translate "€8,000" %}</strong></div>
   </div>
 </section>
 
 <section class="theme-darker section">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">One plan, three building blocks</span>
-      <h2>Safe instruments, matched to your dates.</h2>
+      <span class="eyebrow">{% translate "One plan, three building blocks" %}</span>
+      <h2>{% translate "Safe instruments, matched to your dates." %}</h2>
     </div>
     <div class="grid g3">
-      <div class="card tile"><div class="icon-badge">€</div><h3>Fixed deposits</h3>
-        <p class="muted">Deposit-insured up to €100k per bank. Locked rate, known maturity.</p></div>
-      <div class="card tile"><div class="icon-badge">DE</div><h3>German Bunds</h3>
-        <p class="muted">Government bonds held to maturity, with no bank risk on the principal.</p></div>
-      <div class="card tile"><div class="icon-badge">ETF</div><h3>Target-maturity ETFs</h3>
-        <p class="muted">Diversified bond baskets that mature in a set year, from small amounts.</p></div>
+      <div class="card tile"><div class="icon-badge">€</div><h3>{% translate "Fixed deposits" %}</h3>
+        <p class="muted">{% translate "Deposit-insured up to €100k per bank. Locked rate, known maturity." %}</p></div>
+      <div class="card tile"><div class="icon-badge">DE</div><h3>{% translate "German Bunds" %}</h3>
+        <p class="muted">{% translate "Government bonds held to maturity, with no bank risk on the principal." %}</p></div>
+      <div class="card tile"><div class="icon-badge">ETF</div><h3>{% translate "Target-maturity ETFs" %}</h3>
+        <p class="muted">{% translate "Diversified bond baskets that mature in a set year, from small amounts." %}</p></div>
     </div>
   </div>
 </section>
@@ -47,13 +47,13 @@
 <section class="theme-light section" id="how">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">How it works</span>
-      <h2>From goal to cash-flow calendar in three steps.</h2>
+      <span class="eyebrow">{% translate "How it works" %}</span>
+      <h2>{% translate "From goal to cash-flow calendar in three steps." %}</h2>
     </div>
     <div class="grid g3 steps">
-      <div class="card"><h3>State your goals</h3><p class="muted">"€8k for my Master's in Sept 2028, give or take six months."</p></div>
-      <div class="card"><h3>Get your ladder</h3><p class="muted">Each goal gets its own rungs, maturing just before you need the money.</p></div>
-      <div class="card"><h3>Stay on track</h3><p class="muted">When rates move or a promo ends, you get a re-optimisation proposal.</p></div>
+      <div class="card"><h3>{% translate "State your goals" %}</h3><p class="muted">"{% translate "€8k for my Master's in Sept 2028, give or take six months." %}"</p></div>
+      <div class="card"><h3>{% translate "Get your ladder" %}</h3><p class="muted">{% translate "Each goal gets its own rungs, maturing just before you need the money." %}</p></div>
+      <div class="card"><h3>{% translate "Stay on track" %}</h3><p class="muted">{% translate "When rates move or a promo ends, you get a re-optimisation proposal." %}</p></div>
     </div>
   </div>
 </section>
@@ -61,26 +61,26 @@
 <section class="theme-light-2 section" id="banks">
   <div class="wrap grid g2" style="align-items:center">
     <div>
-      <span class="eyebrow">For banks</span>
-      <h2>Reach savers when they plan.</h2>
-      <p class="lede">Place your fixed-income offers in clearly labelled slots next to users' ladders. Pay per click or a flat weekly fee.</p>
+      <span class="eyebrow">{% translate "For banks" %}</span>
+      <h2>{% translate "Reach savers when they plan." %}</h2>
+      <p class="lede">{% translate "Place your fixed-income offers in clearly labelled slots next to users' ladders. Pay per click or a flat weekly fee." %}</p>
     </div>
     <div class="card">
       <ul class="checks">
-        <li>Self-service portal for offers and campaigns</li>
-        <li>Transparent impressions, clicks and spend</li>
-        <li>Every campaign reviewed before it goes live</li>
-        <li>Ads never change the calculated ladder</li>
+        <li>{% translate "Self-service portal for offers and campaigns" %}</li>
+        <li>{% translate "Transparent impressions, clicks and spend" %}</li>
+        <li>{% translate "Every campaign reviewed before it goes live" %}</li>
+        <li>{% translate "Ads never change the calculated ladder" %}</li>
       </ul>
-      <a class="btn btn-dark" href="{% url 'ads:dashboard' %}">Open advertiser portal</a>
+      <a class="btn btn-dark" href="{% url 'ads:dashboard' %}">{% translate "Open advertiser portal" %}</a>
     </div>
   </div>
 </section>
 
 <section class="theme-accent section-tight">
   <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
-    <div><h2 style="margin:0">Your first goal takes two minutes.</h2></div>
-    <a class="btn btn-lg btn-dark" href="{% if user.is_authenticated %}{% url 'planner:start' %}{% else %}{% url 'signup' %}{% endif %}">Get started</a>
+    <div><h2 style="margin:0">{% translate "Your first goal takes two minutes." %}</h2></div>
+    <a class="btn btn-lg btn-dark" href="{% if user.is_authenticated %}{% url 'planner:start' %}{% else %}{% url 'signup' %}{% endif %}">{% translate "Get started" %}</a>
   </div>
 </section>
 {% endblock %}
