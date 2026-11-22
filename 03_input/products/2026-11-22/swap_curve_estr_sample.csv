@@ -1,0 +1,12 @@
+tenor,maturity_years,rate_pct,quote,date,source
+1M,0.0833,2.45,money_market,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+3M,0.25,2.59,money_market,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+6M,0.5,2.73,money_market,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+1Y,1,2.94,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+2Y,2,3.05,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+3Y,3,3.07,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+4Y,4,3.07,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+5Y,5,3.07,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+7Y,7,3.09,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+8Y,8,3.11,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value
+10Y,10,3.16,swap,2026-11-11,BlueGamma (bluegamma.io/swap-rates/estr-swap-rates) indicative mid; sample value

@@ -19,7 +19,7 @@ from accounts.decorators import superuser_required
 from accounts.models import User
 from backoffice.forms import BrokerForm, ProductForm, UserCreateForm, UserEditForm
 from core.management.commands.seed import DEMO_USERS
-from products import loader
+from products import loader, refresh
 from products.models import Broker, Product, Snapshot
 
 PAGE_SIZE = 50
@@ -399,8 +399,28 @@ def data(request):
         "skipped": active.report.get("skipped", []) if active else [],
         "jumps": active.report.get("review_yield_jumps", []) if active else [],
         "locked": list(Broker.objects.filter(locked=True).values_list("name", flat=True)),
-        "edits": edits_since(active),
+        "edits": edits_since(active), "refresh": refresh.last_refresh(),
     })
+
+
+def report_load(request, snapshot, created, action, prefix=""):
+    """Message and log entry after a snapshot was loaded (CSV reload, discard, refresh)."""
+    data_changed()
+    locked = Broker.objects.filter(locked=True).count()
+    if snapshot.report.get("blocked"):
+        text = f"New files were not activated: {snapshot.report['blocked']}. The previous data keeps serving."
+        messages.warning(request, prefix + text)
+    elif created:
+        text = (f"Loaded {snapshot.row_count} products ({snapshot.kind}, as of {snapshot.as_of}); "
+                f"{len(snapshot.report.get('skipped', []))} rows skipped. Brokers re-imported, {locked} locked kept.")
+        jumps = snapshot.report.get("review_yield_jumps", [])
+        if jumps:
+            text += f" {len(jumps)} yield jump(s) over 1 pp to review (see below)."
+        messages.success(request, prefix + text)
+    else:
+        text = f"Product files unchanged, nothing to load. Brokers re-imported from CSV, {locked} locked kept."
+        messages.info(request, prefix + text)
+    log(request, snapshot, CHANGE, f"{action}: {prefix}{text}")
 
 
 def run_reload(request, force):
@@ -410,19 +430,28 @@ def run_reload(request, force):
         detail = f"missing column {exc}" if isinstance(exc, KeyError) else str(exc)
         messages.error(request, f"Reload failed, nothing was changed: {detail}")
         return redirect("backoffice:data")
-    data_changed()
-    locked = Broker.objects.filter(locked=True).count()
-    if snapshot.report.get("blocked"):
-        text = f"New files were not activated: {snapshot.report['blocked']}. The previous data keeps serving."
-        messages.warning(request, text)
-    elif created:
-        text = (f"Loaded {snapshot.row_count} products ({snapshot.kind}, as of {snapshot.as_of}); "
-                f"{len(snapshot.report.get('skipped', []))} rows skipped. Brokers re-imported, {locked} locked kept.")
-        messages.success(request, text)
-    else:
-        text = f"Product files unchanged, nothing to load. Brokers re-imported from CSV, {locked} locked kept."
-        messages.info(request, text)
-    log(request, snapshot, CHANGE, ("Discard edits: " if force else "Reload: ") + text)
+    report_load(request, snapshot, created, "Discard edits" if force else "Reload")
+    return redirect("backoffice:data")
+
+
+@superuser_required
+@require_POST
+def data_fetch(request):
+    """Fetch new Bund prices, yield curve and €STR (official sources), write a new snapshot folder and load it."""
+    try:
+        info = refresh.run()
+    except refresh.RefreshError as exc:
+        messages.error(request, f"Update failed: {exc}")
+        return redirect("backoffice:data")
+    except RELOAD_ERRORS as exc:  # the folder was written, but loading it failed
+        detail = f"missing column {exc}" if isinstance(exc, KeyError) else str(exc)
+        folder = (refresh.last_refresh() or {}).get("folder", "?")
+        messages.error(request, f"New data were written to 03_input/products/{folder}/, but loading them failed "
+                                f"(the previous data keep serving): {detail}")
+        return redirect("backoffice:data")
+    prefix = (f"Fetched {info['bunds']['count']} Bunds as of {info['bunds']['as_of']}, yield curve of "
+              f"{info['curve']['date']}, €STR {info['estr']['value']} % ({info['estr']['date']}). ")
+    report_load(request, info["snapshot"], info["created"], "Update Bunds & yield curve", prefix)
     return redirect("backoffice:data")
 
 

@@ -44,6 +44,13 @@
     <p style="font-size:14px">Rebuilds all products from the CSV files and throws away changes made in the panel. Locked brokers are kept.</p>
     <a class="btn btn-sm btn-ghost" href="{% url 'backoffice:data_discard' %}">Discard product edits (reload from CSV)…</a>
   </div>
+  <div class="card">
+    <h3>Update Bunds &amp; yield curve</h3>
+    <p style="font-size:14px">Fetches today's Bund reference prices (Bundesbank, Finanzagentur), the Bundesbank yield curve and €STR (ECB), writes a new folder <code>03_input/products/&lt;today&gt;/</code> and loads it. Deposits, call money, ETFs and brokers are copied from the newest folder. Needs internet; takes a few seconds.</p>
+    {% if refresh %}<p class="muted" style="font-size:13px">Last update: {{ refresh.refreshed_at }} · {{ refresh.bunds.count }} Bunds as of {{ refresh.bunds.as_of }} · curve {{ refresh.curve.date }} · €STR {{ refresh.estr.value }} % ({{ refresh.estr.date }})</p>
+    {% else %}<p class="muted" style="font-size:13px">The newest folder ({{ disk.folder|default:"–" }}) wasn't written by an update.</p>{% endif %}
+    <form method="post" action="{% url 'backoffice:data_fetch' %}" class="once">{% csrf_token %}<button type="submit" class="btn-sm">Update Bunds &amp; yield curve</button></form>
+  </div>
 </div>
 
 {% if blocked and blocked != disk.match %}<div class="msg warning">Last blocked snapshot: {{ blocked.as_of|date:"d.m.Y" }}, {{ blocked.report.blocked }}.</div>{% endif %}

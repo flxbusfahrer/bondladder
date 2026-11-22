@@ -76,7 +76,8 @@ def _read_csv(data: bytes) -> Table:
     return _fallback_table(candidates)
 
 
-def _check_zip(data: bytes):
+def check_zip(data: bytes):
+    """Reject files that aren't a ZIP container or unpack unusually large (zip bomb). Also used by products.refresh."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             infos = archive.infolist()
@@ -105,7 +106,7 @@ def _xlsx_rows(data: bytes, data_only: bool) -> list[list]:
 
 
 def _read_xlsx(data: bytes) -> Table:
-    _check_zip(data)
+    check_zip(data)
     try:
         formulas = _xlsx_rows(data, data_only=False)
         values = _xlsx_rows(data, data_only=True)

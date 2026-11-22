@@ -117,6 +117,12 @@ This **deletes all data** in the database and recreates the demo data. Campaign 
 
 - **Product snapshot:** `03_input/products/<date>/`. The app loads the newest one at start (`manage.py load_products`).
   It uses the full local deposit scrapes if present, otherwise the committed demo subset (`demo_*.csv`).
+- **Update Bunds, yield curve and €STR:** `manage.py refresh_bunds`, or the button "Update Bunds & yield curve" in
+  the admin panel (Product data). It downloads the Bundesbank reference prices and yields, the Finanzagentur list of
+  outstanding securities, the Bundesbank yield curve and €STR (ECB), checks them, writes a new folder
+  `03_input/products/<today>/` and loads it. All other files (deposits, call money, ETFs, brokers, €STR swap curve)
+  are copied from the newest folder, so the snapshot counts as of today although deposit rates keep their own date.
+  `--no-load` only writes the folder. Internet needed; see `products/refresh.py`.
 - `manage.py build_demo_products` rebuilds the committed demo subset and the ETF eligibility flags from the local full
   data (needs the git-ignored files).
 - `manage.py backtest` recomputes the kill-criterion backtest from `03_input/backtest/rates_monthly.csv`; add `--fetch`

@@ -295,3 +295,41 @@ class DataReloadTests(PanelTestCase):
         self.assertContains(response, "Blocked")
         loader.load()  # the next app start must not switch to the blocked snapshot
         self.assertEqual(Snapshot.objects.get(is_active=True).pk, self.snapshot.pk)
+
+
+class RefreshButtonTests(PanelTestCase):
+    """"Update Bunds & yield curve" on the Data page (products.refresh, downloads replaced by offline stand-ins)."""
+
+    def today(self):
+        from datetime import date
+
+        return mock.patch("products.refresh.timezone.localdate", return_value=date(2026, 11, 22))
+
+    def test_only_superusers_and_only_post(self):
+        self.assertEqual(self.client.get(reverse("backoffice:data_fetch")).status_code, 405)
+        self.client.force_login(User.objects.create_user("staff2", password="x", role=User.Role.STAFF, is_staff=True))
+        self.assertEqual(self.client.post(reverse("backoffice:data_fetch")).status_code, 403)
+
+    def test_button_fetches_writes_and_loads(self):
+        from products.tests import refresh_fixtures as fx
+
+        self.assertContains(self.client.get(reverse("backoffice:data")), "Update Bunds &amp; yield curve")
+        cache.set("ladder:x", "stale")
+        with fx.offline(shift=0.1), self.today():
+            response = self.client.post(reverse("backoffice:data_fetch"), follow=True)
+        self.assertContains(response, "Bunds as of 2026-11-20")
+        self.assertContains(response, "Loaded")
+        self.assertContains(response, "Last update:")  # the card shows refresh.json of the new folder
+        self.assertTrue((self.base / "2026-11-22" / "bunds.csv").exists())
+        self.assertEqual(loader.active_snapshot().as_of.isoformat(), "2026-11-22")
+        self.assertIsNone(cache.get("ladder:x"))
+        self.assertTrue(LogEntry.objects.filter(change_message__startswith="Update Bunds & yield curve").exists())
+
+    def test_failure_changes_nothing(self):
+        from products.tests import refresh_fixtures as fx
+
+        with fx.offline(limit=10), self.today():
+            response = self.client.post(reverse("backoffice:data_fetch"), follow=True)
+        self.assertContains(response, "Update failed")
+        self.assertEqual(sorted(p.name for p in self.base.iterdir()), [SNAPSHOT.name])
+        self.assertEqual(loader.active_snapshot().pk, self.snapshot.pk)

@@ -5,17 +5,14 @@
 """
 import csv
 import io
-import urllib.request
 from collections import defaultdict
-from urllib.parse import urlparse
 
 from django.core.management.base import BaseCommand, CommandError
 
 from planner import backtest
+from products import fetch as safe_fetch
 
 START = "2019-10"  # €STR starts in October 2019
-ALLOWED_HOSTS = {"data-api.ecb.europa.eu", "api.statistiken.bundesbank.de"}
-MAX_BYTES = 5_000_000
 ECB = "https://data-api.ecb.europa.eu/service/data/"
 BBK = "https://api.statistiken.bundesbank.de/rest/data/BBSIS/"
 SERIES = {
@@ -29,14 +26,11 @@ SERIES = {
 
 
 def fetch(url):
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
-        raise CommandError(f"Refusing to fetch {url}")
-    with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 (allowlisted https host)
-        data = response.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise CommandError(f"Response too large: {url}")
-    return data.decode("utf-8-sig")
+    """Shared hardened download (products.fetch: HTTPS, host allowlist, timeout, byte cap)."""
+    try:
+        return safe_fetch.fetch(url)
+    except safe_fetch.FetchError as exc:
+        raise CommandError(str(exc)) from exc
 
 
 def ecb_monthly(url):

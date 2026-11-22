@@ -22,5 +22,6 @@ urlpatterns = [
     path("brokers/<int:pk>/delete/", views.broker_delete, name="broker_delete"),
     path("data/", views.data, name="data"),
     path("data/reload/", views.data_reload, name="data_reload"),
+    path("data/fetch/", views.data_fetch, name="data_fetch"),
     path("data/discard/", views.data_discard, name="data_discard"),
 ]
