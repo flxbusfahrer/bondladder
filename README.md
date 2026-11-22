@@ -136,14 +136,17 @@ A copy for friends, family and the supervisor, online for about a month. It runs
    | `ALLOWED_HOSTS` | optional: your `*.vercel.app` domain (Vercel's own variables are added automatically) |
 
    Random values: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`. Mark them as *Sensitive*. The admin and demo-bank passwords are **not** stored in Vercel.
-4. **Prepare the database** from your laptop, in a separate venv with the Postgres driver. The variables are typed in, so they don't land in the shell history:
+4. **Prepare the database** from your laptop, in a separate venv with the Postgres driver. Open a terminal **in the project folder**. Run the lines **one at a time**: pasted as a block, each `read` would take the next pasted line as its answer. The secrets are typed in, so they don't land in the shell history.
    ```bash
-   python3 -m venv .venv-deploy && .venv-deploy/bin/pip install -r requirements.txt "psycopg[binary]==3.3.9"
+   .venv-mac.nosync/bin/python -m venv .venv-deploy && .venv-deploy/bin/pip install -r requirements.txt "psycopg[binary]==3.3.9"
+   ```
+   (This uses the app's own Python; start the app once first if `.venv-mac.nosync` doesn't exist yet.) Then, line by line:
+   ```bash
    read -rs "DATABASE_URL?DATABASE_URL: "; export DATABASE_URL
    read -r "ADMIN_USERNAME?Admin username (not 'admin'): "; export ADMIN_USERNAME
    read -rs "ADMIN_PASSWORD?Admin password (24+ chars): "; export ADMIN_PASSWORD
    read -rs "DEMO_BANK_PASSWORD?demo_bank password (16+ chars, optional): "; export DEMO_BANK_PASSWORD
-   cd 01_code && ../.venv-deploy/bin/python manage.py prepare_production; cd ..
+   (cd 01_code && ../.venv-deploy/bin/python manage.py prepare_production)
    unset DATABASE_URL ADMIN_PASSWORD DEMO_BANK_PASSWORD
    ```
    It migrates, creates the cache table, loads the committed demo product subset (never the full local scrapes), seeds banks, offers and campaigns without logins, and sets up your admin account. Run it again after every deploy that adds migrations or new product data. Keep the passwords in a password manager.
