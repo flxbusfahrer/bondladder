@@ -1,4 +1,4 @@
-{% load i18n %}<nav class="subnav" aria-label="{% translate "Investment strategy" %}">
+{% load i18n %}<nav class="subnav" data-tour="subnav" aria-label="{% translate "Investment strategy" %}">
   <ul>
     <li><a href="{% url 'strategy:universe' %}"{% if tab == "universe" %} aria-current="page"{% endif %}>{% translate "Investment universe" %}</a></li>
     <li><a href="{% url 'strategy:plan' %}"{% if tab == "plan" %} aria-current="page"{% endif %}>{% translate "Investment plan" %}</a></li>

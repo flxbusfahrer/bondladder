@@ -5,14 +5,14 @@
 <div class="wrap page">
   {% include "planner/_stepper.html" %}
   <h1 class="page-title">{% translate "Your goals at a glance" %}</h1>
-  <div class="grid g3">
+  <div class="grid g3" data-tour="overview-stats">
     <div class="card stat"><span>{% translate "Goals" %}</span><strong>{{ goals|length }}</strong></div>
     <div class="card stat"><span>{% translate "Monthly savings" %}</span><strong class="num">€{{ budget.monthly_savings|floatformat:"0g" }}</strong></div>
     <div class="card stat"><span>{% translate "Money available now" %}</span><strong class="num">€{{ cash|floatformat:"0g" }}</strong></div>
   </div>
   {% include "planner/_feasibility.html" %}
   {% sponsored_slot "offers_list_top" %}
-  <div class="continue">
+  <div class="continue" data-tour="overview-continue">
     <a class="btn btn-ghost" href="{% url 'planner:budget' %}">{% translate "← Back to budget" %}</a>
   </div>
 </div>

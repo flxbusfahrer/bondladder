@@ -888,3 +888,28 @@ table.curve-table .your-row td { background: var(--surface-2); }
 .flow-chart .held-tick { fill: none; stroke: var(--accent-text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .swatch.held-swatch { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--accent-text);
   color: var(--accent-text); font-size: 10px; font-weight: 800; font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Guided tour (static/js/tour.js) */
+.help-btn { width: 30px; height: 30px; padding: 0; justify-content: center; align-items: center; border-radius: 50%; font-size: 15px; font-weight: 700; line-height: 1;
+  background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.help-btn:hover { background: var(--surface-2); color: var(--ink); }
+.tour-layer { position: fixed; inset: 0; z-index: 1000; }
+.tour-spot { position: fixed; border-radius: var(--radius); box-shadow: 0 0 0 9999px rgba(8, 10, 12, .72), 0 0 0 2px var(--accent);
+  pointer-events: none; transition: top .2s, left .2s, width .2s, height .2s; }
+.tour-layer.centered { background: rgba(8, 10, 12, .72); display: flex; align-items: center; justify-content: center; }
+.tour-pop { position: fixed; width: min(360px, calc(100vw - 16px)); padding: 18px 20px; border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, .4); }
+.tour-layer.centered .tour-pop { position: static; width: min(440px, calc(100vw - 32px)); }
+.tour-title { margin: 0 0 6px; font-size: 17px; }
+.tour-text { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.tour-foot { display: flex; align-items: center; gap: 8px; }
+.tour-count { margin-right: auto; font-size: 12px; color: var(--ink-3); }
+.tour-skip { background: none; padding: 6px 4px; color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.tour-skip:hover { color: var(--ink); }
+.tour-back { padding: 7px 14px; font-size: 13px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.tour-next { padding: 7px 16px; font-size: 13px; }
+@media (max-width: 720px) {
+  .tour-pop { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; }
+  .tour-layer.centered .tour-pop { position: static; width: min(440px, calc(100vw - 16px)); }
+}
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }

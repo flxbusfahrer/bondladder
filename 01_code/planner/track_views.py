@@ -215,6 +215,8 @@ def set_date(request):
 def reset_account(request):
     """Test tool: delete the tracking progress of this account (goals, budget and settings stay)."""
     tracking.reset_progress(request.user)
+    request.user.tours_seen = []  # the guided tours start again, too
+    request.user.save(update_fields=["tours_seen"])
     messages.success(request, _("Progress reset: confirmations, investments and statuses are deleted. Tracking starts "
                                 "again from today."))
     return redirect("track:month")

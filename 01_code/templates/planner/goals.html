@@ -8,13 +8,13 @@
   <p class="lede">{% translate "Add as many goals as you like. You can change them at any time." %}</p>
   {% include "planner/_proposals.html" with next_page="goals" %}
 
-  <nav class="tabs">
+  <nav class="tabs" data-tour="goal-tabs">
     <a href="?tab=describe" class="{% if tab == 'describe' %}active{% endif %}">{% translate "Describe it" %}</a>
     <a href="?tab=manual" class="{% if tab == 'manual' %}active{% endif %}">{% translate "Add manually" %}</a>
   </nav>
 
   {% if tab == "describe" %}
-  <form method="post" action="{% url 'planner:brief_save' %}" class="card form describe">{% csrf_token %}
+  <form method="post" action="{% url 'planner:brief_save' %}" class="card form describe" data-tour="goal-brief">{% csrf_token %}
     {{ brief_form.as_div }}
     <div class="voice" data-voice data-target="{{ brief_form.text.id_for_label }}" hidden>
       <div class="voice-controls">
@@ -58,7 +58,7 @@
       </div>
       {% endif %}
 
-      <form method="post" action="{% if editing %}{% url 'planner:goal_edit' editing.pk %}{% else %}{% url 'planner:goals' %}{% endif %}" class="card form">
+      <form method="post" action="{% if editing %}{% url 'planner:goal_edit' editing.pk %}{% else %}{% url 'planner:goals' %}{% endif %}" class="card form" data-tour="goal-form">
         {% csrf_token %}
         <h3>{% if editing %}{% blocktranslate with name=editing.name %}Edit “{{ name }}”{% endblocktranslate %}{% elif goals %}{% translate "Add another goal" %}{% else %}{% translate "Add your first goal" %}{% endif %}</h3>
         {{ form.non_field_errors }}
@@ -70,7 +70,7 @@
           <div>{{ form.target_date.label_tag }}{{ form.target_date.errors }}{{ form.target_date }}<div class="helptext">{{ form.target_date.help_text }}</div></div>
           <div>{{ form.earliest_date.label_tag }}{{ form.earliest_date.errors }}{{ form.earliest_date }}<div class="helptext">{{ form.earliest_date.help_text }}</div></div>
         </div>
-        <div>{{ form.liquidity.label_tag }}{{ form.liquidity.errors }}{{ form.liquidity }}</div>
+        <div data-tour="goal-liquidity">{{ form.liquidity.label_tag }}{{ form.liquidity.errors }}{{ form.liquidity }}</div>
         <div>{{ form.priority.label_tag }}{{ form.priority.errors }}{{ form.priority }}</div>
         <div class="form-actions">
           <button type="submit">{% if editing %}{% translate "Save changes" %}{% else %}{% translate "Add goal" %}{% endif %}</button>

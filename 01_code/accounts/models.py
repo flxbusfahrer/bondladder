@@ -26,6 +26,9 @@ class User(AbstractUser):
     institution = models.ForeignKey(
         Institution, null=True, blank=True, on_delete=models.PROTECT, related_name="users"
     )
+    # Keys of the guided tours this user has finished or skipped (core/tour.py). db_default keeps the column
+    # additive: the already deployed code can keep inserting users after the migration ran on the hosted database.
+    tours_seen = models.JSONField(default=list, db_default=[], blank=True)
 
     def clean(self):
         super().clean()

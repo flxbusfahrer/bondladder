@@ -3020,3 +3020,162 @@ msgstr "Höchstens %(years)s Jahre zurück."
 
 msgid "Pick a date within %(years)s years of today."
 msgstr "Wählen Sie ein Datum innerhalb von %(years)s Jahren um heute."
+
+msgid "Welcome to Zinstreppe"
+msgstr "Willkommen bei Zinstreppe"
+
+msgid "Zinstreppe turns your life goals into an investment plan: what to put where, and when. This short tour shows you the main parts. You can leave at any time and reopen it with the ? button at the top."
+msgstr "Zinstreppe macht aus deinen Lebenszielen einen Anlageplan: was du wann wohin legst. Diese kurze Tour zeigt dir die wichtigsten Bereiche. Du kannst sie jederzeit beenden und mit dem ?-Knopf oben wieder öffnen."
+
+msgid "1. Tell us what you are saving for and how much you can save. 2. We build a bond ladder: your money goes into fixed deposits, German government bonds (Bunds) and bond ETFs that pay out just before each goal is due. 3. You follow the plan and confirm what you did."
+msgstr "1. Sag uns, wofür du sparst und wie viel du zurücklegen kannst. 2. Wir bauen eine Zinstreppe: Dein Geld geht in Festgeld, Bundesanleihen (Bunds) und Anleihe-ETFs, die kurz vor dem jeweiligen Ziel fällig werden. 3. Du folgst dem Plan und bestätigst, was du getan hast."
+
+msgid "Comparison, not advice"
+msgstr "Vergleich, keine Beratung"
+
+msgid "Zinstreppe compares products and calculates with rates and tax rules as we know them. It is not investment or tax advice, and the figures can be wrong or out of date."
+msgstr "Zinstreppe vergleicht Produkte und rechnet mit Zinsen und Steuerregeln nach unserem Stand. Es ist keine Anlage- oder Steuerberatung, und die Zahlen können falsch oder veraltet sein."
+
+msgid "Three steps"
+msgstr "Drei Schritte"
+
+msgid "Setup has three steps: your goals, your budget and a summary. You are on step 1. Click a step to jump there."
+msgstr "Die Einrichtung hat drei Schritte: deine Ziele, dein Budget und eine Übersicht. Du bist bei Schritt 1. Mit einem Klick auf einen Schritt springst du dorthin."
+
+msgid "Two ways to add goals"
+msgstr "Zwei Wege, Ziele anzulegen"
+
+msgid "Describe what you are saving for in your own words and we turn it into goals, or add each goal manually."
+msgstr "Beschreibe in eigenen Worten, wofür du sparst, und wir machen daraus Ziele, oder lege jedes Ziel manuell an."
+
+msgid "Write a few sentences, for example amounts and rough dates. You can also dictate. Goals we find appear as suggestions that you confirm. Nothing is added without your OK."
+msgstr "Schreibe ein paar Sätze, zum Beispiel mit Beträgen und ungefähren Terminen. Du kannst auch diktieren. Gefundene Ziele erscheinen als Vorschläge, die du bestätigst. Ohne dein OK wird nichts hinzugefügt."
+
+msgid "A goal in numbers"
+msgstr "Ein Ziel in Zahlen"
+
+msgid "Give it a name, an amount and the date you need the money. Add an earliest date if you could need it sooner: a wider window lets us choose better investments."
+msgstr "Gib einen Namen, einen Betrag und das Datum an, zu dem du das Geld brauchst. Trage ein frühestes Datum ein, falls du es auch früher brauchen könntest: Ein größerer Zeitraum lässt uns bessere Anlagen wählen."
+
+msgid "Liquidity and priority"
+msgstr "Liquidität und Priorität"
+
+msgid "Liquidity says how fast you need access: liquid goals stay in call money (a savings account with daily access), locked goals may use fixed deposits and bonds held to maturity, which usually pay more. Priority decides which goal gets money first."
+msgstr "Die Liquidität sagt, wie schnell du Zugriff brauchst: Liquide Ziele bleiben auf dem Tagesgeld (ein Sparkonto mit täglichem Zugriff), gebundene Ziele dürfen Festgeld und bis zur Fälligkeit gehaltene Anleihen nutzen, die meist mehr bringen. Die Priorität entscheidet, welches Ziel zuerst Geld bekommt."
+
+msgid "What you can save"
+msgstr "Was du sparen kannst"
+
+msgid "Enter how much you can put aside each month and how much you already have available now."
+msgstr "Gib ein, wie viel du jeden Monat zurücklegen kannst und wie viel du jetzt schon verfügbar hast."
+
+msgid "Not sure? Estimate it"
+msgstr "Unsicher? Lass es schätzen"
+
+msgid "Upload a bank export (CSV or Excel). We sort your transactions and estimate your free cash flow (income minus fixed and regular costs). You decide how much of it to save. Or try the sample data."
+msgstr "Lade einen Kontoauszug (CSV oder Excel) hoch. Wir sortieren deine Umsätze und schätzen deinen freien Cashflow (Einnahmen minus Fixkosten und laufende Kosten). Du entscheidest, wie viel davon du sparst. Oder probiere die Beispieldaten."
+
+msgid "Known one-off money in or out, like a bonus or a holiday. The plan takes them into account."
+msgstr "Bekannte einmalige Ein- oder Auszahlungen, etwa ein Bonus oder ein Urlaub. Der Plan berücksichtigt sie."
+
+msgid "Your starting point"
+msgstr "Dein Ausgangspunkt"
+
+msgid "Number of goals, monthly savings and money available now: the inputs of your plan."
+msgstr "Anzahl der Ziele, monatliche Sparrate und jetzt verfügbares Geld: die Grundlagen deines Plans."
+
+msgid "Can you reach your goals?"
+msgstr "Erreichst du deine Ziele?"
+
+msgid "This check counts your savings alone, without interest. Short on a goal? That is where Zinstreppe helps: it puts every euro into deposits, Bunds and ETFs that pay out just in time, so interest can close part of the gap. The investment strategy shows how much."
+msgstr "Dieser Check zählt nur deine Ersparnisse, ohne Zinsen. Fehlt bei einem Ziel etwas? Genau da hilft Zinstreppe: Sie legt jeden Euro in Festgeld, Bunds und ETFs an, die rechtzeitig auszahlen, sodass Zinsen einen Teil der Lücke schließen können. Die Anlagestrategie zeigt, wie viel."
+
+msgid "Next: the strategy"
+msgstr "Weiter: die Strategie"
+
+msgid "When you are happy, open the Investment strategy in the top menu to see where your money goes."
+msgstr "Wenn du zufrieden bist, öffne oben im Menü die Anlagestrategie und sieh, wohin dein Geld geht."
+
+msgid "This area has several pages: the universe (what we may use), the plan itself, cash flows, interest rate risk and settings."
+msgstr "Dieser Bereich hat mehrere Seiten: das Anlageuniversum (was wir nutzen dürfen), den Plan selbst, Zahlungsströme, Zinsänderungsrisiko und Einstellungen."
+
+msgid "What may we invest in?"
+msgstr "Wohin darf angelegt werden?"
+
+msgid "Choose the asset types: fixed deposits, German government bonds (Bunds) and target-maturity ETFs (funds that hold bonds ending in one year). Offers outside your choice are never proposed."
+msgstr "Wähle die Anlagearten: Festgeld, Bundesanleihen (Bunds) und Laufzeit-ETFs (Fonds mit Anleihen, die in einem bestimmten Jahr enden). Angebote außerhalb deiner Auswahl werden nie vorgeschlagen."
+
+msgid "Safety and tax"
+msgstr "Sicherheit und Steuern"
+
+msgid "Set the minimum credit rating and whether the bank must withhold tax for you automatically. Stricter rules mean fewer offers and often lower rates."
+msgstr "Lege das Mindestrating fest und ob die Bank die Steuer automatisch für dich abführen muss. Strengere Regeln bedeuten weniger Angebote und oft niedrigere Zinsen."
+
+msgid "Saving recalculates your plan. Then open the Investment plan page."
+msgstr "Beim Speichern wird dein Plan neu berechnet. Öffne danach die Seite Anlageplan."
+
+msgid "Your plan lives here"
+msgstr "Dein Plan wohnt hier"
+
+msgid "Use these tabs to change the universe, check cash flows or test what happens if interest rates move."
+msgstr "Mit diesen Reitern änderst du das Universum, prüfst Zahlungsströme oder testest, was bei Zinsänderungen passiert."
+
+msgid "The big picture"
+msgstr "Das große Ganze"
+
+msgid "How many goals are on track, how many new accounts you would need, the tax you pay and the interest you earn after fees and tax."
+msgstr "Wie viele Ziele im Plan sind, wie viele neue Konten nötig wären, welche Steuer du zahlst und wie viele Zinsen du nach Gebühren und Steuern verdienst."
+
+msgid "The bond ladder"
+msgstr "Die Zinstreppe"
+
+msgid "Each bar is one investment (a rung). It starts when you invest and ends when it matures. Click a bar to see who the issuer is, the rate, the term and where to open the account. The planned rungs in the future use today's rates and can change."
+msgstr "Jeder Balken ist eine Anlage (eine Stufe). Er beginnt, wenn du anlegst, und endet bei Fälligkeit. Klicke auf einen Balken, um Emittent, Zins, Laufzeit und das passende Konto zu sehen. Geplante Stufen in der Zukunft nutzen die heutigen Zinsen und können sich ändern."
+
+msgid "Same plan as a table"
+msgstr "Derselbe Plan als Tabelle"
+
+msgid "Open the table view for every rung with date, product, amount, rate and value at the end. When you have made an investment, click \"I did this\" so Track goals knows about it."
+msgstr "Öffne die Tabellenansicht für jede Stufe mit Datum, Produkt, Betrag, Zins und Wert am Ende. Wenn du eine Anlage getätigt hast, klicke auf „Erledigt“, damit „Ziele verfolgen“ davon weiß."
+
+msgid "Where you stand"
+msgstr "Wo du stehst"
+
+msgid "Cash you can use now, money already invested and what still needs your confirmation."
+msgstr "Geld, das du jetzt nutzen kannst, bereits angelegtes Geld und was noch deine Bestätigung braucht."
+
+msgid "Confirm what happened"
+msgstr "Bestätige, was passiert ist"
+
+msgid "When a saving date or payout has passed, tell us if it happened. Your plan always starts from what really happened, so it stays accurate."
+msgstr "Wenn ein Spartermin oder eine Auszahlung vorbei ist, sag uns, ob sie stattgefunden hat. Dein Plan startet immer vom tatsächlichen Stand und bleibt so genau."
+
+msgid "What to do now"
+msgstr "Was jetzt zu tun ist"
+
+msgid "The next steps of your plan, e.g. open an account or buy a bond. Do them with your bank or broker, then record them here."
+msgstr "Die nächsten Schritte deines Plans, z. B. ein Konto eröffnen oder eine Anleihe kaufen. Erledige sie bei deiner Bank oder deinem Broker und trage sie hier ein."
+
+msgid "All investments you hold. Already invested elsewhere? Add them so the plan can use them."
+msgstr "Alle Anlagen, die du hältst. Schon woanders angelegt? Trage sie ein, damit der Plan sie berücksichtigen kann."
+
+msgid "Show the guided tour for this page"
+msgstr "Geführte Tour für diese Seite starten"
+
+msgid "Guided tour for this page"
+msgstr "Geführte Tour für diese Seite"
+
+msgid "Replay the welcome tour"
+msgstr "Willkommenstour wiederholen"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Skip tour"
+msgstr "Tour überspringen"
+
+msgid "Step {n} of {total}"
+msgstr "Schritt {n} von {total}"

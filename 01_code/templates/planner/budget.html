@@ -9,14 +9,14 @@
   {% include "planner/_proposals.html" with next_page="budget" %}
 
   <div class="grid g2" style="align-items:start">
-    <form method="post" class="card form">{% csrf_token %}
+    <form method="post" class="card form" data-tour="budget-form">{% csrf_token %}
       <h3>{% translate "Monthly savings & money available now" %}</h3>
       {{ form.as_div }}
       {% if budget.method == "estimated" %}<p class="muted">{% blocktranslate with x=budget.estimated_fcf|floatformat:"0g" %}Based on your bank export (estimate €{{ x }}/month).{% endblocktranslate %}</p>{% endif %}
       <div class="form-actions"><button type="submit">{% translate "Save budget" %}</button></div>
     </form>
 
-    <div class="card">
+    <div class="card" data-tour="budget-import">
       <h3>{% translate "Not sure how much?" %}</h3>
       <p class="muted">{% translate "Upload a CSV or Excel export of your current account. We categorise your transactions and estimate your free cash flow. You decide how much of it to save." %}</p>
       {% if summary %}
@@ -31,7 +31,7 @@
     </div>
   </div>
 
-  <div class="page-head"><h2>{% translate "Planned payments" %}</h2></div>
+  <div class="page-head" data-tour="budget-payments"><h2>{% translate "Planned payments" %}</h2></div>
   <p class="muted">{% translate "Expected one-off money in or out, e.g. a bonus or a holiday. Add recurring items once per date." %}</p>
   <div class="grid g2" style="align-items:start">
     <div class="tbl"><table>

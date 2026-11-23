@@ -16,7 +16,7 @@
     {{ form.non_field_errors }}
 
     <div class="grid g2 uni-top">
-      <fieldset class="card">
+      <fieldset class="card" data-tour="universe-assets">
         <legend><h3>{% translate "Asset types" %}</h3></legend>
         <ul class="choice-list">
           {% for box in form.asset_types %}
@@ -29,7 +29,7 @@
         </ul>
         {{ form.asset_types.errors }}
       </fieldset>
-      <fieldset class="card">
+      <fieldset class="card" data-tour="universe-safety">
         <legend><h3>{% translate "Safety & tax" %}</h3></legend>
         <div>{{ form.min_rating.label_tag }}{{ form.min_rating }}<span class="helptext">{{ form.min_rating.help_text }}</span>{{ form.min_rating.errors }}</div>
         <div class="check-row"><label>{{ form.tax_auto_only }} {{ form.tax_auto_only.label|capfirst }}</label>
@@ -153,7 +153,7 @@
         <p class="muted small-print">{{ curve_form.shift_bp.help_text }} <span data-js-only hidden>{% translate "“Apply” shows the shifted curve in the chart and the table first." %}</span> {% translate "Your values are saved with “Save and recalculate” below." %}</p>
       </div>
     </details>
-    <div class="form-actions sticky-actions"><button type="submit">{% translate "Save and recalculate" %}</button>
+    <div class="form-actions sticky-actions" data-tour="universe-save"><button type="submit">{% translate "Save and recalculate" %}</button>
       <a href="{% url 'strategy:plan' %}">{% translate "Cancel" %}</a></div>
   </form>
 

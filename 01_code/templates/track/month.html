@@ -7,7 +7,7 @@
   <p class="lede">{% translate "Confirm what happened and do what your plan says now. Your plan always starts from what really happened." %}</p>
   {% if scenario %}<p class="advice-note">{% translate "Your plan follows <strong>your rate scenario</strong> (your assumption, not a forecast)." %} <a href="{% url 'strategy:rate_risk' %}">{% translate "See or revert" %}</a></p>{% endif %}
 
-  <div class="grid g3 track-stats">
+  <div class="grid g3 track-stats" data-tour="track-stats">
     <div class="card stat"><span>{% translate "Cash available now" %}</span><strong class="num">€{{ balance|add:pending_payouts|floatformat:"0g" }}</strong>
       <small class="muted">{% if pending_payouts %}{% blocktranslate with a=balance|floatformat:"0g" b=pending_payouts|floatformat:"0g" %}€{{ a }} confirmed + €{{ b }} payouts to confirm{% endblocktranslate %}{% else %}{% translate "current account and call money" %}{% endif %} ·
         <a href="{% url 'planner:budget' %}">{% translate "correct" %}</a></small></div>
@@ -17,7 +17,7 @@
       <small class="muted">{% if to_confirm %}{% translate "see below" %}{% else %}{% translate "all up to date" %}{% endif %}</small></div>
   </div>
 
-  <section class="track-section">
+  <section class="track-section" data-tour="track-confirm">
     <h2>{% translate "To confirm" %}</h2>
     {% if not to_confirm %}<p class="muted">{% blocktranslate with x=budget.monthly_savings|floatformat:"0g" %}Nothing to confirm. Come back after your next saving date (€{{ x }} a month).{% endblocktranslate %}</p>{% endif %}
 
@@ -76,7 +76,7 @@
     {% endfor %}
   </section>
 
-  <section class="track-section">
+  <section class="track-section" data-tour="track-todo">
     <h2>{% translate "To do now" %}</h2>
     {% if not buys and not keep %}<p class="muted">{% translate "Nothing to buy today." %} {% if upcoming %}{% translate "See what's coming up below." %}{% endif %}</p>{% endif %}
     {% if buys %}
@@ -106,7 +106,7 @@
   </section>
   {% endif %}
 
-  <section class="track-section">
+  <section class="track-section" data-tour="track-investments">
     <div class="section-head"><h2>{% translate "Your investments" %}</h2>
       <a class="btn btn-ghost btn-sm" href="{% url 'track:holding_new' %}">{% translate "Add an investment you already have" %}</a></div>
     {% if holdings %}
