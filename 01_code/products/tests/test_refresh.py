@@ -15,6 +15,10 @@ from products.tests import refresh_fixtures as fx
 
 SNAPSHOT = loader.latest_dir()
 TODAY = date(2026, 11, 22)
+# The temporary "previous" snapshot gets a fixed name before TODAY. Using the committed folder's own name broke the
+# tests once a real refresh had been committed on TODAY's date (03_input/products/2026-11-22): old and new folder
+# then had the same name.
+OLD_NAME = "2026-10-28"
 DEMO_FILES = ("demo_fixed_deposits.csv", "demo_call_money.csv", "bunds.csv", "etfs.csv", "brokers.csv",
               "estr_ecb.csv", "yield_curve_bundesbank.csv", "swap_curve_estr_sample.csv", "SOURCES.md")
 
@@ -68,7 +72,7 @@ class RunTests(TestCase):
     def setUp(self):
         self.base = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.base)
-        self.old = self.base / SNAPSHOT.name
+        self.old = self.base / OLD_NAME
         self.old.mkdir()
         for name in DEMO_FILES:
             if (SNAPSHOT / name).exists():
@@ -82,7 +86,7 @@ class RunTests(TestCase):
         with fx.offline(shift=0.1):
             info = refresh.run(self.base, today=TODAY)
         new = self.base / "2026-11-22"
-        self.assertEqual(self.folders(), [SNAPSHOT.name, "2026-11-22"])  # no temporary folder left
+        self.assertEqual(self.folders(), [OLD_NAME, "2026-11-22"])  # no temporary folder left
         for name in DEMO_FILES:  # every other file copied unchanged
             if name not in refresh.REFRESHED + ("SOURCES.md",) and (self.old / name).exists():
                 self.assertEqual((new / name).read_bytes(), (self.old / name).read_bytes(), name)
@@ -104,13 +108,13 @@ class RunTests(TestCase):
             refresh.run(self.base, today=TODAY)
         with fx.offline(shift=0.2):
             info = refresh.run(self.base, today=TODAY)
-        self.assertEqual(self.folders(), [SNAPSHOT.name, "2026-11-22"])
+        self.assertEqual(self.folders(), [OLD_NAME, "2026-11-22"])
         self.assertEqual((self.base / "2026-11-22" / "SOURCES.md").read_text(encoding="utf-8")
                          .count("## Refresh 2026-11-22"), 1)
         self.assertEqual(info["copied_from"], "2026-11-22")
 
     def assert_nothing_changed(self):
-        self.assertEqual(self.folders(), [SNAPSHOT.name])
+        self.assertEqual(self.folders(), [OLD_NAME])
         self.assertTrue(Snapshot.objects.get(pk=self.previous.pk).is_active)
 
     def test_failed_checks_write_nothing(self):
