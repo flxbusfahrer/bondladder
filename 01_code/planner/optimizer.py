@@ -348,7 +348,15 @@ class Option:
 
     @property
     def provider_label(self):
-        return CURRENT_ACCOUNT_LABEL if self.quote is None else self.provider
+        """Who the money really goes to (the issuer); the platform or broker is shown separately as `via`."""
+        return CURRENT_ACCOUNT_LABEL if self.quote is None else self.quote.issuer
+
+    @property
+    def via(self):
+        """The platform/broker the product is bought through, if it is not the issuer itself ('' otherwise)."""
+        if self.quote is None:
+            return ""
+        return self.provider if self.provider != self.quote.issuer else ""
 
     @property
     def key_text(self):

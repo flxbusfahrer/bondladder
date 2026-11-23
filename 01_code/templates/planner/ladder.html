@@ -25,7 +25,7 @@
     {% if ladder.scenario %}<span class="universe-line rr-banner">{% translate "On top: <strong>your rate scenario</strong> (your assumption, not a forecast)." %} <a href="{% url 'strategy:rate_risk' %}">{% translate "See or revert" %}</a></span>{% endif %}
     <span class="universe-line">{% translate "Investment universe" %}: {{ universe }} · <a href="{% url 'strategy:universe' %}">{% translate "Change" %}</a></span></p>
 
-  <div class="ladder-top">
+  <div class="ladder-top" data-tour="plan-summary">
     <div class="grid g4">
       <div class="card stat"><span>{% translate "Goals on track" %}</span><strong class="num">{{ ladder.on_track_count }} / {{ ladder.goals|length }}</strong>
         {% if ladder.monthly_needed_all %}<small class="muted">{% blocktranslate with x=ladder.monthly_needed_all|floatformat:"0g" %}≈ €{{ x }} more per month for all{% endblocktranslate %}</small>{% endif %}</div>
@@ -77,15 +77,15 @@
     {% if plan.full_by %}<p class="muted">{% blocktranslate with d=plan.full_by|date:"M Y" %}Buffer complete by {{ d }}.{% endblocktranslate %}</p>{% endif %}
 
     <div class="flow-legend" aria-hidden="true"></div>
-    <div class="flow-chart"></div>
+    <div class="flow-chart" data-tour="plan-chart"></div>
     <div class="flow-detail card-inner" hidden aria-live="polite"></div>
 
-    <details class="table-view"{% if not plan.rungs %} open{% endif %}><summary>{% blocktranslate with n=plan.rungs|length %}Table view ({{ n }} rungs){% endblocktranslate %}</summary>
+    <details class="table-view" data-tour="plan-table"{% if not plan.rungs %} open{% endif %}><summary>{% blocktranslate with n=plan.rungs|length %}Table view ({{ n }} rungs){% endblocktranslate %}</summary>
       <div class="tbl flat"><table class="rungs">
         <thead><tr><th>{% translate "When" %}</th><th>{% translate "Product" %}</th><th>{% translate "From" %}</th><th class="num">{% translate "Invest" %}</th><th>{% translate "Until" %}</th><th class="num">{% translate "Rate p.a." %}</th><th class="num">{% translate "Value" %}</th></tr></thead>
         <tbody>{% for rung in plan.rungs %}
           <tr class="{{ rung.status }}"><td>{{ rung.start|date:"d M Y" }}<br>{% if rung.held %}<small class="done-mark"><span aria-hidden="true">✓</span> {% translate "made" %}</small>{% else %}<small class="muted">{{ rung.status }}</small>{% endif %}</td>
-            <td><span class="chip">{{ rung.quote|product_type }}</span> <strong>{{ rung.option.provider_label }}</strong>
+            <td><span class="chip">{{ rung.quote|product_type }}</span> <strong>{{ rung.option.provider_label }}</strong>{% if rung.option.via %} <span class="muted">{% blocktranslate with a=rung.option.via %}via {{ a }}{% endblocktranslate %}</span>{% endif %}
               {% if rung.quote %}<span class="muted product-name">{{ rung.quote.display_name }}</span>{% endif %}
               <div class="badges">{% for kind, text in rung.badges %}<span class="chip {{ kind|badge_class }}">{{ text }}</span>{% endfor %}</div>
               {% if rung.status == "firm" and rung.quote.type in "fixed_deposit bund tm_etf" and rung.tranche.kind != "reinvest" %}
