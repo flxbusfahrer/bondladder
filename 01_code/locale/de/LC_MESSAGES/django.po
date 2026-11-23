@@ -2187,6 +2187,9 @@ msgstr "Ein Beispiel"
 msgid "Master's degree · Sept 2028"
 msgstr "Masterabschluss · Sept 2028"
 
+msgid "€8,000"
+msgstr "€8.000"
+
 msgid "One plan, three building blocks"
 msgstr "Ein Plan, drei Bausteine"
 
@@ -2204,6 +2207,9 @@ msgstr "Bundesanleihen"
 
 msgid "Government bonds held to maturity, with no bank risk on the principal."
 msgstr "Staatsanleihen bis zum Laufzeitende, kalkuliertes Kreditrisiko."
+
+msgid "Target-maturity ETFs"
+msgstr "Laufzeit-ETFs"
 
 msgid "Diversified bond baskets that mature in a set year, from small amounts."
 msgstr "Diversifizierte Anleiheportfolios, die perfekt auf deine Ziele passen, schon ab kleinen Summen."
@@ -2385,8 +2391,185 @@ msgstr "Zinsen für zukünftige Investments: zwei Annahmen"
 msgid "Money invested today uses today's offers. Money invested later (monthly savings, maturities, call money over time) needs an assumption about future rates. You choose it in your investment universe. Neither is a <strong>forecast</strong>."
 msgstr "Heute investiertes Geld verwendet heutige Konditionen. Zukünftig investiertes Geld (monatliche Sparraten, Rückzahlungen oder Tagesgeld) basiert auf Annahmen über die Entwicklung zukünftiger Zinsen. Diese Annahmen stellst du in deinem Anlageuniversum ein. Wir stellen keine <strong>Prognose</strong> über Zinsentwicklungen bereit."
 
+msgid "<strong>Rates stay as today</strong> (default). Each maturity keeps today's yield: call money keeps its rate; a deposit opened later pays today's rate for its term; a Bund or ETF bought later is priced at today's yield moved along the curve, so it ages like today's shorter bonds (roll-down). This is the random-walk benchmark for yields, a tough one to beat at short horizons (Diebold &amp; Li 2006 beat it only at 6–12-month horizons)."
+msgstr "<strong>Zinsen bleiben wie heute</strong> (Standard). Jede Laufzeit behält ihre heutige Rendite: Tagesgeld behält seinen Zins; Festgeld, das später angelegt wird, bringt den heutigen Zins für seine Laufzeit; eine später gekaufte Bundesanleihe oder ein später gekaufter ETF wird zur heutigen Rendite entlang der Kurve bewertet, altert also wie heutige kürzere Anleihen (Roll-down). Das ist der Random-Walk-Vergleichsmaßstab für Renditen, der auf kurze Sicht schwer zu schlagen ist (Diebold &amp; Li 2006 schlagen ihn nur bei Horizonten von 6–12 Monaten)."
+
+msgid "<strong>Rates implied by today's market</strong> (forward rates). A rate fixed at a later date s for t years is the forward rate f(s, s+t), defined by z(s+t)·(s+t) = z(s)·s + f(s, s+t)·t on continuously compounded zero rates z. Under the pure expectations hypothesis forwards equal expected future rates; empirically they also contain a term premium that varies over time (Fama &amp; Bliss 1987; Campbell &amp; Shiller 1991; Cochrane &amp; Piazzesi 2005), so they tend to overstate future rates when the curve rises. With forwards, \"invest for 2 years now\" and \"invest for 1 year, then again for 1 year\" are worth the same before product spreads, fees and tax (no-arbitrage); only a Bund holder can actually lock these rates in, a saver can't."
+msgstr "<strong>Vom heutigen Markt implizierte Zinsen</strong> (Terminzinsen). Ein Zins, der zu einem späteren Zeitpunkt s für t Jahre festgelegt wird, ist der Terminzins f(s, s+t), definiert durch z(s+t)·(s+t) = z(s)·s + f(s, s+t)·t mit stetig verzinsten Nullkuponzinsen z. Nach der reinen Erwartungshypothese entsprechen Terminzinsen den erwarteten künftigen Zinsen; empirisch enthalten sie zusätzlich eine zeitlich schwankende Laufzeitprämie (Fama &amp; Bliss 1987; Campbell &amp; Shiller 1991; Cochrane &amp; Piazzesi 2005) und überschätzen künftige Zinsen daher tendenziell, wenn die Kurve steigt. Mit Terminzinsen sind „jetzt für 2 Jahre anlegen“ und „für 1 Jahr anlegen, dann noch einmal für 1 Jahr“ vor Produktaufschlägen, Gebühren und Steuern gleich viel wert (Arbitragefreiheit); nur wer Bundesanleihen hält, kann diese Zinsen tatsächlich festschreiben, ein Sparer kann das nicht."
+
+msgid "<strong>Every product keeps its spread.</strong> Its rate later = its rate today + [the rate assumed on the curve for its term at that date] − [today's rate on the official curve for that term]:"
+msgstr "<strong>Jedes Produkt behält seinen Aufschlag.</strong> Sein späterer Zins = sein heutiger Zins + [der zu diesem Zeitpunkt auf der Kurve angenommene Zins für seine Laufzeit] − [der heutige Zins auf der offiziellen Kurve für diese Laufzeit]:"
+
+msgid "Fixed deposits: today's rate for the term plus the curve change for that term. This assumes a bank's spread over Bunds stays the same; in reality deposit rates follow market rates only partly (Drechsler, Savov &amp; Schnabl 2017)."
+msgstr "Festgeld: der heutige Zins für die Laufzeit plus die Veränderung der Kurve für diese Laufzeit. Das setzt voraus, dass der Aufschlag einer Bank gegenüber Bundesanleihen gleich bleibt; in Wirklichkeit folgen Einlagenzinsen den Marktzinsen nur teilweise (Drechsler, Savov &amp; Schnabl 2017)."
+
+msgid "Call money, parked payouts and money-market ETFs: today's rate plus the change of the 1-month forward rate over time. These products earn the overnight rate €STR, so their forward path comes from the <strong>€STR swap (OIS) curve</strong>, the market's price for future €STR, rather than from the Bund curve, which also prices Bund-specific effects. We use public indicative quotes as <strong>sample values</strong> (dated in the data section), not licensed market data; without them the Bund curve is used. Under \"rates stay as today\" the floating rates stay where they are. <strong>Top call-money rates are temporary</strong>: an offer's rate holds for its rate guarantee (the promotional period in the data, else 6 months); after that we assume the typical call-money rate, the median of all offers in our data (never more than the offer itself). Payouts parked in an account you already have earn the typical rate from the start. Retail deposit and call-money rates are floored at 0 %%; money-market ETFs are not. Banks pass €STR changes on only partly and with a delay (Drechsler, Savov &amp; Schnabl 2017), which matters more than the choice of curve."
+msgstr "Tagesgeld, geparkte Auszahlungen und Geldmarkt-ETFs: der heutige Zins plus die Veränderung des 1-Monats-Terminzinses im Zeitverlauf. Diese Produkte verdienen den Tagesgeldsatz €STR, daher stammt ihr Terminpfad aus der <strong>€STR-Swapkurve (OIS)</strong>, dem Marktpreis für den künftigen €STR, statt aus der Bundkurve, in die auch Bund-spezifische Effekte einfließen. Wir verwenden öffentliche indikative Kurse als <strong>Beispielwerte</strong> (mit Datum im Datenabschnitt), keine lizenzierten Marktdaten; ohne sie wird die Bundkurve verwendet. Unter „Zinsen bleiben wie heute“ bleiben die variablen Zinsen, wo sie sind. <strong>Top-Tagesgeldzinsen sind befristet</strong>: Der Zins eines Angebots gilt für seine Zinsgarantie (den Aktionszeitraum in den Daten, sonst 6 Monate); danach nehmen wir den typischen Tagesgeldzins an, den Median aller Angebote in unseren Daten (nie mehr als das Angebot selbst). Auszahlungen, die auf einem Konto geparkt werden, das du schon hast, verdienen von Anfang an den typischen Zins. Einlagen- und Tagesgeldzinsen für Privatkunden sind nach unten bei 0 %% begrenzt, Geldmarkt-ETFs nicht. Banken geben €STR-Änderungen nur teilweise und verzögert weiter (Drechsler, Savov &amp; Schnabl 2017); das ist wichtiger als die Wahl der Kurve."
+
+msgid "Bunds (forward mode): the no-arbitrage forward price of today's quote (cost of carry: today's price minus the present value of coupons until the purchase, grown at the curve plus the bond's own spread), converted to a yield at the purchase's settlement date."
+msgstr "Bundesanleihen (Terminmodus): der arbitragefreie Terminpreis des heutigen Kurses (Cost of Carry: heutiger Preis minus Barwert der Kupons bis zum Kauf, aufgezinst mit der Kurve plus dem eigenen Aufschlag der Anleihe), umgerechnet in eine Rendite zum Valutatag des Kaufs."
+
+msgid "Target-maturity ETFs: today's fund yield shifted at the average maturity of its bonds (an approximation for a portfolio)."
+msgstr "Laufzeit-ETFs: die heutige Fondsrendite, verschoben bei der durchschnittlichen Restlaufzeit seiner Anleihen (eine Näherung für ein Portfolio)."
+
+msgid "Planned payments are still funded on a guarantee basis: floating interest counts at 0 %%."
+msgstr "Geplante Zahlungen werden weiterhin auf Garantiebasis finanziert: Variable Zinsen zählen mit 0 %%."
+
+msgid "<strong>The curve.</strong> The official curve is the Bundesbank's yields on listed Federal securities with annual coupons (1–10 years; values derived from the Bundesbank's own term-structure estimate), plus €STR as the overnight rate. We bootstrap zero rates and fit a Nelson-Siegel curve (Nelson &amp; Siegel 1987) with the decay fixed as in Diebold &amp; Li (2006), by least squares with extra weight on €STR. The fit is smooth, so it misses single points by a few basis points (shown next to the curve). You can edit the curve or shift it; your edits change future rates only, while today's offers and today's spreads stay measured against the official curve. €STR is an unsecured interbank rate and Bunds are sovereign: we accept that small difference."
+msgstr "<strong>Die Kurve.</strong> Die offizielle Kurve sind die Renditen börsennotierter Bundeswertpapiere mit jährlichen Kupons der Bundesbank (1–10 Jahre; Werte aus der eigenen Zinsstrukturschätzung der Bundesbank), plus €STR als Tagesgeldsatz. Wir bootstrappen Nullkuponzinsen und passen eine Nelson-Siegel-Kurve an (Nelson &amp; Siegel 1987), mit fest vorgegebenem Abklingparameter wie bei Diebold &amp; Li (2006), per Kleinste-Quadrate-Schätzung mit zusätzlichem Gewicht auf €STR. Die Anpassung ist glatt und verfehlt einzelne Punkte daher um einige Basispunkte (neben der Kurve angezeigt). Du kannst die Kurve bearbeiten oder verschieben; deine Änderungen wirken nur auf künftige Zinsen, die heutigen Angebote und heutigen Aufschläge werden weiter an der offiziellen Kurve gemessen. €STR ist ein unbesicherter Interbankenzins, Bundesanleihen sind Staatsanleihen: Diesen kleinen Unterschied nehmen wir in Kauf."
+
+msgid "For every fixed-rate rung we show the <strong>break-even</strong>: the average call-money rate at which parking would have been just as good. Money invested later is marked \"planned\": its rate is not locked. Payouts that come back 30–90 days before a goal date are parked in a visible call-money rung; coupons and interest paid out during a product's life also earn call-money interest but aren't shown as separate rungs."
+msgstr "Für jede Stufe mit festem Zins zeigen wir den <strong>Break-even</strong>: den durchschnittlichen Tagesgeldzins, bei dem Parken genauso gut gewesen wäre. Geld, das später angelegt wird, ist als „geplant“ markiert: Sein Zins ist nicht festgeschrieben. Auszahlungen, die 30–90 Tage vor einem Zieldatum zurückkommen, werden in einer sichtbaren Tagesgeld-Stufe geparkt; Kupons und Zinsen, die während der Laufzeit eines Produkts ausgezahlt werden, verdienen ebenfalls Tagesgeldzinsen, erscheinen aber nicht als eigene Stufen."
+
+msgid "<strong>Re-investment in the ranking (two-stage valuation).</strong> A product whose payout comes back at least 90 days before the goal date is ranked with that payout re-invested in the best fixed-rate offer (fixed deposit, Bund or target-maturity ETF allowed for the goal) at the rates assumed for the payout date, if that beats call money. Without this, short terms would always look worse than they are, and \"short now, lock in later\" could never win. It is an approximation: one re-investment, a quick valuation, and tax on the extra interest at your position in that year. It is used for the ranking only; the actual re-investment is planned separately when the payout comes back. Planned payments don't use it (a future deposit isn't guaranteed)."
+msgstr "<strong>Wiederanlage im Ranking (zweistufige Bewertung).</strong> Ein Produkt, dessen Auszahlung mindestens 90 Tage vor dem Zieldatum zurückkommt, wird so bewertet, als würde diese Auszahlung im besten Festzinsangebot (Festgeld, Bundesanleihe oder Laufzeit-ETF, sofern für das Ziel erlaubt) zu den für den Auszahlungstag angenommenen Zinsen wieder angelegt, wenn das Tagesgeld schlägt. Ohne das sähen kurze Laufzeiten immer schlechter aus, als sie sind, und „jetzt kurz, später festschreiben“ könnte nie gewinnen. Es ist eine Näherung: eine Wiederanlage, eine schnelle Bewertung und Steuern auf die zusätzlichen Zinsen gemäß deiner Situation in dem Jahr. Sie dient nur dem Ranking; die tatsächliche Wiederanlage wird separat geplant, wenn die Auszahlung zurückkommt. Geplante Zahlungen nutzen sie nicht (eine künftige Anlage ist nicht garantiert)."
+
+msgid "<strong>New accounts are decided for the whole plan.</strong> Deciding goal by goal, the first goal that opens an account would win: a bank or broker that serves the later goals better then fails the new-account hurdle. So we first collect the accounts the plan uses (and the ones the hurdle turned down with a gain), then compare every combination of up to four of them, with only those accounts allowed, by the whole plan's result minus the hurdle per new account. The best combination is used for all goals."
+msgstr "<strong>Über neue Konten wird für den ganzen Plan entschieden.</strong> Bei einer Entscheidung Ziel für Ziel würde das erste Ziel gewinnen, das ein Konto eröffnet: Eine Bank oder ein Broker, der die späteren Ziele besser bedient, scheitert dann an der Hürde für neue Konten. Daher sammeln wir zuerst die Konten, die der Plan nutzt (und die, die von der Hürde trotz Gewinn abgelehnt wurden), und vergleichen dann jede Kombination aus bis zu vier davon, bei der nur diese Konten erlaubt sind, anhand des Ergebnisses des ganzen Plans abzüglich der Hürde je neuem Konto. Die beste Kombination gilt für alle Ziele."
+
+msgid "The method is greedy: it decides tranche by tranche and goal by goal and makes no claim to be optimal; the order of goals can change the result."
+msgstr "Das Verfahren ist gierig (greedy): Es entscheidet Tranche für Tranche und Ziel für Ziel und erhebt keinen Anspruch auf Optimalität; die Reihenfolge der Ziele kann das Ergebnis verändern."
+
+msgid "Interest rate risk: rate scenarios"
+msgstr "Zinsänderungsrisiko: Zinsszenarien"
+
+msgid "On \"Interest rate risk\" you describe a rate path: up to six moves on fixed dates (e.g. +25 bp in six months), drawn in the chart or typed in the table, and, optionally, a change of the whole curve from a date. It is your assumption, not a forecast."
+msgstr "Unter „Zinsänderungsrisiko“ beschreibst du einen Zinspfad: bis zu sechs Änderungen an festen Terminen (z. B. +25 Bp in sechs Monaten), im Diagramm gezeichnet oder in der Tabelle eingetragen, und optional eine Änderung der ganzen Kurve ab einem Datum. Das ist deine Annahme, keine Prognose."
+
+msgid "<strong>On top of your rate assumption.</strong> The moves add to \"rates stay as today\" or to \"rates implied by today's market\". With the forward rates, a move is a surprise against what the market already prices; the page shows how much the market expects by each date (forward 3-month rate minus today's)."
+msgstr "<strong>Zusätzlich zu deiner Zinsannahme.</strong> Die Änderungen kommen zu „Zinsen bleiben wie heute“ oder zu „vom heutigen Markt implizierte Zinsen“ hinzu. Mit Terminzinsen ist eine Änderung eine Überraschung gegenüber dem, was der Markt bereits einpreist; die Seite zeigt, wie viel der Markt bis zu jedem Datum erwartet (3-Monats-Terminzins minus heutiger Zins)."
+
+msgid "<strong>Shapes.</strong> \"ECB-style\" moves the Nelson-Siegel slope factor: the full move at the short end, fading with maturity (about a quarter at 5 years). \"Parallel\" shifts all maturities equally. A curve change sets a change per maturity, linear in between. Moves add up and rates jump on their dates (step function)."
+msgstr "<strong>Formen.</strong> „Wie EZB-Schritt“ verschiebt den Steigungsfaktor der Nelson-Siegel-Kurve: die volle Änderung am kurzen Ende, mit der Laufzeit abnehmend (bei 5 Jahren etwa ein Viertel). „Parallel“ verschiebt alle Laufzeiten gleich. Eine Kurvenänderung legt eine Änderung je Laufzeit fest, linear dazwischen. Änderungen addieren sich, und die Zinsen springen an ihren Terminen (Treppenfunktion)."
+
+msgid "<strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts (Bundesbank MFI interest rate statistics, our backtest data), so fixed deposits use 0.8 by default. For call money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster, but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 %% or above."
+msgstr "<strong>Weitergabe.</strong> Bundesanleihen und ETFs sind Marktpreise und folgen einer Änderung vollständig. Bankzinsen folgen teilweise. Neue 1-Jahres-Einlagen folgten dem €STR bei den Erhöhungen 2022–23 mit etwa 0,72 und bei den Senkungen 2023–25 mit 0,86 (MFI-Zinsstatistik der Bundesbank, unsere Backtest-Daten), daher nutzt Festgeld standardmäßig 0,8. Beim Tagesgeld gab die durchschnittliche Bank nur etwa 0,13 bzw. 0,05 weiter; die besten Angebote, die der Plan nutzt, reagieren schneller, dazu gibt es aber keine Daten. 0,5 ist eine Annahme. Du kannst beide Werte ändern. Zinsen für Privatkunden bleiben bei 0 %% oder darüber."
+
+msgid "<strong>Your current plan in the scenario</strong> keeps its products, brokers, dates and amounts. What you hold or buy today keeps its terms and is held to maturity, so it has no price risk on the goal date (an early sale does: see the risk figures of each rung). Purchases planned for later, re-invested payouts and call money get the scenario's rates. Both worlds are valued with the same method and only the difference is added to the plan's own figures; taxes are recalculated in both."
+msgstr "<strong>Dein aktueller Plan im Szenario</strong> behält seine Produkte, Broker, Termine und Beträge. Was du hältst oder heute kaufst, behält seine Konditionen und wird bis zur Fälligkeit gehalten, hat am Zieldatum also kein Kursrisiko (ein vorzeitiger Verkauf schon: siehe die Risikokennzahlen jeder Stufe). Später geplante Käufe, wieder angelegte Auszahlungen und Tagesgeld bekommen die Zinsen des Szenarios. Beide Welten werden mit derselben Methode bewertet, und nur die Differenz wird zu den eigenen Zahlen des Plans addiert; die Steuern werden in beiden neu berechnet."
+
+msgid "<strong>The plan for the scenario</strong> is the optimizer's result as if the path were certain (perfect foresight). We show it in three worlds (as assumed, your scenario, the opposite moves) and only suggest it if it gains at least your new-account hurdle in your scenario. Applying it makes the investment plan and \"Track goals\" use the scenario until you revert it. Moves whose date has passed no longer count: the new market data already has the actual rates."
+msgstr "<strong>Der Plan für das Szenario</strong> ist das Ergebnis des Optimierers, als wäre der Pfad sicher (vollständige Voraussicht). Wir zeigen ihn in drei Welten (wie angenommen, dein Szenario, die entgegengesetzten Änderungen) und schlagen ihn nur vor, wenn er in deinem Szenario mindestens deine Hürde für neue Konten gewinnt. Wenn du ihn übernimmst, nutzen der Anlageplan und „Ziele verfolgen“ das Szenario, bis du es zurücksetzt. Änderungen, deren Datum vorbei ist, zählen nicht mehr: Die neuen Marktdaten enthalten bereits die tatsächlichen Zinsen."
+
+msgid "<strong>Market expectations.</strong> They are not built into the calculation. The button \"What markets expect (ECB Watch)\" opens <a href=\"https://ecb-watch.eu\" rel=\"noopener\">ecb-watch.eu</a> in a new window, a private project that derives probabilities for the next ECB decisions from €STR futures, so you can compare them with your own moves."
+msgstr "<strong>Markterwartungen.</strong> Sie fließen nicht in die Berechnung ein. Der Knopf „Was die Märkte erwarten (ECB Watch)“ öffnet <a href=\"https://ecb-watch.eu\" rel=\"noopener\">ecb-watch.eu</a> in einem neuen Fenster, ein privates Projekt, das aus €STR-Futures Wahrscheinlichkeiten für die nächsten EZB-Entscheidungen ableitet, damit du sie mit deinen eigenen Änderungen vergleichen kannst."
+
+msgid "<strong>Building blocks.</strong> The page shows, per goal, which products of today's plan drop out, which come in and which change, on a time axis (rungs of the same product are merged into one block)."
+msgstr "<strong>Bausteine.</strong> Die Seite zeigt je Ziel auf einer Zeitachse, welche Produkte des heutigen Plans wegfallen, welche hinzukommen und welche sich ändern (Stufen desselben Produkts werden zu einem Block zusammengefasst)."
+
+msgid "<strong>Limits.</strong> The comparison figure adds surpluses, shortfalls and money not needed for goals on different dates without discounting. The Basiszins for the Vorabpauschale stays at 3.2 %%. The optimizer is greedy, so small differences between the two plans can come from the order of decisions rather than from the rate view."
+msgstr "<strong>Grenzen.</strong> Die Vergleichszahl addiert Überschüsse, Fehlbeträge und nicht für Ziele benötigtes Geld zu verschiedenen Terminen ohne Abzinsung. Der Basiszins für die Vorabpauschale bleibt bei 3,2 %%. Der Optimierer ist gierig (greedy), daher können kleine Unterschiede zwischen den beiden Plänen eher aus der Reihenfolge der Entscheidungen als aus der Zinssicht stammen."
+
+msgid "1. What counts: your money on your date"
+msgstr "1. Was zählt: dein Geld zu deinem Termin"
+
+msgid "For every goal we compute what each eligible product is worth on the goal's earliest date, <strong>after fees and before tax</strong>: interest on the product's real schedule, order fees and bid-ask spreads at your cheapest broker, the dirty price for Bunds, yield to maturity minus running costs for ETFs. Money that matures before your date waits in call money. The highest value wins."
+msgstr "Für jedes Ziel berechnen wir, was jedes zulässige Produkt am frühesten Datum des Ziels wert ist, <strong>nach Gebühren und vor Steuern</strong>: Zinsen nach dem tatsächlichen Zahlungsplan des Produkts, Ordergebühren und Geld-Brief-Spannen beim günstigsten Broker, der Dirty Price (inkl. Stückzinsen) bei Bundesanleihen, Rendite bis zur Fälligkeit minus laufende Kosten bei ETFs. Geld, das vor deinem Termin fällig wird, wartet auf dem Tagesgeld. Der höchste Wert gewinnt."
+
+msgid "Ties go to the better rating, then an account you already have, then automatic tax deduction, then German deposit insurance. When two options are within 0.05 percentage points a year, the one with less tax in your year-by-year allowance situation wins."
+msgstr "Bei Gleichstand entscheidet das bessere Rating, dann ein Konto, das du schon hast, dann der automatische Steuerabzug, dann die deutsche Einlagensicherung. Liegen zwei Optionen weniger als 0,05 Prozentpunkte pro Jahr auseinander, gewinnt die, bei der du gemäß deiner Freibetragssituation Jahr für Jahr weniger Steuern zahlst."
+
+msgid "2. What is eligible"
+msgstr "2. Was zulässig ist"
+
+msgid "<strong>Liquid goals</strong> (cash within a few days): call money and money-market ETFs."
+msgstr "<strong>Liquide Ziele</strong> (Geld innerhalb weniger Tage): Tagesgeld und Geldmarkt-ETFs."
+
+msgid "<strong>Semi-liquid goals</strong>: additionally Bunds and target-maturity ETFs, with their price risk shown."
+msgstr "<strong>Teilweise liquide Ziele</strong>: zusätzlich Bundesanleihen und Laufzeit-ETFs, mit Anzeige ihres Kursrisikos."
+
+msgid "<strong>Locked goals</strong>: additionally fixed deposits (usually can't be ended early)."
+msgstr "<strong>Gebundene Ziele</strong>: zusätzlich Festgeld (meist nicht vorzeitig kündbar)."
+
+msgid "Every product must pay out on or before your earliest date."
+msgstr "Jedes Produkt muss spätestens an deinem frühesten Datum auszahlen."
+
+msgid "Deposits only in countries rated at least A- and only with known statutory deposit insurance, up to €100,000 per bank. In your investment universe you can raise the rating, leave out countries, asset types (except call money) or deposits without automatic tax deduction."
+msgstr "Einlagen nur in Ländern mit einem Rating von mindestens A- und nur mit bekannter gesetzlicher Einlagensicherung, bis €100.000 je Bank. In deinem Anlageuniversum kannst du das Rating anheben und Länder, Anlagearten (außer Tagesgeld) oder Einlagen ohne automatischen Steuerabzug ausschließen."
+
+msgid "Target-maturity ETFs: euro government bonds only (at least 90 %%), a published yield to maturity from the issuer, average rating at least A-, at most 25 %% rated BBB or below, and a listing on a German exchange. Corporate-bond ETFs are excluded (credit risk)."
+msgstr "Laufzeit-ETFs: nur Euro-Staatsanleihen (mindestens 90 %%), eine vom Anbieter veröffentlichte Rendite bis zur Fälligkeit, ein durchschnittliches Rating von mindestens A-, höchstens 25 %% mit BBB oder schlechter bewertet und eine Notierung an einer deutschen Börse. Unternehmensanleihen-ETFs sind ausgeschlossen (Kreditrisiko)."
+
+msgid "Money-market ETFs: euro funds listed in Germany; synthetic (swap-based) funds are allowed and labelled."
+msgstr "Geldmarkt-ETFs: Euro-Fonds mit Notierung in Deutschland; synthetische (swapbasierte) Fonds sind erlaubt und gekennzeichnet."
+
+msgid "A new account is only suggested if it earns at least your hurdle (default €25) more than the best option at accounts you already have. You can also cap the total number of accounts."
+msgstr "Ein neues Konto wird nur vorgeschlagen, wenn es mindestens deine Hürde (Standard €25) mehr bringt als die beste Option bei Konten, die du schon hast. Du kannst auch die Gesamtzahl der Konten begrenzen."
+
+msgid "2b. How money is allocated"
+msgstr "2b. Wie das Geld verteilt wird"
+
+msgid "Money arrives in tranches: starting capital today, monthly savings invested every quarter (and just before a goal date), every planned income on its date, and maturities that come back more than 90 days before a goal."
+msgstr "Geld kommt in Tranchen: das Startkapital heute, die monatliche Sparrate, die jedes Quartal (und kurz vor einem Zieldatum) angelegt wird, jede geplante Einnahme an ihrem Datum und Fälligkeiten, die mehr als 90 Tage vor einem Ziel zurückkommen."
+
+msgid "Each tranche goes to the goal with the <strong>earliest date</strong> first. A lower-priority goal only gets money that higher-priority goals can spare: their remaining need must still be covered by certain future money."
+msgstr "Jede Tranche geht zuerst an das Ziel mit dem <strong>frühesten Datum</strong>. Ein Ziel mit niedrigerer Priorität bekommt nur Geld, das die Ziele mit höherer Priorität entbehren können: Ihr restlicher Bedarf muss weiterhin durch sicheres künftiges Geld gedeckt sein."
+
+msgid "<strong>Planned payments come first and are guaranteed</strong> on a strict basis: floating interest counts at 0 %%, no ETFs, and the money is back at least 5 business days before the payment."
+msgstr "<strong>Geplante Zahlungen kommen zuerst und sind garantiert</strong>, nach strengen Regeln: Variable Zinsen zählen mit 0 %%, keine ETFs, und das Geld ist mindestens 5 Bankarbeitstage vor der Zahlung zurück."
+
+msgid "Income you mark as uncertain never funds essential goals or planned payments."
+msgstr "Einnahmen, die du als unsicher markierst, finanzieren nie wichtige Ziele oder geplante Zahlungen."
+
+msgid "Goals are sized after tax; the extra monthly saving needed is found by re-running the whole plan."
+msgstr "Ziele werden nach Steuern bemessen; die zusätzlich nötige monatliche Sparrate wird durch erneutes Berechnen des ganzen Plans ermittelt."
+
+msgid "3. What we deliberately don't count"
+msgstr "3. Was wir bewusst nicht einrechnen"
+
+msgid "Promotional rates for new customers: shown, but valued at the base rate."
+msgstr "Aktionszinsen für Neukunden: angezeigt, aber mit dem Basiszins bewertet."
+
+msgid "Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds would lose if sold early after rates rose by 1 or 2 pp."
+msgstr "Zinsänderungen: siehe den Basisfall oben. Wir zeigen, was ein um 1 Prozentpunkt niedrigerer Tagesgeldzins kosten würde und was Anleihen bei einem vorzeitigen Verkauf verlieren würden, nachdem die Zinsen um 1 oder 2 Prozentpunkte gestiegen sind."
+
+msgid "Broker conditions (fees, interest on cash) partly come from comparison sites and partly are sample values; they are labelled and not yet verified."
+msgstr "Broker-Konditionen (Gebühren, Zinsen auf Guthaben) stammen teils von Vergleichsseiten und sind teils Beispielwerte; sie sind gekennzeichnet und noch nicht geprüft."
+
+msgid "4. Taxes"
+msgstr "4. Steuern"
+
+msgid "Interest, coupons, ETF advance lump sums (Vorabpauschale, 2026 Basiszins 3.20 %%) and gains are assigned to calendar years. Your saver's allowance (€1,000, or €2,000 for joint assessment) is applied per year; the rest is taxed at 26.375 %% (with church tax about 28 %%), 0 %% with an NV certificate, or your personal rate. Bund accrued interest paid on purchase counts as negative income. Banks without automatic tax deduction are labelled: their interest goes into your tax return."
+msgstr "Zinsen, Kupons, Vorabpauschalen von ETFs (Basiszins 2026: 3,20 %%) und Gewinne werden Kalenderjahren zugeordnet. Dein Sparerpauschbetrag (€1.000, bei Zusammenveranlagung €2.000) wird pro Jahr angewendet; der Rest wird mit 26,375 %% besteuert (mit Kirchensteuer etwa 28 %%), mit NV-Bescheinigung mit 0 %% oder mit deinem persönlichen Steuersatz. Beim Kauf gezahlte Stückzinsen von Bundesanleihen zählen als negative Einnahmen. Banken ohne automatischen Steuerabzug sind gekennzeichnet: Ihre Zinsen gehören in deine Steuererklärung."
+
+msgid "5. Ads and affiliate links never change the ranking"
+msgstr "5. Werbung und Affiliate-Links ändern das Ranking nie"
+
+msgid "The optimizer only reads our curated product snapshot. Sponsored offers from banks appear in labelled ad slots (\"Anzeige · Sponsored\") and never enter the calculation. Some links to providers are affiliate links: we may earn a commission. They are attached after the ladder is calculated, and automated tests check that changing them never changes a ladder."
+msgstr "Der Optimierer liest nur unseren kuratierten Produkt-Snapshot. Gesponserte Angebote von Banken erscheinen in gekennzeichneten Werbeplätzen („Anzeige · Sponsored“) und fließen nie in die Berechnung ein. Manche Links zu Anbietern sind Affiliate-Links: Wir erhalten möglicherweise eine Provision. Sie werden erst nach der Berechnung der Zinstreppe hinzugefügt, und automatisierte Tests prüfen, dass ihre Änderung nie eine Zinstreppe verändert."
+
+msgid "6. Backtest %(period)s"
+msgstr "6. Backtest %(period)s"
+
+msgid "descriptive"
+msgstr "beschreibend"
+
+msgid "<strong>Descriptive only:</strong> overlapping windows, MFI averages, one rate cycle. It does not test the kill criterion statistically; a redesign (independent windows, investable legs, longer history) is planned."
+msgstr "<strong>Nur beschreibend:</strong> überlappende Zeitfenster, MFI-Durchschnitte, ein Zinszyklus. Das Abbruchkriterium wird damit nicht statistisch getestet; eine Überarbeitung (unabhängige Zeitfenster, investierbare Vergleichsanlagen, längere Historie) ist geplant."
+
 msgid "Data"
 msgstr "Daten"
+
+msgid "Product snapshot as of <strong>%(d)s</strong> (%(n)s products, demo subset)."
+msgstr "Produkt-Snapshot vom <strong>%(d)s</strong> (%(n)s Produkte, Demo-Auswahl)."
+
+msgid "Product snapshot as of <strong>%(d)s</strong> (%(n)s products)."
+msgstr "Produkt-Snapshot vom <strong>%(d)s</strong> (%(n)s Produkte)."
+
+msgid "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, not yet verified against price lists. Sample data for a university project, not for investment decisions."
+msgstr "Einlagen und Tagesgeld: Vergleichsseiten von Finanzfluss (Daten von Biallo), einmaliger Snapshot. Bundesanleihen und Zinsstrukturkurve: Deutsche Bundesbank und Finanzagentur. €STR: EZB. €STR-Swapkurve: indikative Mittelkurse von bluegamma.io vom 11. Nov. 2026 (Beispielwerte). ETF-Renditen: Factsheets und Produktseiten der Anbieter (Amundi, iShares). Brokergebühren: Vergleichsseiten, noch nicht mit Preisverzeichnissen abgeglichen. Beispieldaten für ein Universitätsprojekt, nicht für Anlageentscheidungen."
+
+msgid "ETF eligibility (%(n)s funds)"
+msgstr "ETF-Zulässigkeit (%(n)s Fonds)"
+
+msgid "Fund"
+msgstr "Fonds"
+
+msgid "YTM"
+msgstr "Rendite"
+
+msgid "Eligible"
+msgstr "Zulässig"
 
 msgid "yes"
 msgstr "ja"
@@ -2400,20 +2583,59 @@ msgstr "Zurück zu meiner Investmentstrategie"
 msgid "Back"
 msgstr "Zurück"
 
+msgid "Each start month locks a fixed rate for 12 or 24 months and compares it with a floating rate over the same months. Numbers are percentage points per year (gross); \"taxed\" assumes the interest is above your allowance."
+msgstr "Jeder Startmonat schreibt einen festen Zins für 12 oder 24 Monate fest und vergleicht ihn mit einem variablen Zins über dieselben Monate. Die Werte sind Prozentpunkte pro Jahr (brutto); „versteuert“ nimmt an, dass die Zinsen über deinem Freibetrag liegen."
+
+msgid "%(horizon)s-month horizon"
+msgstr "%(horizon)s-Monats-Horizont"
+
+msgid "(start months %(starts)s)"
+msgstr "(Startmonate %(starts)s)"
+
+msgid "Fixed vs floating"
+msgstr "Fest gegen variabel"
+
 msgid "Average"
 msgstr "Durchschnitt"
 
 msgid "Range"
 msgstr "Spanne"
 
+msgid "&gt; %(pp)s pp"
+msgstr "&gt; %(pp)s Pp"
+
 msgid "&gt; %(pp)s pp taxed"
 msgstr "&gt; %(pp)s pp versteuert"
+
+msgid "Bank deposit vs passive saver"
+msgstr "Bankeinlage gegen passiven Sparer"
+
+msgid "(average overnight rate, incl. current accounts)"
+msgstr "(durchschnittlicher Tagesgeldzins, inkl. Girokonten)"
+
+msgid "Bank deposit vs rate-tracking call money"
+msgstr "Bankeinlage gegen zinsfolgendes Tagesgeld"
+
+msgid "Bund vs rate-tracking call money"
+msgstr "Bundesanleihe gegen zinsfolgendes Tagesgeld"
+
+msgid "Bank deposit, by start period"
+msgstr "Bankeinlage nach Startzeitraum"
+
+msgid "vs passive saver"
+msgstr "gegen passiven Sparer"
+
+msgid "vs €STR"
+msgstr "gegen €STR"
 
 msgid "View offer →"
 msgstr "Angebot anzeigen"
 
 msgid "%(n)s months"
 msgstr "%(n)s Monate"
+
+msgid "Data: German MFI interest-rate statistics for households (new business; ECB/Deutsche Bundesbank), €STR (ECB), Bund zero-coupon yields (Bundesbank), %(period)s. MFI rates are averages over all banks, so they sit below the best offers that the optimizer looks for, which makes this conservative for the deposit leg. €STR stands in for a call-money account that passes on ECB rates in full. Retail accounts did not go negative in 2020–2021, so the deposit's lead over €STR in that period is overstated. Promo-rate hopping can't be backtested: there is no history of promotional rates."
+msgstr "Daten: MFI-Zinsstatistik für private Haushalte in Deutschland (Neugeschäft; EZB/Deutsche Bundesbank), €STR (EZB), Nullkuponrenditen von Bundesanleihen (Bundesbank), %(period)s. MFI-Zinsen sind Durchschnitte über alle Banken und liegen daher unter den besten Angeboten, die der Optimierer sucht; für die Einlagenseite ist das also konservativ. €STR steht für ein Tagesgeldkonto, das EZB-Zinsen vollständig weitergibt. Privatkonten wurden 2020–2021 nicht negativ, daher ist der Vorsprung der Einlage gegenüber €STR in diesem Zeitraum überzeichnet. Zinshopping mit Aktionszinsen lässt sich nicht backtesten: Es gibt keine Historie von Aktionszinsen."
 
 msgid "Fixed deposit (Festgeld)"
 msgstr "Festgeld"
@@ -2426,6 +2648,15 @@ msgstr "Bundesanleihe"
 
 msgid "Target-maturity bond ETF"
 msgstr "Target-Maturity Anleihe ETF"
+
+msgid "Zero rates (start 2020–2021)"
+msgstr "Nullzinsen (Start 2020–2021)"
+
+msgid "Rate hikes (start Jan 2022 – Sep 2023)"
+msgstr "Zinserhöhungen (Start Jan 2022 – Sep 2023)"
+
+msgid "Peak and cuts (start Oct 2023 onwards)"
+msgstr "Hoch und Senkungen (Start ab Okt 2023)"
 
 msgid "at maturity"
 msgstr "Laufzeitende"
@@ -2461,7 +2692,7 @@ msgid "today's quote"
 msgstr "Heutige Konditionen"
 
 msgid "Provider"
-msgstr "Provider"
+msgstr "Anbieter"
 
 msgid "Interest rate"
 msgstr "Zinssatz"
@@ -2469,11 +2700,17 @@ msgstr "Zinssatz"
 msgid "Term & maturity"
 msgstr "Laufzeit"
 
+msgid "via %(provider)s"
+msgstr "über %(provider)s"
+
 msgid "variable, follows €STR"
 msgstr "variabel, folgt €STR"
 
 msgid "variable"
 msgstr "variabel"
+
+msgid "%(rate)s %% p.a."
+msgstr "%(rate)s %% p. a."
 
 msgid "no fixed term"
 msgstr "keine feste Laufzeit"
@@ -2489,6 +2726,9 @@ msgstr "Läuft aus am %(date)s"
 
 msgid "%(basis)s; before %(ter)s %% TER"
 msgstr "%(basis)s; bevor %(ter)s %% TER"
+
+msgid "Yield to maturity"
+msgstr "Rendite bis zur Fälligkeit"
 
 msgid "in %(n)s months"
 msgstr "in %(n)s Monaten"
@@ -2583,6 +2823,12 @@ msgstr "%(payout)s, thesauriert"
 msgid "%(payout)s, paid out"
 msgstr "%(payout)s, ausgezahlt"
 
+msgid "Minimum / maximum"
+msgstr "Minimum / Maximum"
+
+msgid "%(min)s / %(max)s"
+msgstr "%(min)s / %(max)s"
+
 msgid "none"
 msgstr "nichts"
 
@@ -2605,7 +2851,7 @@ msgid "Rate assumption"
 msgstr "Zinsannahme"
 
 msgid "Coupon"
-msgstr "Coupon"
+msgstr "Kupon"
 
 msgid "%(rate)s %% yearly"
 msgstr "%(rate)s %% jährlich"
@@ -2655,6 +2901,9 @@ msgstr "Modell"
 msgid "Return basis"
 msgstr "Ertragsbasis"
 
+msgid "€STR − TER (indicative)"
+msgstr "€STR − TER (indikativ)"
+
 msgid "Replication"
 msgstr "Replikation"
 
@@ -2678,6 +2927,9 @@ msgstr "Zins während der Laufzeit"
 
 msgid "%(rate)s %% p.a. after fees"
 msgstr "%(rate)s %% p.a. nach Kosten"
+
+msgid "Break-even"
+msgstr "Break-even"
 
 msgid "Call money would have to average at least %(rate)s %% p.a. until %(date)s to beat this"
 msgstr "Tagesgeld müsste durchschn. mind. mit %(rate)s %% p.a. bis %(date)s verzinst werden, um ertragreicher zu sein"
@@ -2717,6 +2969,12 @@ msgstr "Girokonto"
 
 msgid "Deposit insurance as when you bought it"
 msgstr "Einlagensicherung wie zum Zeitpunkt des Kaufs"
+
+msgid "%(issuer)s – %(name)s via %(broker)s"
+msgstr "%(issuer)s – %(name)s über %(broker)s"
+
+msgid "%(issuer)s – %(name)s"
+msgstr "%(issuer)s – %(name)s"
 
 msgid "Highest value after fees and tax on %(date)s among %(n)s options in our data: €%(value)s from €%(amount)s (€%(after_tax)s after tax)."
 msgstr "Höchster Wert nach Gebühren und Steuern am %(date)s unter %(n)s Optionen in unseren Daten: €%(value)s von €%(amount)s (€%(after_tax)s nach Steuern)."
@@ -2844,6 +3102,9 @@ msgstr "Auszahlung von %(label)s"
 msgid "Payout of an earlier investment"
 msgstr "Auszahlung einer früheren Investition"
 
+msgid "%(payment)s (%(goal)s)"
+msgstr "%(payment)s (%(goal)s)"
+
 msgid "From %(label)s"
 msgstr "Von %(label)s"
 
@@ -2904,8 +3165,26 @@ msgstr "Produkte %(a)s → %(b)s"
 msgid "Fixed deposit %(months)s m · %(account)s"
 msgstr "Festgeld %(months)s m · %(account)s"
 
+msgid "Bund %(month)s"
+msgstr "Bundesanleihe %(month)s"
+
+msgid "ETF %(year)s · %(issuer)s"
+msgstr "ETF %(year)s · %(issuer)s"
+
+msgid "Money-market ETF · %(provider)s"
+msgstr "Geldmarkt-ETF · %(provider)s"
+
 msgid "Call money · %(provider)s"
 msgstr "Tagesgeld · %(provider)s"
+
+msgid "Overnight (%(name)s)"
+msgstr "Tagesgeld (%(name)s)"
+
+msgid "%(n)s year"
+msgstr "%(n)s Jahr"
+
+msgid "%(n)s years"
+msgstr "%(n)s Jahre"
 
 msgid "%(rate)s %% until %(date)s, then the typical call-money rate (%(market)s %% today) moving with €STR"
 msgstr "%(rate)s %% bis %(date)s, danach der typische Tagesgeldsatz (%(market)s %% heute), an den €STR angepasst"
