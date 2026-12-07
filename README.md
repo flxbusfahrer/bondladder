@@ -80,8 +80,8 @@ Optimizer:
   free money, the cash-flow calendar and the current-account ledger. The "Tax over the plan" box opens the tax panel.
 - Planned payments are guaranteed on a strict basis (floating interest at 0 %).
 - **Settings & taxes** (`/strategy/settings/`): minimum rung (€250), new-account hurdle (€25), max. accounts, your
-  brokers (any number) and your tax profile. Every broker offers every Bund and ETF and pays interest on cash; some
-  broker conditions are **sample values** (flagged, to be verified).
+  brokers (any number) and your tax profile. Every broker offers every Bund and ETF and pays interest on cash. Broker
+  conditions were checked against the price lists on 7 Dec 2026.
 - **Planned payments** can be marked "uncertain" (e.g. a bonus that isn't promised). Uncertain income never funds
   essential goals or planned payments.
 - **How we rank** (`/strategy/how-we-rank/`, public): rate assumptions and the yield curve, ranking rules, eligibility,

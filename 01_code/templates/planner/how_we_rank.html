@@ -92,7 +92,7 @@
     <ul>
       <li>{% translate "Moving on to the next bonus offer when one ends (rate hopping): the plan assumes you stay at the base rate." %}</li>
       <li>{% translate "Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds would lose if sold early after rates rose by 1 or 2 pp." %}</li>
-      <li>{% translate "Broker conditions (fees, interest on cash) partly come from comparison sites and partly are sample values; they are labelled and not yet verified." %}</li>
+      <li>{% translate "Changes to broker conditions (fees, interest on cash) after our last check against the price lists on 7 Dec 2026." %}</li>
     </ul>
   </details>
 
@@ -130,7 +130,7 @@
     <summary><span class="fold-title">{% translate "Data" %}</span></summary>
     {% if snapshot %}<p>{% if snapshot.kind == "demo" %}{% blocktranslate with d=snapshot.as_of|date:"d M Y" n=snapshot.row_count %}Product snapshot as of <strong>{{ d }}</strong> ({{ n }} products, demo subset).{% endblocktranslate %}{% else %}{% blocktranslate with d=snapshot.as_of|date:"d M Y" n=snapshot.row_count %}Product snapshot as of <strong>{{ d }}</strong> ({{ n }} products).{% endblocktranslate %}{% endif %}
       €STR {{ snapshot.estr }} % ({{ snapshot.estr_date|date:"d M Y" }}).</p>{% endif %}
-    <p class="muted">{% translate "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, not yet verified against price lists. Sample data for a university project, not for investment decisions." %}</p>
+    <p class="muted">{% translate "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, checked against the price lists on 7 Dec 2026. Sample data for a university project, not for investment decisions." %}</p>
     {% if etfs %}
     <details><summary>{% blocktranslate with n=etfs|length %}ETF eligibility ({{ n }} funds){% endblocktranslate %}</summary>
       <div class="tbl flat"><table>

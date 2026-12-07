@@ -52,7 +52,14 @@ RATING_NOTCHES = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BB
 # Texts are lazy (core.texts.T): the result is cached for every language and translated when a page shows it.
 TYPE_LABELS = {CALL_MONEY: T("Call money"), FIXED_DEPOSIT: T("Fixed deposit"), BUND: T("Bund"),
                TM_ETF: T("Target-maturity ETF"), MM_ETF: T("Money-market ETF"), None: CURRENT_ACCOUNT_LABEL}
-KNOWN_NOTES = {CASH_NAME: T("Interest on cash"), HELD_INSURANCE_NOTE: T("Deposit insurance as when you bought it")}
+KNOWN_NOTES = {
+    CASH_NAME: T("Interest on cash"), HELD_INSURANCE_NOTE: T("Deposit insurance as when you bought it"),
+    # Deposit insurance of broker cash as written in brokers.csv (shown in the reader's language).
+    "statutory DE via partner banks": T("Statutory deposit insurance (Germany) via partner banks"),
+    "statutory DE via the partner bank": T("Statutory deposit insurance (Germany) via the partner bank"),
+    "statutory DE (ING-DiBa)": T("Statutory deposit insurance (Germany, ING-DiBa)"),
+    "statutory DE (Commerzbank)": T("Statutory deposit insurance (Germany, Commerzbank)"),
+}
 
 
 def quote_name(q):
@@ -156,7 +163,9 @@ class BrokerQuote:
             id=f"cash-{self.name}", type=CALL_MONEY, name=CASH_NAME, issuer=self.name, platform="Broker",
             country="DE", rating="AAA", insured=True, insurance_limit=100000.0, yield_pa=self.cash_rate,
             payouts_per_year=self.cash_payouts, accumulating=True, max_amount=self.cash_cap,
-            tax_auto="yes" if self.cash_tax_auto else "no", sample="cash_rate_pct" in self.sample_fields,
+            # A verified broker wins over leftover sample flags (ticking "verified" in the panel must clear the badge).
+            tax_auto="yes" if self.cash_tax_auto else "no",
+            sample=not self.verified and "cash_rate_pct" in self.sample_fields,
             insurance_note=self.cash_insurance,
         )
 
@@ -1564,8 +1573,6 @@ def build_ladder(goals, budget, cashflows, market, prefs, profile, today, holdin
 
     ledger, ledger_ok = _ledger(plans, budget, cashflows, report, planner.events, today)
     warnings = []
-    if (today - market.as_of).days > 7:
-        warnings.append(T("Rates are from %(date)s, more than 7 days old.", date=f"{market.as_of:%d %b %Y}"))
     if not ledger_ok:
         warnings.append(T("Your current account would go below zero at some point; see the cash-flow ledger."))
     for p in reserve_plans:

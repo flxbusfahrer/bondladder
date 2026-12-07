@@ -2523,8 +2523,8 @@ msgstr "Wechsel zum nächsten Aktionsangebot, wenn eines endet (Zinshopping): De
 msgid "Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds would lose if sold early after rates rose by 1 or 2 pp."
 msgstr "Zinsänderungen: siehe den Basisfall oben. Wir zeigen, was ein um 1 Prozentpunkt niedrigerer Tagesgeldzins kosten würde und was Anleihen bei einem vorzeitigen Verkauf verlieren würden, nachdem die Zinsen um 1 oder 2 Prozentpunkte gestiegen sind."
 
-msgid "Broker conditions (fees, interest on cash) partly come from comparison sites and partly are sample values; they are labelled and not yet verified."
-msgstr "Broker-Konditionen (Gebühren, Zinsen auf Guthaben) stammen teils von Vergleichsseiten und sind teils Beispielwerte; sie sind gekennzeichnet und noch nicht geprüft."
+msgid "Changes to broker conditions (fees, interest on cash) after our last check against the price lists on 7 Dec 2026."
+msgstr "Änderungen der Broker-Konditionen (Gebühren, Zinsen auf Guthaben) nach unserer letzten Prüfung anhand der Preisverzeichnisse am 7. Dez. 2026."
 
 msgid "4. Taxes"
 msgstr "4. Steuern"
@@ -2556,8 +2556,8 @@ msgstr "Produkt-Snapshot vom <strong>%(d)s</strong> (%(n)s Produkte, Demo-Auswah
 msgid "Product snapshot as of <strong>%(d)s</strong> (%(n)s products)."
 msgstr "Produkt-Snapshot vom <strong>%(d)s</strong> (%(n)s Produkte)."
 
-msgid "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, not yet verified against price lists. Sample data for a university project, not for investment decisions."
-msgstr "Einlagen und Tagesgeld: Vergleichsseiten von Finanzfluss (Daten von Biallo), einmaliger Snapshot. Bundesanleihen und Zinsstrukturkurve: Deutsche Bundesbank und Finanzagentur. €STR: EZB. €STR-Swapkurve: indikative Mittelkurse von bluegamma.io vom 11. Nov. 2026 (Beispielwerte). ETF-Renditen: Factsheets und Produktseiten der Anbieter (Amundi, iShares). Brokergebühren: Vergleichsseiten, noch nicht mit Preisverzeichnissen abgeglichen. Beispieldaten für ein Universitätsprojekt, nicht für Anlageentscheidungen."
+msgid "Deposits and call money: Finanzfluss comparison pages (data by Biallo), one-off snapshot. Bunds and yield curve: Deutsche Bundesbank and Finanzagentur. €STR: ECB. €STR swap curve: indicative mids from bluegamma.io as of 11 Nov 2026 (sample values). ETF yields: issuer factsheets and product pages (Amundi, iShares). Broker fees: comparison sites, checked against the price lists on 7 Dec 2026. Sample data for a university project, not for investment decisions."
+msgstr "Einlagen und Tagesgeld: Vergleichsseiten von Finanzfluss (Daten von Biallo), einmaliger Snapshot. Bundesanleihen und Zinsstrukturkurve: Deutsche Bundesbank und Finanzagentur. €STR: EZB. €STR-Swapkurve: indikative Mittelkurse von bluegamma.io vom 11. Nov. 2026 (Beispielwerte). ETF-Renditen: Factsheets und Produktseiten der Anbieter (Amundi, iShares). Brokergebühren: Vergleichsseiten, am 7. Dez. 2026 mit den Preisverzeichnissen abgeglichen. Beispieldaten für ein Universitätsprojekt, nicht für Anlageentscheidungen."
 
 msgid "ETF eligibility (%(n)s funds)"
 msgstr "ETF-Zulässigkeit (%(n)s Fonds)"
@@ -3521,3 +3521,15 @@ msgstr "Aktionszins %(rate)s %% bis %(date)s eingerechnet"
 
 msgid "Bonus rate %(rate)s %% not included (account you already have, or the bonus has ended)"
 msgstr "Aktionszins %(rate)s %% nicht eingerechnet (Konto hast du schon, oder die Aktion ist vorbei)"
+
+msgid "Statutory deposit insurance (Germany) via partner banks"
+msgstr "Gesetzliche Einlagensicherung (Deutschland) über Partnerbanken"
+
+msgid "Statutory deposit insurance (Germany) via the partner bank"
+msgstr "Gesetzliche Einlagensicherung (Deutschland) über die Partnerbank"
+
+msgid "Statutory deposit insurance (Germany, ING-DiBa)"
+msgstr "Gesetzliche Einlagensicherung (Deutschland, ING-DiBa)"
+
+msgid "Statutory deposit insurance (Germany, Commerzbank)"
+msgstr "Gesetzliche Einlagensicherung (Deutschland, Commerzbank)"

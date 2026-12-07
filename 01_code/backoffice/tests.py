@@ -15,6 +15,10 @@ from products import loader
 from products.models import Broker, Product, Snapshot, UserBroker
 
 SNAPSHOT = loader.latest_dir()
+# The temporary copy gets a fixed name before the refresh test's day (2026-11-22). Using the committed folder's own
+# name broke the refresh test once a newer snapshot was committed (03_input/products/2026-12-07): the "new" folder
+# of the refresh was then older than the copy (same issue as products/tests/test_refresh.py).
+OLD_NAME = "2026-10-28"
 DEMO_FILES = ("demo_fixed_deposits.csv", "demo_call_money.csv", "bunds.csv", "etfs.csv", "brokers.csv",
               "estr_ecb.csv", "yield_curve_bundesbank.csv")
 
@@ -24,7 +28,7 @@ class PanelTestCase(TestCase):
 
     def setUp(self):
         self.base = Path(tempfile.mkdtemp())
-        self.folder = self.base / SNAPSHOT.name
+        self.folder = self.base / OLD_NAME
         self.folder.mkdir()
         for name in DEMO_FILES:
             shutil.copy(SNAPSHOT / name, self.folder / name)
@@ -331,5 +335,5 @@ class RefreshButtonTests(PanelTestCase):
         with fx.offline(limit=10), self.today():
             response = self.client.post(reverse("backoffice:data_fetch"), follow=True)
         self.assertContains(response, "Update failed")
-        self.assertEqual(sorted(p.name for p in self.base.iterdir()), [SNAPSHOT.name])
+        self.assertEqual(sorted(p.name for p in self.base.iterdir()), [OLD_NAME])
         self.assertEqual(loader.active_snapshot().pk, self.snapshot.pk)

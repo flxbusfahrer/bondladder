@@ -1,6 +1,7 @@
 import ast
 import csv
 import math
+from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -686,6 +687,18 @@ class CallMoneyBonusTests(TestCase):
         rung = next(r for r in held.goals[0].rungs if r.quote and r.quote.id == "tr")
         self.assertIsNone(rung.option.valuation.bonus_until)
         self.assertTrue(any("not included" in str(b[1]) for b in rung.badges))
+
+
+class WarningTests(TestCase):
+    def test_verified_broker_cash_is_not_flagged_as_sample(self):
+        flagged = BrokerQuote("B", cash_rate=2.0, sample_fields=("cash_rate_pct",))
+        self.assertTrue(flagged.cash_quote().sample)
+        self.assertFalse(replace(flagged, verified=True).cash_quote().sample)
+
+    def test_no_warning_for_rates_older_than_a_week(self):
+        ladder = build_ladder([goal()], engine.Budget(D(0), D(10000)), [], market(*ALL), Preferences(),
+                              tax.TaxProfile(), TODAY + timedelta(days=30))
+        self.assertFalse([w for w in ladder.warnings if "days old" in str(w)])
 
 
 class AccountSetTests(TestCase):

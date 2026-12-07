@@ -1,0 +1,18 @@
+{
+  "folder": "2026-12-07",
+  "copied_from": "2026-11-22",
+  "refreshed_at": "2026-12-07 18:06",
+  "bunds": {
+    "as_of": "2026-12-07",
+    "count": 77,
+    "file": "https://www.bundesbank.de/resource/blob/972720/6ce0506884e6f77b80a0d0a1b8461e68/472B63F073F071307366337C94F8C870/2026-12-excel-data.xlsx"
+  },
+  "curve": {
+    "date": "2026-12-07",
+    "points": 10
+  },
+  "estr": {
+    "date": "2026-12-04",
+    "value": "2.445"
+  }
+}
