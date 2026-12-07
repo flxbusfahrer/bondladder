@@ -626,6 +626,68 @@ class CallMoneyGuaranteeTests(TestCase):
             self.assertEqual(first.quote.id, "fd36", mode)
 
 
+class CallMoneyBonusTests(TestCase):
+    """Bonus rates count until they end (date in the data, else months from today), then the base rate."""
+    DATED = Quote("tr", CALL_MONEY, "Verrechnungskonto", "Promo Broker", country="DE", rating="AAA", insured=True,
+                  yield_pa=2.5, payouts_per_year=1, tax_auto="yes", promo_yield_pa=5.0, promo_until=date(2027, 2, 1),
+                  target_customer="new")
+    MONTHS = Quote("ing", CALL_MONEY, "Extra-Konto", "Promo Bank", country="DE", rating="AAA", insured=True,
+                   yield_pa=0.75, payouts_per_year=1, tax_auto="yes", promo_yield_pa=3.75, promo_months=4,
+                   target_customer="new")
+
+    def ctx(self, market=2.6):
+        return val.Context(TODAY, val.Cash(0.0, "x", True), val.Curve(()), 2.4, call_money_market=market)
+
+    @staticmethod
+    def grow(rate, start, end):
+        return (1 + rate / 100) ** ((end - start).days / 365)
+
+    def test_dated_bonus_then_base_rate(self):
+        end, bonus_end = date(2028, 10, 28), date(2027, 2, 1)
+        v = val.call_money(self.DATED, 10000, TODAY, end, self.ctx(), "s")
+        expected = 10000 * self.grow(5.0, TODAY, bonus_end) * self.grow(2.5, bonus_end, end)
+        self.assertAlmostEqual(v.end_value, expected, places=2)
+        self.assertEqual(v.bonus_until, bonus_end)
+        self.assertIn("Bonus rate 5.00 % until 01 Feb 2027, then the base rate 2.50 %", v.notes[0])
+
+    def test_after_the_bonus_never_more_than_the_typical_rate(self):
+        end, bonus_end = date(2028, 10, 28), date(2027, 2, 1)
+        v = val.call_money(self.DATED, 10000, TODAY, end, self.ctx(market=1.8), "s")
+        expected = 10000 * self.grow(5.0, TODAY, bonus_end) * self.grow(1.8, bonus_end, end)
+        self.assertAlmostEqual(v.end_value, expected, places=2)
+        self.assertIn("typical call-money rate", v.notes[0])
+
+    def test_bonus_months_count_from_today_not_from_a_later_start(self):
+        start, end = date(2026, 12, 28), date(2027, 12, 28)
+        bonus_end = val.add_months(TODAY, 4)
+        v = val.call_money(self.MONTHS, 10000, start, end, self.ctx(), "s")
+        expected = 10000 * self.grow(3.75, start, bonus_end) * self.grow(0.75, bonus_end, end)
+        self.assertAlmostEqual(v.end_value, expected, places=2)
+        self.assertEqual(v.bonus_until, bonus_end)
+
+    def test_no_bonus_after_it_ended_or_at_an_existing_account(self):
+        end = date(2028, 10, 28)
+        late = val.call_money(self.DATED, 10000, date(2027, 3, 1), end, self.ctx(), "s")
+        self.assertIsNone(late.bonus_until)
+        self.assertAlmostEqual(late.end_value, 10000 * self.grow(2.5, date(2027, 3, 1), end), places=2)
+        for kw in (dict(bonus=False), dict(guarantee_months=0)):
+            v = val.call_money(self.DATED, 10000, TODAY, end, self.ctx(), "s", **kw)
+            self.assertIsNone(v.bonus_until, kw)
+            self.assertAlmostEqual(v.end_value, 10000 * self.grow(2.5, TODAY, end), places=2)
+
+    def test_new_customer_bonus_skipped_when_the_user_has_the_account(self):
+        m = market(self.DATED, brokers=())
+        g = [goal(amount=5000, earliest=date(2027, 6, 1), liquidity=LIQUID)]
+        new = run(g, m, Preferences(hurdle=0), capital=5000)
+        held = run(g, m, Preferences(hurdle=0, my_brokers=("Promo Broker",)), capital=5000)
+        rung = next(r for r in new.goals[0].rungs if r.quote and r.quote.id == "tr")
+        self.assertEqual(rung.option.valuation.bonus_until, date(2027, 2, 1))
+        self.assertTrue(any("Bonus rate 5.00 % until 01 Feb 2027 included" in str(b[1]) for b in rung.badges))
+        rung = next(r for r in held.goals[0].rungs if r.quote and r.quote.id == "tr")
+        self.assertIsNone(rung.option.valuation.bonus_until)
+        self.assertTrue(any("not included" in str(b[1]) for b in rung.badges))
+
+
 class AccountSetTests(TestCase):
     """New accounts are decided for the whole plan, not by whichever goal is decided first."""
 

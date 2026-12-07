@@ -2,6 +2,7 @@ import csv
 import json
 import shutil
 import tempfile
+from datetime import date
 from pathlib import Path
 from unittest import skipUnless
 
@@ -104,6 +105,18 @@ class LoaderTests(TestCase):
         again, created = loader.load(self.base)
         self.assertFalse(created)
         self.assertEqual(again.pk, snapshot.pk)
+
+    def test_bonus_end_date_is_loaded(self):
+        path = self.folder / "demo_call_money.csv"
+        rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        rows[0].update(promo_yield_pa="5", promo_months="", promo_until="2027-02-01")
+        with path.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+        snapshot, _ = loader.load(self.base)
+        product = snapshot.products.get(product_id=rows[0]["product_id"])
+        self.assertEqual((product.promo_yield_pa, product.promo_until), (5, date(2027, 2, 1)))
 
     def test_invalid_rows_are_skipped_with_a_reason(self):
         path = self.folder / "demo_call_money.csv"

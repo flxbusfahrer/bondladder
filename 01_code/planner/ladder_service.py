@@ -41,7 +41,7 @@ def market_from_snapshot(snapshot, curve_code=DEFAULT_CURVE):
             accumulating=p.accumulating, rate_basis=p.rate_basis, day_count=p.day_count,
             min_amount=f(p.min_amount, 0.0), max_amount=f(p.max_amount), tax_auto=p.tax_auto,
             ter_pa=f(p.ter_pa, 0.0), coupon_pa=f(p.coupon_pa, 0.0), price=f(p.price),
-            promo_yield_pa=f(p.promo_yield_pa), promo_months=p.promo_months, target_customer=p.target_customer, eligible=p.eligible,
+            promo_yield_pa=f(p.promo_yield_pa), promo_months=p.promo_months, promo_until=p.promo_until, target_customer=p.target_customer, eligible=p.eligible,
             fund_id=p.fund_id, replication=p.replication, avg_rating=p.avg_rating, duration=f(p.modified_duration),
         ))
     brokers = tuple(

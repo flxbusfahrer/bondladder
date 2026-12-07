@@ -8,6 +8,10 @@
 
 /03_input/*
 !/03_input/products
+# Official monthly rates (ECB, Bundesbank) for the break-even yardstick on "How we rank"
+!/03_input/backtest
+/03_input/backtest/results.csv
+/03_input/backtest/summary.json
 /03_input/products/raw
 /03_input/products/*/fixed_deposits.csv
 /03_input/products/*/call_money.csv

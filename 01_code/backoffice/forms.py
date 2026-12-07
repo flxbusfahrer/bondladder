@@ -46,7 +46,7 @@ DAY_COUNT = [("ACT/365", "ACT/365"), ("ACT/360", "ACT/360")]
 
 PRODUCT_GROUPS = [
     ("Identity", ["product_id", "type", "issuer", "name", "isin", "platform"]),
-    ("Yield & price", ["yield_pa", "yield_basis", "yield_as_of", "coupon_pa", "price", "promo_yield_pa", "promo_months"]),
+    ("Yield & price", ["yield_pa", "yield_basis", "yield_as_of", "coupon_pa", "price", "promo_yield_pa", "promo_months", "promo_until"]),
     ("Term & payouts", ["term_months", "maturity_date", "payouts_per_year", "rate_basis", "day_count", "accumulating",
                         "min_amount", "max_amount", "target_customer", "tax_auto"]),
     ("Deposit protection", ["issuer_country", "deposit_insurance", "insurance_limit", "country_rating"]),
@@ -78,7 +78,7 @@ class ProductForm(GroupedForm):
     class Meta:
         model = Product
         fields = [name for _, names in PRODUCT_GROUPS for name in names]
-        widgets = {"yield_as_of": DATE, "maturity_date": DATE}
+        widgets = {"yield_as_of": DATE, "maturity_date": DATE, "promo_until": DATE}
 
     def __init__(self, *args, snapshot, **kwargs):
         super().__init__(*args, **kwargs)

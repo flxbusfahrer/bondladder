@@ -24,3 +24,6 @@ Literature/
 
 # Hosted demo: collectstatic output (built by Vercel)
 01_code/staticfiles/
+
+# Written report drafts (local only)
+Written report/

@@ -87,8 +87,8 @@ msgstr "Simuliertes Datum:"
 msgid "(for testing, only you see it)"
 msgstr "(zum Testen, nur für dich sichtbar)"
 
-msgid "Goal-based bond ladders for students and young professionals."
-msgstr "Zielbasierte Zinstreppen für Studierende und Berufseinsteiger."
+msgid "Goal-based bond ladders for savers of every age."
+msgstr "Zielbasierte Zinstreppen für Sparer jeden Alters."
 
 msgid "Product"
 msgstr "Produkt"
@@ -2403,8 +2403,8 @@ msgstr "<strong>Jedes Produkt behält seinen Aufschlag.</strong> Sein späterer 
 msgid "Fixed deposits: today's rate for the term plus the curve change for that term. This assumes a bank's spread over Bunds stays the same; in reality deposit rates follow market rates only partly (Drechsler, Savov &amp; Schnabl 2017)."
 msgstr "Festgeld: der heutige Zins für die Laufzeit plus die Veränderung der Kurve für diese Laufzeit. Das setzt voraus, dass der Aufschlag einer Bank gegenüber Bundesanleihen gleich bleibt; in Wirklichkeit folgen Einlagenzinsen den Marktzinsen nur teilweise (Drechsler, Savov &amp; Schnabl 2017)."
 
-msgid "Call money, parked payouts and money-market ETFs: today's rate plus the change of the 1-month forward rate over time. These products earn the overnight rate €STR, so their forward path comes from the <strong>€STR swap (OIS) curve</strong>, the market's price for future €STR, rather than from the Bund curve, which also prices Bund-specific effects. We use public indicative quotes as <strong>sample values</strong> (dated in the data section), not licensed market data; without them the Bund curve is used. Under \"rates stay as today\" the floating rates stay where they are. <strong>Top call-money rates are temporary</strong>: an offer's rate holds for its rate guarantee (the promotional period in the data, else 6 months); after that we assume the typical call-money rate, the median of all offers in our data (never more than the offer itself). Payouts parked in an account you already have earn the typical rate from the start. Retail deposit and call-money rates are floored at 0 %%; money-market ETFs are not. Banks pass €STR changes on only partly and with a delay (Drechsler, Savov &amp; Schnabl 2017), which matters more than the choice of curve."
-msgstr "Tagesgeld, geparkte Auszahlungen und Geldmarkt-ETFs: der heutige Zins plus die Veränderung des 1-Monats-Terminzinses im Zeitverlauf. Diese Produkte verdienen den Tagesgeldsatz €STR, daher stammt ihr Terminpfad aus der <strong>€STR-Swapkurve (OIS)</strong>, dem Marktpreis für den künftigen €STR, statt aus der Bundkurve, in die auch Bund-spezifische Effekte einfließen. Wir verwenden öffentliche indikative Kurse als <strong>Beispielwerte</strong> (mit Datum im Datenabschnitt), keine lizenzierten Marktdaten; ohne sie wird die Bundkurve verwendet. Unter „Zinsen bleiben wie heute“ bleiben die variablen Zinsen, wo sie sind. <strong>Top-Tagesgeldzinsen sind befristet</strong>: Der Zins eines Angebots gilt für seine Zinsgarantie (den Aktionszeitraum in den Daten, sonst 6 Monate); danach nehmen wir den typischen Tagesgeldzins an, den Median aller Angebote in unseren Daten (nie mehr als das Angebot selbst). Auszahlungen, die auf einem Konto geparkt werden, das du schon hast, verdienen von Anfang an den typischen Zins. Einlagen- und Tagesgeldzinsen für Privatkunden sind nach unten bei 0 %% begrenzt, Geldmarkt-ETFs nicht. Banken geben €STR-Änderungen nur teilweise und verzögert weiter (Drechsler, Savov &amp; Schnabl 2017); das ist wichtiger als die Wahl der Kurve."
+msgid "Call money, parked payouts and money-market ETFs: today's rate plus the change of the 1-month forward rate over time. These products earn the overnight rate €STR, so their forward path comes from the <strong>€STR swap (OIS) curve</strong>, the market's price for future €STR, rather than from the Bund curve, which also prices Bund-specific effects. We use public indicative quotes as <strong>sample values</strong> (dated in the data section), not licensed market data; without them the Bund curve is used. Under \"rates stay as today\" the floating rates stay where they are. <strong>Top call-money rates are temporary</strong>: a bonus rate counts until it ends (the date in the data, else its months counted from today); a bonus for new customers only counts for an account you do not have yet. Then the base rate applies, but never more than the typical call-money rate, the median of all offers in our data. Without a bonus, the offer's rate holds for 6 months before that cap applies. Payouts parked in an account you already have earn the typical rate from the start. Retail deposit and call-money rates are floored at 0 %%; money-market ETFs are not. Banks pass €STR changes on only partly and with a delay (Drechsler, Savov &amp; Schnabl 2017), which matters more than the choice of curve."
+msgstr "Tagesgeld, geparkte Auszahlungen und Geldmarkt-ETFs: der heutige Zins plus die Veränderung des 1-Monats-Terminzinses im Zeitverlauf. Diese Produkte verdienen den Tagesgeldsatz €STR, daher stammt ihr Terminpfad aus der <strong>€STR-Swapkurve (OIS)</strong>, dem Marktpreis für den künftigen €STR, statt aus der Bundkurve, in die auch Bund-spezifische Effekte einfließen. Wir verwenden öffentliche indikative Kurse als <strong>Beispielwerte</strong> (mit Datum im Datenabschnitt), keine lizenzierten Marktdaten; ohne sie wird die Bundkurve verwendet. Unter „Zinsen bleiben wie heute“ bleiben die variablen Zinsen, wo sie sind. <strong>Top-Tagesgeldzinsen sind befristet</strong>: Ein Aktionszins zählt bis zu seinem Ende (dem Datum in den Daten, sonst seine Monate ab heute); eine Neukundenaktion zählt nur für ein Konto, das du noch nicht hast. Danach gilt der Basiszins, aber nie mehr als der typische Tagesgeldzins, der Median aller Angebote in unseren Daten. Ohne Aktion gilt der Zins eines Angebots 6 Monate, bevor diese Obergrenze greift. Auszahlungen, die auf einem Konto geparkt werden, das du schon hast, verdienen von Anfang an den typischen Zins. Einlagen- und Tagesgeldzinsen für Privatkunden sind nach unten bei 0 %% begrenzt, Geldmarkt-ETFs nicht. Banken geben €STR-Änderungen nur teilweise und verzögert weiter (Drechsler, Savov &amp; Schnabl 2017); das ist wichtiger als die Wahl der Kurve."
 
 msgid "Bunds (forward mode): the no-arbitrage forward price of today's quote (cost of carry: today's price minus the present value of coupons until the purchase, grown at the curve plus the bond's own spread), converted to a yield at the purchase's settlement date."
 msgstr "Bundesanleihen (Terminmodus): der arbitragefreie Terminpreis des heutigen Kurses (Cost of Carry: heutiger Preis minus Barwert der Kupons bis zum Kauf, aufgezinst mit der Kurve plus dem eigenen Aufschlag der Anleihe), umgerechnet in eine Rendite zum Valutatag des Kaufs."
@@ -2442,8 +2442,8 @@ msgstr "<strong>Zusätzlich zu deiner Zinsannahme.</strong> Die Änderungen komm
 msgid "<strong>Shapes.</strong> \"ECB-style\" moves the Nelson-Siegel slope factor: the full move at the short end, fading with maturity (about a quarter at 5 years). \"Parallel\" shifts all maturities equally. A curve change sets a change per maturity, linear in between. Moves add up and rates jump on their dates (step function)."
 msgstr "<strong>Formen.</strong> „Wie EZB-Schritt“ verschiebt den Steigungsfaktor der Nelson-Siegel-Kurve: die volle Änderung am kurzen Ende, mit der Laufzeit abnehmend (bei 5 Jahren etwa ein Viertel). „Parallel“ verschiebt alle Laufzeiten gleich. Eine Kurvenänderung legt eine Änderung je Laufzeit fest, linear dazwischen. Änderungen addieren sich, und die Zinsen springen an ihren Terminen (Treppenfunktion)."
 
-msgid "<strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts (Bundesbank MFI interest rate statistics, our backtest data), so fixed deposits use 0.8 by default. For call money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster, but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 %% or above."
-msgstr "<strong>Weitergabe.</strong> Bundesanleihen und ETFs sind Marktpreise und folgen einer Änderung vollständig. Bankzinsen folgen teilweise. Neue 1-Jahres-Einlagen folgten dem €STR bei den Erhöhungen 2022–23 mit etwa 0,72 und bei den Senkungen 2023–25 mit 0,86 (MFI-Zinsstatistik der Bundesbank, unsere Backtest-Daten), daher nutzt Festgeld standardmäßig 0,8. Beim Tagesgeld gab die durchschnittliche Bank nur etwa 0,13 bzw. 0,05 weiter; die besten Angebote, die der Plan nutzt, reagieren schneller, dazu gibt es aber keine Daten. 0,5 ist eine Annahme. Du kannst beide Werte ändern. Zinsen für Privatkunden bleiben bei 0 %% oder darüber."
+msgid "<strong>Pass-through.</strong> Bunds and ETFs are market prices and follow a move fully. Bank rates follow partly. New 1-year deposits followed €STR by about 0.72 in the 2022–23 hikes and 0.86 in the 2023–25 cuts (Bundesbank MFI interest rate statistics), so fixed deposits use 0.8 by default. For call money the average bank passed on only about 0.13 and 0.05; the best offers, which the plan uses, move faster, but there is no data on them. 0.5 is an assumption. You can change both. Retail rates stay at 0 %% or above."
+msgstr "<strong>Weitergabe.</strong> Bundesanleihen und ETFs sind Marktpreise und folgen einer Änderung vollständig. Bankzinsen folgen teilweise. Neue 1-Jahres-Einlagen folgten dem €STR bei den Erhöhungen 2022–23 mit etwa 0,72 und bei den Senkungen 2023–25 mit 0,86 (MFI-Zinsstatistik der Bundesbank), daher nutzt Festgeld standardmäßig 0,8. Beim Tagesgeld gab die durchschnittliche Bank nur etwa 0,13 bzw. 0,05 weiter; die besten Angebote, die der Plan nutzt, reagieren schneller, dazu gibt es aber keine Daten. 0,5 ist eine Annahme. Du kannst beide Werte ändern. Zinsen für Privatkunden bleiben bei 0 %% oder darüber."
 
 msgid "<strong>Your current plan in the scenario</strong> keeps its products, brokers, dates and amounts. What you hold or buy today keeps its terms and is held to maturity, so it has no price risk on the goal date (an early sale does: see the risk figures of each rung). Purchases planned for later, re-invested payouts and call money get the scenario's rates. Both worlds are valued with the same method and only the difference is added to the plan's own figures; taxes are recalculated in both."
 msgstr "<strong>Dein aktueller Plan im Szenario</strong> behält seine Produkte, Broker, Termine und Beträge. Was du hältst oder heute kaufst, behält seine Konditionen und wird bis zur Fälligkeit gehalten, hat am Zieldatum also kein Kursrisiko (ein vorzeitiger Verkauf schon: siehe die Risikokennzahlen jeder Stufe). Später geplante Käufe, wieder angelegte Auszahlungen und Tagesgeld bekommen die Zinsen des Szenarios. Beide Welten werden mit derselben Methode bewertet, und nur die Differenz wird zu den eigenen Zahlen des Plans addiert; die Steuern werden in beiden neu berechnet."
@@ -2517,8 +2517,8 @@ msgstr "Ziele werden nach Steuern bemessen; die zusätzlich nötige monatliche S
 msgid "3. What we deliberately don't count"
 msgstr "3. Was wir bewusst nicht einrechnen"
 
-msgid "Promotional rates for new customers: shown, but valued at the base rate."
-msgstr "Aktionszinsen für Neukunden: angezeigt, aber mit dem Basiszins bewertet."
+msgid "Moving on to the next bonus offer when one ends (rate hopping): the plan assumes you stay at the base rate."
+msgstr "Wechsel zum nächsten Aktionsangebot, wenn eines endet (Zinshopping): Der Plan nimmt an, dass du beim Basiszins bleibst."
 
 msgid "Rate changes: see the base case above. We show what a 1 pp lower call-money rate would cost, and what bonds would lose if sold early after rates rose by 1 or 2 pp."
 msgstr "Zinsänderungen: siehe den Basisfall oben. Wir zeigen, was ein um 1 Prozentpunkt niedrigerer Tagesgeldzins kosten würde und was Anleihen bei einem vorzeitigen Verkauf verlieren würden, nachdem die Zinsen um 1 oder 2 Prozentpunkte gestiegen sind."
@@ -3458,3 +3458,66 @@ msgstr "Tour überspringen"
 
 msgid "Step {n} of {total}"
 msgstr "Schritt {n} von {total}"
+
+msgid "6. Break-even: what call money would have to pay"
+msgstr "6. Break-even: was Tagesgeld zahlen müsste"
+
+msgid "For every fixed-rate rung, the investment plan shows its <strong>break-even</strong>: the average call-money rate (after fees, before tax, per year) that would leave you with the same amount at the end of the rung. Interest from call money and from these rungs is taxed the same way, so comparing before tax is fair. If call money pays less than this on average over the rung's term, the rung was the better choice."
+msgstr "Für jede Stufe mit festem Zins zeigt die Investmentstrategie ihren <strong>Break-even</strong>: den durchschnittlichen Tagesgeldzins (nach Gebühren, vor Steuern, pro Jahr), mit dem du am Ende der Stufe denselben Betrag hättest. Zinsen aus Tagesgeld und aus diesen Stufen werden gleich besteuert, daher ist der Vergleich vor Steuern fair. Zahlt Tagesgeld über die Laufzeit der Stufe im Schnitt weniger, war die Stufe die bessere Wahl."
+
+msgid "Nobody knows what call money will pay. As a yardstick, the table shows the <strong>highest average</strong> that floating money earned over any period of 1, 2 or 3 years between %(start)s and %(end)s."
+msgstr "Niemand weiß, was Tagesgeld künftig zahlt. Als Maßstab zeigt die Tabelle den <strong>höchsten Durchschnitt</strong>, den variabel angelegtes Geld in einem beliebigen Zeitraum von 1, 2 oder 3 Jahren zwischen %(start)s und %(end)s erzielt hat."
+
+msgid "Highest average over any period of"
+msgstr "Höchster Durchschnitt über einen Zeitraum von"
+
+msgid "1 year"
+msgstr "1 Jahr"
+
+msgid "2 years"
+msgstr "2 Jahren"
+
+msgid "3 years"
+msgstr "3 Jahren"
+
+msgid "€STR, the ECB's overnight rate"
+msgstr "€STR, der Tagesgeldsatz der EZB"
+
+msgid "(call money that passes on ECB rates in full)"
+msgstr "(Tagesgeld, das EZB-Zinsen vollständig weitergibt)"
+
+msgid "from %(d)s"
+msgstr "ab %(d)s"
+
+msgid "Average German overnight deposit"
+msgstr "Durchschnittliche deutsche Sichteinlage"
+
+msgid "(households, incl. current accounts: a passive saver)"
+msgstr "(private Haushalte, inkl. Girokonten: ein passiver Sparer)"
+
+msgid "<strong>How to read it:</strong> if a rung's break-even is above a figure, that kind of call money never averaged as much over any period of that length since %(start)s."
+msgstr "<strong>So liest du die Tabelle:</strong> Liegt der Break-even einer Stufe über einem Wert, hat diese Art von Tagesgeld seit %(start)s in keinem Zeitraum dieser Länge im Schnitt so viel gezahlt."
+
+msgid "<strong>Limits.</strong> The past is not a forecast; the period holds one zero-rate phase and one hiking cycle. These are averages, not the best offers: top call-money offers pay more than €STR, but usually only for their guarantee period, and there is no history of them. A higher rate level would also have raised the rates of the rungs. Rates are compounded monthly and annualised, the same basis as the break-even."
+msgstr "<strong>Grenzen.</strong> Die Vergangenheit ist keine Prognose; der Zeitraum umfasst eine Nullzinsphase und einen Zinserhöhungszyklus. Es sind Durchschnitte, nicht die besten Angebote: Top-Tagesgeldangebote zahlen mehr als der €STR, meist aber nur für ihre Zinsgarantie, und für sie gibt es keine Historie. Ein höheres Zinsniveau hätte auch die Zinsen der Stufen erhöht. Die Durchschnitte sind monatlich aufgezinst und auf ein Jahr umgerechnet, auf derselben Basis wie der Break-even."
+
+msgid "Data: €STR monthly averages (ECB Data Portal); MFI interest-rate statistics, overnight deposits of German households (ECB/Deutsche Bundesbank)."
+msgstr "Daten: €STR-Monatsdurchschnitte (EZB Data Portal); MFI-Zinsstatistik, täglich fällige Einlagen privater Haushalte in Deutschland (EZB/Deutsche Bundesbank)."
+
+msgid "Bonus rate %(bonus)s %% until %(date)s, then the base rate %(rate)s %% moving with €STR"
+msgstr "Aktionszins %(bonus)s %% bis %(date)s, danach der Basiszins %(rate)s %%, an den €STR angepasst"
+
+msgid "Bonus rate %(bonus)s %% until %(date)s, then the base rate %(rate)s %%"
+msgstr "Aktionszins %(bonus)s %% bis %(date)s, danach der Basiszins %(rate)s %%"
+
+msgid "Bonus rate %(bonus)s %% until %(date)s, then the typical call-money rate (%(market)s %% today) moving with €STR"
+msgstr "Aktionszins %(bonus)s %% bis %(date)s, danach der typische Tagesgeldsatz (%(market)s %% heute), an den €STR angepasst"
+
+msgid "Bonus rate %(bonus)s %% until %(date)s, then the typical call-money rate (%(market)s %% today)"
+msgstr "Aktionszins %(bonus)s %% bis %(date)s, danach der typische Tagesgeldsatz (%(market)s %% heute)"
+
+msgid "Bonus rate %(rate)s %% until %(date)s included"
+msgstr "Aktionszins %(rate)s %% bis %(date)s eingerechnet"
+
+msgid "Bonus rate %(rate)s %% not included (account you already have, or the bonus has ended)"
+msgstr "Aktionszins %(rate)s %% nicht eingerechnet (Konto hast du schon, oder die Aktion ist vorbei)"

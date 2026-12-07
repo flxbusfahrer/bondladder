@@ -129,6 +129,7 @@ def product_fields(row, kind):
         "max_amount": max_amount if max_amount else None,
         "promo_yield_pa": dec(row["promo_yield_pa"]),
         "promo_months": int(row["promo_months"]) if row["promo_months"] else None,
+        "promo_until": day(row.get("promo_until")),
         "target_customer": CUSTOMERS.get(row["target_customer"], "all"),
         "tax_auto": tax_auto(row["tax_withheld_automatically"]), "ter_pa": dec(row["ter_pa"]),
         "source": row["source"][:200], "source_url": row["source_url"], "source_status": row["source_status"],

@@ -435,14 +435,14 @@ def how_we_rank(request):
         if snapshot else []
     return render(request, "planner/how_we_rank.html", {
         "tab": "how", "snapshot": snapshot, "etfs": etfs, "brokers": Broker.objects.all(),
-        "backtest": _backtest_summary(),
+        "history": _rate_history(),
     })
 
 
-def _backtest_summary():
-    from planner import backtest
+def _rate_history():
+    from planner import rate_history
 
-    return backtest.load_summary()
+    return rate_history.best_windows()
 
 
 def moved(name):

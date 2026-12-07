@@ -98,7 +98,8 @@ class Quote:
     coupon_pa: float = 0.0
     price: float | None = None
     promo_yield_pa: float | None = None
-    promo_months: int | None = None
+    promo_months: int | None = None  # bonus period counted from the planning date (account opened now)
+    promo_until: date | None = None  # bonus ends on this date (wins over promo_months)
     target_customer: str = "all"  # all, new, new_money
     eligible: bool = True
     fund_id: str = ""
@@ -692,6 +693,11 @@ class _Planner:
             self.balances[f"ins:{q.issuer}"].append((option.start, hold_until, option.amount))
 
     # valuation
+    def bonus_ok(self, q):
+        """New-customer bonuses don't apply at an account the user already has (a broker they named or an investment
+        they hold). Accounts the plan opens itself are new, so their bonus counts."""
+        return q.target_customer != "new" or q.account not in set(self.prefs.my_brokers) | self.held_accounts
+
     def ctx(self, guarantee=False):
         return val.Context(self.today, self.cash, self.curve, self.market.estr, guarantee,
                            call_money_market=self.cm_market)
@@ -700,7 +706,7 @@ class _Planner:
         ctx = self.ctx(guarantee)
         custody = months_of_saving(start, end) if broker and broker.name not in self.existing else 0
         if q.type == CALL_MONEY:
-            return val.call_money(q, amount, start, end, ctx, source, firm)
+            return val.call_money(q, amount, start, end, ctx, source, firm, bonus=self.bonus_ok(q))
         if q.type == FIXED_DEPOSIT:
             return val.fixed_deposit(q, amount, start, end, ctx, source, firm)
         if q.type == BUND:
@@ -721,7 +727,7 @@ class _Planner:
         if q.type == CALL_MONEY:
             if guarantee:
                 return amount
-            return amount * val.call_money_cash(q, start, ctx).growth(start, end)
+            return amount * val.call_money_cash(q, start, ctx, bonus=self.bonus_ok(q)).growth(start, end)
         if q.type == FIXED_DEPOSIT:
             maturity = val.add_months(start, q.term_months)
             t = val.years(start, maturity)
@@ -965,9 +971,12 @@ def _badges(rung, goal, mode="constant"):
         if q.target_customer != "all":
             badges.append(("info", T("Rate for new customers only") if q.target_customer == "new"
                            else T("Rate for new money only")))
-        if q.promo_yield_pa:
-            badges.append(("info", T("Promo %(rate)s %% for %(months)s months not counted",
-                                     rate=f"{q.promo_yield_pa:.2f}", months=str(q.promo_months or "?"))))
+        if o.valuation.bonus_until is not None:
+            badges.append(("info", T("Bonus rate %(rate)s %% until %(date)s included", rate=f"{q.promo_yield_pa:.2f}",
+                                     date=f"{o.valuation.bonus_until:%d %b %Y}")))
+        elif q.promo_yield_pa and q.promo_yield_pa > q.yield_pa:
+            badges.append(("info", T("Bonus rate %(rate)s %% not included (account you already have, or the bonus "
+                                     "has ended)", rate=f"{q.promo_yield_pa:.2f}")))
     if q.type == MM_ETF:
         badges.append(("info", T("Sale settles in 2 business days (T+2)")))
         if q.replication == "synthetic":

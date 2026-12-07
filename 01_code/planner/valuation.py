@@ -81,6 +81,7 @@ class Cash:
     # (the typical market rate). None = the rate holds throughout.
     step_date: date | None = None
     rate_after_eff: float | None = None
+    bonus_pa: float | None = None  # nominal bonus rate that holds until step_date (None = no bonus counted)
 
     def _growth(self, rate_eff, start, end):
         if end <= start:
@@ -136,6 +137,7 @@ class Valuation:
     payments: list = field(default_factory=list)  # (date, label, amount) for the calendar
     yield_used: float | None = None  # yield actually used (after a static-curve shift)
     notes: list = field(default_factory=list)
+    bonus_until: date | None = None  # call money: a bonus rate is counted until this date
 
     def rate_pa(self, start, end):
         t = years(start, end)
@@ -167,30 +169,61 @@ def _to_horizon(ctx, amount, when, end, source, firm, valuation):
 DEFAULT_RATE_GUARANTEE_MONTHS = 6
 
 
-def call_money_cash(quote, start, ctx, guarantee_months=None):
-    """The call-money account as a Cash: the offer rate holds for its rate guarantee (the promo period in the data,
-    else DEFAULT_RATE_GUARANTEE_MONTHS), then the typical market rate (median of the call-money offers, never
-    above the offer itself); both move with €STR under the rate assumption. `guarantee_months=0`: money moved
-    into an account the user already has (no new-customer rate)."""
+def bonus_end(quote, ctx):
+    """When a call-money offer's bonus rate ends: the date in the data, else its months counted from the planning
+    date (the account is opened now, not when a later rung starts). None = no bonus above the base rate."""
+    if not quote.promo_yield_pa or quote.promo_yield_pa <= quote.yield_pa:
+        return None
+    if quote.promo_until:
+        return quote.promo_until
+    return add_months(ctx.today, quote.promo_months) if quote.promo_months else None
+
+
+def call_money_cash(quote, start, ctx, guarantee_months=None, bonus=True):
+    """The call-money account as a Cash, moving with €STR under the rate assumption.
+
+    With a bonus rate that is still running at `start`: the bonus until it ends, then the base rate, but never more
+    than the typical market rate (median of the call-money offers). Without: the base rate holds for
+    DEFAULT_RATE_GUARANTEE_MONTHS, then the typical market rate if that is lower. `guarantee_months=0`: money moved
+    into an account the user already has (no bonus, the typical rate from the start). `bonus=False`: the user
+    already has this account and the bonus is for new customers only."""
     if ctx.guarantee:
         return Cash(0.0, quote.tax_institution, quote.tax_auto == "yes")
-    rate = quote.yield_pa
+    rate, ppy, market = quote.yield_pa, quote.payouts_per_year, ctx.call_money_market
+    tax_inst, auto = quote.tax_institution, quote.tax_auto == "yes"
+    ends = bonus_end(quote, ctx) if bonus and guarantee_months is None else None
+    if ends is not None and ends > start:
+        after = min(rate, market) if market is not None else rate
+        return Cash(effective(quote.promo_yield_pa, ppy), tax_inst, auto, ctx.curve, ends, effective(after, ppy),
+                    quote.promo_yield_pa)
     step = after = None
-    if ctx.call_money_market is not None and ctx.call_money_market < rate:
-        months = guarantee_months if guarantee_months is not None else (quote.promo_months or DEFAULT_RATE_GUARANTEE_MONTHS)
-        step = add_months(start, months)
-        after = effective(ctx.call_money_market, quote.payouts_per_year)
-    return Cash(effective(rate, quote.payouts_per_year), quote.tax_institution, quote.tax_auto == "yes", ctx.curve,
-                step, after)
+    if market is not None and market < rate:
+        step = add_months(start, guarantee_months if guarantee_months is not None else DEFAULT_RATE_GUARANTEE_MONTHS)
+        after = effective(market, ppy)
+    return Cash(effective(rate, ppy), tax_inst, auto, ctx.curve, step, after)
 
 
-def call_money(quote, amount, start, end, ctx, source, firm=True, guarantee_months=None):
+def call_money(quote, amount, start, end, ctx, source, firm=True, guarantee_months=None, bonus=True):
     rate = 0.0 if ctx.guarantee else quote.yield_pa
-    own = call_money_cash(quote, start, ctx, guarantee_months)
+    own = call_money_cash(quote, start, ctx, guarantee_months, bonus)
     value, events = own.accrue(amount, start, end, source, firm)
     v = Valuation(value, amount, 0.0, None, value, events, yield_used=rate)
-    if own.step_date is not None and own.step_date < end:
-        args = dict(rate=f"{rate:.2f}", date=f"{own.step_date:%d %b %Y}", market=f"{ctx.call_money_market:.2f}")
+    market = ctx.call_money_market
+    if own.bonus_pa is not None:
+        v.bonus_until = own.step_date
+        args = dict(bonus=f"{own.bonus_pa:.2f}", date=f"{own.step_date:%d %b %Y}", rate=f"{rate:.2f}",
+                    market=f"{market:.2f}" if market is not None else "")
+        if market is None or rate <= market:
+            v.notes.append(T("Bonus rate %(bonus)s %% until %(date)s, then the base rate %(rate)s %% moving with €STR",
+                             **args) if ctx.curve.active else
+                           T("Bonus rate %(bonus)s %% until %(date)s, then the base rate %(rate)s %%", **args))
+        else:
+            v.notes.append(T("Bonus rate %(bonus)s %% until %(date)s, then the typical call-money rate (%(market)s %% "
+                             "today) moving with €STR", **args) if ctx.curve.active else
+                           T("Bonus rate %(bonus)s %% until %(date)s, then the typical call-money rate (%(market)s %% "
+                             "today)", **args))
+    elif own.step_date is not None and own.step_date < end:
+        args = dict(rate=f"{rate:.2f}", date=f"{own.step_date:%d %b %Y}", market=f"{market:.2f}")
         v.notes.append(T("%(rate)s %% until %(date)s, then the typical call-money rate (%(market)s %% today) moving "
                          "with €STR", **args) if ctx.curve.active else
                        T("%(rate)s %% until %(date)s, then the typical call-money rate (%(market)s %% today)", **args))

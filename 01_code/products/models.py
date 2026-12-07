@@ -97,6 +97,7 @@ class Product(models.Model):
     max_amount = models.DecimalField(**MONEY, null=True, blank=True)
     promo_yield_pa = models.DecimalField(**RATE)
     promo_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    promo_until = models.DateField(null=True, blank=True, help_text="Bonus rate ends on this date (wins over promo months)")
     target_customer = models.CharField(max_length=10, default="all")  # all, new, new_money
     tax_auto = models.CharField(max_length=7, default="unknown")  # yes, no, unknown
     ter_pa = models.DecimalField(**RATE)

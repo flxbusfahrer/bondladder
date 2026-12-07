@@ -124,6 +124,9 @@ class LadderViewTests(TestCase):
         self.client.logout()
         response = self.client.get(reverse("strategy:how_we_rank"))
         self.assertContains(response, "never change the ranking")
+        self.assertContains(response, "6. Break-even: what call money would have to pay")
+        self.assertContains(response, "Highest average over any period of")
+        self.assertNotContains(response, "Backtest")
 
 
 class AffiliateNeutralityTests(TestCase):
