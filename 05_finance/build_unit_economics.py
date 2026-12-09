@@ -60,8 +60,10 @@ SECTION = "section"
 GLOBAL = [
     (SECTION, "A. Referral (affiliate) economics: same for all segments"),
     ("cpo", "Commission per qualified account (CPO)", "€ / account", "eur0", 30, 40, 55, True,
-     "Awin bank listings €25-32.50 per Tagesgeld/Festgeld sale, DKB €30 [S1]. Raisin pays €50 per customer referral "
-     "[S3] (upper bound). Broker CPOs not published [S12]. Get quotes from Awin/financeAds."),
+     "Public financeAds programs pay €35-40 per new Tagesgeld/Festgeld customer [S22-S25]; Base €40 is the top of that "
+     "range. Awin listings €25-32.50, DKB €30 [S1] (snippets, login needed) support Bear €30. Bull €55 assumes a "
+     "negotiated rate; no published program pays it (Raisin's €50 [S3] is a customer referral, not a commission). "
+     "Broker CPOs not published [S12]. Get quotes from Awin/financeAds."),
     ("cov", "Affiliate coverage: share of recommended products with a paying program", "% of accounts", "pct",
      0.70, 0.70, 0.70, False,
      "Assumption. The engine is ad-blind, so some best picks (Bunds via the Finanzagentur, banks without a program) pay nothing."),
@@ -262,7 +264,23 @@ SOURCES = [
      "https://www.experten.de/id/4949548/Geldanlage-wird-zur-Generationenfrage-Junge-investieren-digital-Aeltere-bleiben-klassisch/index.pdf ; "
      "https://bankenverband.de/sites/default/files/medien/4/dokumente/2025-01-07-charts-geldanlage_2024-25.pdf",
      "Surveys."),
-    ("Int", "Project documents: README.md, 00_context/plan_ladder_optimizer.md, 00_context/zinstreppe-concept.md.",
+    ("S22", "financeAds, Bank of Scotland: €40 per sale (Tagesgeld or Festgeld account opened and legitimised); "
+            "30-day cookie.",
+     "https://www.financeads.net/partnerprogramme/bankofscotland/",
+     "Public program page, read 9 Dec 2026; no validity date shown."),
+    ("S23", "financeAds, Hamburg Direct Bank: €35 per Tagesgeld sale with at least €1,000 paid in, +€10 for a Festgeld "
+            "within 2 months; 90-day cookie.",
+     "https://www.financeads.net/partnerprogramme/hamburg_direct_bank/",
+     "Public program page, read 9 Dec 2026; no validity date shown; page also states 'up to €45'."),
+    ("S24", "financeAds, Suresse Direkt Bank: €35 per Tagesgeld/Festgeld sale, new customers only, after the deposit "
+            "is paid in; 30-day cookie.",
+     "https://www.financeads.net/partnerprogramme/suresse_direkt_bank/",
+     "Public program page, read 9 Dec 2026; no validity date shown."),
+    ("S25", "financeAds, UmweltBank: €40 per Tagesgeld account (€50 per Girokonto), first-time new customers only, "
+            "after video identification; 60-day cookie.",
+     "https://www.financeads.net/partnerprogramme/umweltbank/",
+     "Public program page, read 9 Dec 2026; no validity date shown."),
+    ("Int","Project documents: README.md, 00_context/plan_ladder_optimizer.md, 00_context/zinstreppe-concept.md.",
      "local", "Internal."),
 ]
 
@@ -1147,8 +1165,8 @@ wb._sheets.insert(wb._sheets.index(ws_b) + 1, ws_q)
 ws_s = wb.create_sheet("Sources")
 for col, w in zip("ABCD", (6, 90, 60, 50)):
     ws_s.column_dimensions[col].width = w
-put(ws_s, "A1", "Sources (web searches on 1 Dec 2026; [Sx] tags on Assumptions point here)", F_TITLE)
-put(ws_s, "A2", "Search-result snippets, not full documents. Check commission and price terms before relying on them.", F_SUB)
+put(ws_s, "A1", "Sources (web searches on 1 Dec 2026, S22-S25 read on 9 Dec 2026; [Sx] tags on Assumptions point here)", F_TITLE)
+put(ws_s, "A2", "S1-S21: search-result snippets, not full documents. S22-S25: full public pages. Check commission and price terms before relying on them.", F_SUB)
 header_row(ws_s, 4, ["ID", "What it says (used for)", "URL", "Reliability note"])
 for i, (sid, what, url, note) in enumerate(SOURCES):
     rr = 5 + i

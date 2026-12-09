@@ -1,0 +1,237 @@
+Survey analysis run on 2026-12-07 14:23 
+
+==========================================================================================
+A. SAMPLE
+==========================================================================================
+File analysed:               survey_871913_responses_20261207131021.csv 
+Respondents (n):             4 
+Completed (reached page 4):  4 of 4 
+Field period:                2026-11-26 to 2026-12-04 
+Completion time (minutes):   median 13.9, min 10.3, max 23.9 (announced: 8-10)
+
+NOTE: with n = 4 all results are descriptive. Significance tests, correlations or
+ reliability measures (e.g. Cronbach's alpha) are not meaningful at this sample size.
+
+==========================================================================================
+B. RESPONDENT PROFILE
+==========================================================================================
+
+Age group:
+ Category n Percent
+      <20 0       0
+    20-29 2      50
+    30-39 0       0
+      40+ 2      50
+
+Occupation:
+             Category n Percent
+              Student 2      50
+ Apprentice / trainee 0       0
+             Employed 1      25
+              Retired 1      25
+                Other 0       0
+
+Where most savings are held (multiple answers possible):
+                      Option n Percent
+             Current account 0       0
+ Passbook savings (Sparbuch) 0       0
+      Call money (Tagesgeld) 0       0
+       Stocks / ETFs / funds 3      75
+                       Bonds 0       0
+                        Cash 0       0
+                  No savings 1      25
+Options ticked per respondent: 1 1 1 1 
+
+Last compared interest rates / switched savings account:
+                  Category n Percent
+ Within the last 12 months 3      75
+             1-2 years ago 0       0
+     More than 2 years ago 1      25
+                     Never 0       0
+
+Self-assessed financial understanding (1 = very poor, 5 = very good):
+                    Item n Mean  SD Median Min Max Top2 Bottom2
+ Financial understanding 4 4.75 0.5      5   4   5  100       0
+
+==========================================================================================
+C. TASK SUCCESS (1 = not achieved, 5 = achieved without problems)
+==========================================================================================
+                                    Item n Mean   SD Median Min Max Top2 Bottom2
+               Create account & navigate 4 4.75 0.50    5.0   4   5  100       0
+            Enter savings goals & budget 4 4.25 0.50    4.0   4   5  100       0
+ Create & understand investment strategy 4 3.25 0.96    3.5   2   4   50      25
+
+Answer distribution (number of respondents per score):
+                                    Item 1 2 3 4 5
+               Create account & navigate 0 0 0 1 3
+            Enter savings goals & budget 0 0 0 3 1
+ Create & understand investment strategy 0 1 1 2 0
+
+==========================================================================================
+D. USABILITY - SYSTEM USABILITY SCALE (9 of 10 items, rescaled to 0-100)
+==========================================================================================
+Mean SUS score:     79.2 (SD 13.3)
+95% CI of the mean: 58.0 to 100.4 (t distribution, df = 3)
+Median: 81.9, min: 61.1, max: 91.7
+Respondents above the 68 benchmark: 3 of 4
+
+SUS score per respondent:
+ Respondent  SUS
+          1 91.7
+          2 77.8
+          3 86.1
+          4 61.1
+
+Per statement (+ = positive wording, higher answer is better; - = negative wording, lower answer is better):
+                                             Statement Mean_answer Mean_points
+         1 (+) I would like to use this app frequently        3.00        2.00
+               2 (-) The app was unnecessarily complex        1.75        3.25
+                         3 (+) The app was easy to use        4.25        3.25
+       4 (-) I would need help from a technical person        1.00        4.00
+            6 (-) The app had too many inconsistencies        2.25        2.75
+  7 (+) Most people would learn to use it very quickly        4.25        3.25
+              8 (-) The app was very cumbersome to use        1.25        3.75
+             9 (+) I felt very confident using the app        4.25        3.25
+       10 (-) I would have needed to learn a lot first        2.00        3.00
+
+Answer distribution per statement (number of respondents per score):
+                                                  Item 1 2 3 4 5
+         1 (+) I would like to use this app frequently 0 2 0 2 0
+               2 (-) The app was unnecessarily complex 3 0 0 1 0
+                         3 (+) The app was easy to use 0 0 0 3 1
+       4 (-) I would need help from a technical person 4 0 0 0 0
+            6 (-) The app had too many inconsistencies 1 2 0 1 0
+  7 (+) Most people would learn to use it very quickly 0 0 0 3 1
+              8 (-) The app was very cumbersome to use 3 1 0 0 0
+             9 (+) I felt very confident using the app 0 0 1 1 2
+       10 (-) I would have needed to learn a lot first 3 0 0 0 1
+
+Consistency check (mean answer on + and - statements; agreeing with both hints at misreading the reversed items):
+ Respondent Mean_pos_items Mean_neg_items Max_neg_answer  Flag
+          1            4.2            1.0              1      
+          2            4.2            2.0              5 check
+          3            4.0            1.2              2      
+          4            3.2            2.4              4      
+
+==========================================================================================
+E. PERCEIVED VALUE (1 = strongly disagree / not understood, 5 = strongly agree / fully understood)
+==========================================================================================
+                                       Item n Mean   SD Median Min Max Top2 Bottom2
+ Suggested strategy made sense for my goals 4    4 1.15      4   3   5   50       0
+     Understood why each product was chosen 4    4 1.15      4   3   5   50       0
+
+Answer distribution:
+                                       Item 1 2 3 4 5
+ Suggested strategy made sense for my goals 0 0 2 0 2
+     Understood why each product was chosen 0 0 2 0 2
+
+==========================================================================================
+F. ACCEPTABLE PAYMENT MODELS (multiple answers possible)
+==========================================================================================
+                              Model n Percent
+ Free, financed by bank commissions 2      50
+       EUR 2 per month subscription 0       0
+                     One-off EUR 10 3      75
+        0.1% p.a. of invested money 0       0
+                         Don't know 0       0
+
+Accept at least one model paid by the user: 3 of 4
+Accept only the free (commission) model:    1 of 4
+Accept a recurring user fee (sub or 0.1%):  0 of 4
+
+==========================================================================================
+G. LIKELIHOOD OF USING THE APP FOR A REAL GOAL IN THE NEXT 6 MONTHS (1 = very unlikely, 5 = very likely)
+==========================================================================================
+                Item n Mean   SD Median Min Max Top2 Bottom2
+ Use within 6 months 4    3 1.83      3   1   5   50      50
+
+Answer distribution:
+                Item 1 2 3 4 5
+ Use within 6 months 1 1 0 1 1
+
+==========================================================================================
+H. OVERVIEW PER RESPONDENT
+==========================================================================================
+ ID   Age Occupation FinUnderst Tasks_avg  SUS Strategy Understood Use_6m              Pay Minutes
+  1   40+    Retired          4       4.0 91.7        5          5      4       One-off 10    11.4
+  2 20-29    Student          5       4.3 77.8        3          3      2             Free    10.3
+  3   40+   Employed          5       4.3 86.1        5          5      5       One-off 10    23.9
+  4 20-29    Student          5       3.7 61.1        3          3      1 Free, One-off 10    16.4
+
+==========================================================================================
+I. OPEN-ENDED ANSWERS (verbatim)
+==========================================================================================
+
+-- What was most confusing about the app? --
+Answered by 4 of 4 respondents
+
+[R1]  Ich hatte zunächst Probleme damit, dass während der Tour keine Eingaben erfolgen können. Im Nachhinein
+     betrachtet ist das aber auch selbstverständlich. 
+
+[R2]  Ich habe als erstes ein Ziel bis 2040 angegeben, und dann ein anderes Ziel big August 2027. Für 2040 habe ich
+     eine Fehlermeldung bekommen, für August 2027 wurden mir keine Festgeldoptionen angezeigt. Erst auf den
+     dritten Versuch hat es geklappt. 
+
+[R3]  Während der "Tour" konnte das Budget nicht weiter bearbeitet werden, Tour musste beendet werden, um dort
+     weiterzumachen. Das gleiche bei der Eingabe des Ratings. Der Hinweis auf die beschränkte Laufzeit der
+     Ziele deutlicher hervorheben. Habe erst gemerkt, dass mein Ziel in 10 Jahren noch nicht unterstützt
+     wurde, als der Prozess durch Time out beendet wurde. 
+
+[R4]  Darstellung der Zinstreppe in der Diagrammart und die Aufschlüsselung vieler verschiedener Konten (Isbank
+     kommt 3x hintereinander weil ich 3,95, 4,01 und 4,02 % Zinsen bekomme. Macht es aber doch etwas
+     verwirrend, auch die verschiedenen Ströme woher Geld kommt. Mir werden 5 angezeigt, obwohl ich nur 2
+     angegeben habe. Fixe Daten mit einem Tag sind auch etwas verwirrend - Monate oder Quartale zum Auswählen
+     während aus meiner Sicht nutzerfreundlicher und leichter anzugeben für eigene Ziele. Zahlungen wäre auch
+     cool, wenn wiederkehrend eingestellt werden könnte, da ich ansonsten eine potenzielle Sonderzahlung
+     jedes Jahr erneut eingeben müsste. 
+
+-- What would have to change for you to really use the app? --
+Answered by 4 of 4 respondents
+
+[R1]  Für meine Risikobereitschaft ist die Auswahl der Länder vollkommen ausreichend. Interessant wäre aber auch,
+     z. B. Fremdwährungen mit einzubinden, auch wenn dann die Produktauswahl gewaltig zunehmen wird. 
+
+[R2]  Ich finde es etwas umständlich, für ein paar Prozentpunkte mehr regelmäßig neue Konten abzuschließen. Das
+     kann ich aber im Anlageuniversum festlegen. Die Auswahl des Anlageuniversums hätte ich allerdings gerne
+     direkt neben der Übersicht des Anlageplans, dass ich Änderungen direkt vergleichen kann, ohne die Seite
+     zu wechseln. Auch würde ich das Anlageuniversum noch gerne auf Corporate-Bonds ausweiten können (auch
+     High Yield). Vielleicht kann man daneben die Ausfallraten schreiben pro Bucket (CCC / BB etc.) um das
+     Risiko greifbar zu machen. 
+
+[R3]  Soweit eine Begrenzung der Laufzeit der Ziele aufrecht erhalten wird, wäre auch eine Begrenzung bei der
+     Eingabe des Datums hilfreich (Plausibilitätsprüfung). Cashflow ggf. noch als Balkendiagramm anzeigen
+     lassen, verbessert aus meiner Sicht die Lesbarkeit. Link zum Erstellen einer pdf für die Anlagestrategie
+     wäre wünschenswert. Das Einlesen von Kontoauszügen erachte ich als hilfreiches Feature, allerdings habe
+     ich mich gescheut an dieser Stelle meine Daten hochzuladen. Ggf. hätte ein Hinweis auf den Datenschutz
+     an dieser Stelle geholfen. Wenn auf der letzten Seite "Einstellungen & Steuern" Änderungen vorgenommen
+     werden, wäre ein Sprung zur Anlagestrategie nach der Neuberechnung hilfreich. 
+
+[R4]  Ich selbst mehr Geld zum Sparen verdienen - grundlegend finde ich die Idee nicht schlecht, aber bei
+     "kleineren" Zielen ist meist der Hebel den Zins aus Tagesgeld, Festgeld oder Anleihen generiert eher
+     niedrig. Ich werde bestimmt nicht für 0,05 % immer wieder Geld umschieben wollen müssen, um am Ende dann
+     3€ mehr zu haben. Also für diese Art von Sparen (in meinem Beispiel war es Auto 10.000 € und Notgroschen
+     8.000€) sehe ich auch die Einstellung mit Zinsschocks etc. als overengineered an. Was wäre denn die
+     einfachste Lösung? Sparplan an und auf ein Tagesgeld oder Festgeld. Oder in einen Geldmarkt ETF o.Ä.
+     Restliches Geld vielleicht in ETFs schieben und eine Mischung erreichen. Für größere Ziele vielleicht
+     sinnvoller bzw. für Leute die das Geld sonst auf dem Girokonto liegen lassen würden. Was mir etwas fehlt
+     ist aber nach dem Step der Anlagestrategie das "So what". Also was ist jetzt der nächste Schritt. Für
+     Leute die Ahnung haben, braucht es potenziell die Strategie nicht, für Leute die keine Ahnung haben
+     braucht es eher einen Push jetzt simpel überhaupt mal ein Tages- oder Festgeldkonto anzulegen, vllt.
+     über Risiken und auch Mythen/Watch-Outs aufzuklären. 
+
+-- Did you notice errors or numbers that seemed wrong? --
+Answered by 3 of 4 respondents
+
+[R1]  Nein 
+
+[R2]  (no answer) 
+
+[R3]  Ich würde "Was du sparen kannst" ändern in eine Frage "Was kannst du sparen?". Zwischendurch von "Du" auf
+     "Sie" gewechselt, aufgefallen z.B. im Rahmen der Hinweise beim Cashflow und Zinsänderungsrisiken: "Wenn
+     Sie sich unsicher sind ...." 
+
+[R4]  Mein Ziel wurde nach geändertem Budget nicht aktualisiert auf der Zielseite. Meine Strategie sagt, ich
+     erreiche es, meine Zielübersicht behauptet weiterhin ich würde 0/8000€ erreichen. 
+
+==========================================================================================
+End of analysis

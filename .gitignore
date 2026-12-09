@@ -27,3 +27,6 @@ Literature/
 
 # Written report drafts (local only)
 Written report/
+
+# R session history
+.Rhistory
