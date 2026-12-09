@@ -3,6 +3,34 @@
 Local-only Django web app. Consumers plan goals; banks advertise fixed-income offers in labelled ad slots.
 Runs on `127.0.0.1` by default. A temporary hosted copy for testers (Vercel) is described under [Hosted demo](#hosted-demo-vercel-temporary).
 
+## For reviewers (FIN 608)
+
+The written report is handed in separately and is not part of this repository. This table maps its claims to the files behind them.
+
+| Report section | What to look at | Where |
+|---|---|---|
+| 1 – Product: goal-to-ladder planner, tax, call-money promo rule | Planner and ranking | `01_code/planner/ladder_service.py`, `01_code/planner/` |
+| 1 – Ad-blind ranking, "How we rank" disclosure | Models, public method page | `01_code/products/models.py`, `01_code/ads/models.py`, `01_code/templates/planner/how_we_rank.html` |
+| 1 – Product universe (deposits, Bunds, ETFs) | Product snapshots and their sources | `03_input/products/<date>/` (demo subset; the full deposit scrapes stay local, see `03_input/README.md`) |
+| 1 – Budget from bank exports (keyword rules, no AI) | Categorisation | `01_code/planner/statements/categorize.py` |
+| 1 – 340 automated tests | Test suite | `01_code/*/tests*`; run as shown below |
+| 1, 2 – Break-even call-money rate (3.52 %) | Calculation and caveats | `05_finance/call_money_break_even.md` |
+| 1, 2, App. B – Unit economics, LTV/CAC, profitable states | Workbook, its generator and notes | `05_finance/Zinstreppe_Unit_Economics.xlsx`, `05_finance/build_unit_economics.py`, `05_finance/README.md` |
+| 1, App. C – User survey (4 testers, SUS) | LimeSurvey structure, anonymous responses, R analysis and output | `06_analysis/R Workspace/` |
+| 3, App. E–F – AI workflow | Development plans reviewed by agent personas; standing instructions for the agent | `00_context/plan_*.md`, `00_context/zinstreppe-concept.md`, `CLAUDE.md` |
+
+**Run it:** double-click the launcher (see [Start](#start)). It builds the virtual environment offline from `vendor/`, creates the demo database and opens the browser. Demo logins are listed below.
+
+**Run the tests** (after the first start, which creates the virtual environment):
+
+```bash
+cd 01_code
+../.venv-mac.nosync/bin/python manage.py test        # macOS
+..\.venv-win\Scripts\python.exe manage.py test       # Windows
+```
+
+The hosted demo's link and access code are in the report (Appendix A).
+
 ## Start
 
 | OS | Double-click |
@@ -85,7 +113,7 @@ Optimizer:
 - **Planned payments** can be marked "uncertain" (e.g. a bonus that isn't promised). Uncertain income never funds
   essential goals or planned payments.
 - **How we rank** (`/strategy/how-we-rank/`, public): rate assumptions and the yield curve, ranking rules, eligibility,
-  ad/affiliate neutrality and the backtest.
+  ad/affiliate neutrality and the break-even yardstick (what call money would have to pay).
 - `demo_user` has only €3,000 starting capital, which goes to the buffer and the planned holiday. Raise it on the budget
   page (e.g. to €20,000) to see deposits, Bunds and ETFs in the ladder.
 
@@ -195,8 +223,11 @@ This **deletes all data** in the database and recreates the demo data. Campaign 
   `--no-load` only writes the folder. Internet needed; see `products/refresh.py`.
 - `manage.py build_demo_products` rebuilds the committed demo subset and the ETF eligibility flags from the local full
   data (needs the git-ignored files).
-- `manage.py backtest` recomputes the kill-criterion backtest from `03_input/backtest/rates_monthly.csv`; add `--fetch`
-  to download fresh official data (ECB, Bundesbank; internet needed).
+- `manage.py backtest` recomputes the old kill-criterion backtest from `03_input/backtest/rates_monthly.csv`; add
+  `--fetch` to download fresh official data (ECB, Bundesbank; internet needed). It is kept for reference only and is
+  not used as evidence: it compares average bank rates, not what the app would have proposed, because there is no
+  history of which offers existed. The report uses the break-even call-money rate instead
+  (`05_finance/call_money_break_even.md`).
 
 ## Development
 
@@ -214,7 +245,10 @@ Layout:
 
 Design rules:
 - The **ladder engine is ad-blind**. It only uses the staff-curated rate snapshots in `03_input/`, never advertiser-entered offers.
-- API keys never go into the project folder. From W4 the LLM key is read from the `ANTHROPIC_API_KEY` env var or `~/.zinstreppe/llm_key`.
+- The app itself calls no AI model: the planner is deterministic and bank transactions are categorised by keyword
+  rules. The only exception is optional dictation, which uses the browser's own speech recognition (Web Speech API,
+  `static/js/voice.js`). AI (Claude Code) was used to build the app, not inside it.
+- Secrets never go into the repository: `.env` is git-ignored (see `.env.example`).
 
 ## Copying or handing in the folder
 
